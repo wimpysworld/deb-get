@@ -7,7 +7,7 @@ PACKAGE_INSTALLATION_TRIES=0
 PACKAGE_INSTALLATION_COUNT=0
 unset QUIET
 
-readonly VERSION="0.4.7"
+readonly VERSION="0.4.8"
 
 # set a github auth token (e.g a PAT ) in DEBGET_TOKEN to get a bigger rate limit
 if [ -n "${DEBGET_TOKEN}" ]; then
