@@ -1,0 +1,16 @@
+DEFVER=1
+CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute"
+get_github_releases "byhowiecreations/FileApex" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/FileApex-v[^\"/]*-amd64\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    # The package version (1.0.<build code>) differs from the release tag, so read it from the .deb control file
+    if [ -n "${URL}" ]; then
+        CONTROL_TMP=$(mktemp)
+        curl -sL -r 0-131071 "${URL}" -o "${CONTROL_TMP}"
+        VERSION_PUBLISHED=$(dpkg-deb -f "${CONTROL_TMP}" Version 2>/dev/null)
+        rm -f "${CONTROL_TMP}"
+    fi
+fi
+PRETTY_NAME="FileApex"
+WEBSITE="https://github.com/byhowiecreations/FileApex"
+SUMMARY="Move files, share the clipboard and see phone notifications across your Android, Mac, Windows and Linux devices."
