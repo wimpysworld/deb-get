@@ -7,7 +7,7 @@
 ## Tech stack
 
 - **Language:** Bash (POSIX-compatible where practical)
-- **Dependencies:** `curl`, `wget`, `lsb-release`, `apt` toolchain, `gpg`
+- **Dependencies:** `curl`, `wget`, `lsb-release`, `apt` toolchain, `gpg`, `jq`
 - **Documentation:** `cogapp` (Python) for README generation
 - **CI:** GitHub Actions on Ubuntu
 
