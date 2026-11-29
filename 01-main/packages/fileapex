@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute"
+get_github_releases "byhowiecreations/FileApex" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*FileApex-v.*${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
+fi
+PRETTY_NAME="FileApex"
+WEBSITE="https://github.com/byhowiecreations/FileApex"
+SUMMARY="File Transfer application for managing multiple Android devices, Mac, Windows, Linux and Docker."
