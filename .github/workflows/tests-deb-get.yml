@@ -7,6 +7,9 @@ on:
       - "deb-get"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     runs-on: ubuntu-latest
