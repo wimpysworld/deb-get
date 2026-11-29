@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble plucky questing resolute"
+GPG_KEY_URL="https://apt.popamp.app/popamp.gpg"
+APT_LIST_NAME="popamp"
+APT_REPO_URL="https://apt.popamp.app stable main"
+PRETTY_NAME="Popamp"
+WEBSITE="https://popamp.app/"
+SUMMARY="Winamp-style desktop music player written in Rust with vector and .wsz skin support."
