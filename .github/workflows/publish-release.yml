@@ -13,6 +13,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
 jobs:
   version-check:
     name: "Check versions ⚖️"
@@ -65,32 +69,38 @@ jobs:
           "${RUNNER_TEMP}/bin/nfpm" --version
           echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
       - name: "Build Debian package 📦"
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          REL_VER=$(grep '^readonly VERSION=' deb-get | cut -d'"' -f2)
+          RAW_VER="${RELEASE_TAG#v}"
+          PKG_VER="${RAW_VER//-/\~}"
           mkdir -p dist
-          VERSION="${REL_VER}" nfpm package --config nfpm.yaml \
+          VERSION="${PKG_VER}" nfpm package --config nfpm.yaml \
             --packager deb \
-            --target "dist/deb-get_${REL_VER}_all.deb"
+            --target "dist/deb-get_${PKG_VER}_all.deb"
           (
             cd dist
-            sha256sum "deb-get_${REL_VER}_all.deb" \
-              > "deb-get_${REL_VER}_checksums.txt"
+            sha256sum "deb-get_${PKG_VER}_all.deb" \
+              > "deb-get_${PKG_VER}_checksums.txt"
           )
       - name: "Publish release 📤️"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          REL_VER=$(grep '^readonly VERSION=' deb-get | cut -d'"' -f2)
+          RAW_VER="${RELEASE_TAG#v}"
+          PKG_VER="${RAW_VER//-/\~}"
           PRERELEASE_ARGS=()
           if [[ "${RELEASE_TAG}" == *-* ]]; then
             PRERELEASE_ARGS+=(--prerelease)
           fi
-          gh release create "${RELEASE_TAG}" \
-            --draft --generate-notes "${PRERELEASE_ARGS[@]}"
+          if ! gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release create "${RELEASE_TAG}" \
+              --draft --generate-notes "${PRERELEASE_ARGS[@]}"
+          fi
           gh release upload "${RELEASE_TAG}" \
-            "dist/deb-get_${REL_VER}_all.deb" \
-            "dist/deb-get_${REL_VER}_checksums.txt" \
+            "dist/deb-get_${PKG_VER}_all.deb" \
+            "dist/deb-get_${PKG_VER}_checksums.txt" \
             --clobber
           ASSET_COUNT=$(gh release view "${RELEASE_TAG}" \
             --json assets --template '{{len .assets}}')
@@ -101,11 +111,13 @@ jobs:
           NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
           gh release view "${RELEASE_TAG}" \
             --json body --jq .body > "${NOTES_FILE}"
-          {
-            echo ""
-            echo "## Install"
-            echo ""
-            echo "- Debian and Ubuntu (APT): https://apt.wimpys.world/#deb-get"
-          } >> "${NOTES_FILE}"
+          if ! grep -qx "## Install" "${NOTES_FILE}"; then
+            {
+              echo ""
+              echo "## Install"
+              echo ""
+              echo "- Debian and Ubuntu (APT): https://apt.wimpys.world/#deb-get"
+            } >> "${NOTES_FILE}"
+          fi
           gh release edit "${RELEASE_TAG}" \
             --draft=false --notes-file "${NOTES_FILE}"
