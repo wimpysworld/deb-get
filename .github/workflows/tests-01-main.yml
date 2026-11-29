@@ -162,7 +162,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install apt apt-transport-https bash coreutils curl dpkg gpg grep libc-bin lsb-release sed software-properties-common sudo wget desktop-file-utils -y
+          sudo apt-get install apt apt-transport-https bash coreutils curl dpkg gpg grep jq libc-bin lsb-release sed software-properties-common sudo wget desktop-file-utils -y
 
       - name: Initialize /etc/deb-get
         run: |
