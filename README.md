@@ -1,3 +1,4 @@
+<!-- tailor:social-header:start -->
 <h1 align="center">
   <img src=".github/deb-get-logo.png" alt="deb-get">
   <br />
@@ -11,6 +12,13 @@
     Made with 💝 for <img src=".github/ubuntu.png" align="top" width="20" /> & <img src=".github/debian.png" align="top" width="20" />
   </b>
 </p>
+<!-- tailor:social-header:end -->
+
+<!-- tailor:social-links:start -->
+<!-- tailor:social-links:end -->
+
+<!-- tailor:social-stats:start -->
+<!-- tailor:social-stats:end -->
 
 ## Introduction
 
@@ -20,18 +28,25 @@ release pages.
 
 ## Install
 
-Use `deb-get` to install `deb-get`.
+<!-- tailor:social-packages:start -->
+<!-- tailor:social-packages:end -->
+
+Install from the signed APT repository for Debian, Ubuntu, and derivatives:
+
+- [Debian and Ubuntu (APT)](https://apt.wimpys.world/#deb-get)
+
+Or bootstrap `deb-get` directly:
 
 ```bash
 sudo apt install curl distro-info-data lsb-release wget jq
 curl -sL https://raw.githubusercontent.com/wimpysworld/deb-get/main/deb-get | sudo -E bash -s install deb-get
 ```
 
-Alternatively, you can [download the `.deb` of `deb-get` from the releases page](../../releases/latest)
-and install it manually with
+Alternatively, you can [download the `.deb` of `deb-get` from the releases page](https://github.com/wimpysworld/deb-get/releases/latest)
+and install it manually with:
 
-``` bash
-sudo apt-get install ./path/to/deb-get_<version>.deb
+```bash
+sudo apt-get install ./path/to/deb-get_<version>_all.deb
 ```
 
 ### Supported Distributions and Releases
@@ -320,3 +335,18 @@ We really hope that you will enjoy the convenience and flexibility of the user o
   * [Easily Get 3rd-Party Software on Ubuntu With Deb-Get](https://fosspost.org/deb-get-install-3rd-party-software-ubuntu/) - **FOSS Post**
   * [deb-get, an "apt-get" to install third-party software on Ubuntu](https://ubunlog.com/en/deb-get-un-apt-get-para-instalar-software-de-terceros-en-ubuntu/) - **ubunlog**
   * [deb-get, a utility for installing third-party software](https://www.linuxadictos.com/en/deb-get-una-utilidad-para-instalar-software-de-terceros.html) - **Linux Addicted**
+
+<!-- tailor:social-community:start -->
+<!-- tailor:social-community:end -->
+
+<!-- tailor:social-stars:start -->
+<!-- tailor:social-stars:end -->
+
+<!-- tailor:social-sponsors:start -->
+<!-- tailor:social-sponsors:end -->
+
+<!-- tailor:social-contributors:start -->
+<!-- tailor:social-contributors:end -->
+
+<!-- tailor:social-footer:start -->
+<!-- tailor:social-footer:end -->

@@ -1,0 +1,62 @@
+name: Test build deb-get 🚧
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/*.yml
+      - deb-get
+      - deb-get_completion
+      - deb-get.fish
+      - docs/deb-get.1
+      - nfpm.yaml
+      - packaging/**
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/*.yml
+      - deb-get
+      - deb-get_completion
+      - deb-get.fish
+      - docs/deb-get.1
+      - nfpm.yaml
+      - packaging/**
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test-nfpm-build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout 🥡"
+        uses: actions/checkout@v7
+      - name: "Install nfpm 📦"
+        run: |
+          NFPM_VERSION="2.46.3"
+          NFPM_SHA256="9170d25ea056d7329def38134b2bcad98d02d221f8331610dcd619e84d28c565"
+          ARCHIVE="${RUNNER_TEMP}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          curl --fail --silent --show-error --location --retry 5 \
+            --output "${ARCHIVE}" \
+            "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          echo "${NFPM_SHA256}  ${ARCHIVE}" | sha256sum --check
+          mkdir -p "${RUNNER_TEMP}/bin"
+          tar -xzf "${ARCHIVE}" -C "${RUNNER_TEMP}/bin" nfpm
+          "${RUNNER_TEMP}/bin/nfpm" --version
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+      - name: "Build & Test Debian package 📦"
+        run: |
+          REL_VER=$(grep '^readonly VERSION=' deb-get | cut -d'"' -f2)
+          mkdir -p dist
+          VERSION="${REL_VER}" nfpm package --config nfpm.yaml \
+            --packager deb \
+            --target "dist/deb-get_${REL_VER}_all.deb"
+          dpkg-deb --info "dist/deb-get_${REL_VER}_all.deb"
+          dpkg-deb --contents "dist/deb-get_${REL_VER}_all.deb"
+          sudo apt-get -y update
+          sudo apt-get -y install "./dist/deb-get_${REL_VER}_all.deb"
+          deb-get version
