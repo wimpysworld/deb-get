@@ -1,16 +1,22 @@
-<h1 align="center">
-  <img src=".github/deb-get-logo.png" alt="deb-get">
-  <br />
-  <tt>deb-get</tt>
-</h1>
-
+<!-- tailor:social-header:start -->
 <p align="center">
-  <b>
-    <tt>apt-get</tt> functionality for .debs published in 3rd party repositories or via direct download. It works on Debian, Ubuntu and their derivative distributions.
-    <br />
-    Made with 💝 for <img src=".github/ubuntu.png" align="top" width="20" /> & <img src=".github/debian.png" align="top" width="20" />
-  </b>
+  <a href="https://deb-get.wimpys.world"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/hero-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/hero-light.svg" alt="Deb Get"></picture></a>
 </p>
+<!-- tailor:social-header:end -->
+
+<!-- tailor:social-links:start -->
+<p align="center">
+  <a href="https://bsky.app/profile/wimpys.world"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/link-bluesky-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/link-bluesky-light.svg" alt="Bluesky"></picture></a>
+  <a href="https://wimpysworld.social/@martin"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/link-mastodon-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/link-mastodon-light.svg" alt="Mastodon"></picture></a>
+  <a href="https://linkedin.com/in/martinwimpress"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/link-linkedin-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/link-linkedin-light.svg" alt="LinkedIn"></picture></a>
+</p>
+<!-- tailor:social-links:end -->
+
+<!-- tailor:social-stats:start -->
+<p align="center">
+  <a href="https://github.com/wimpysworld/deb-get/pulse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/stats-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/stats-light.svg" alt="Deb Get statistics"></picture></a>
+</p>
+<!-- tailor:social-stats:end -->
 
 ## Introduction
 
@@ -20,18 +26,28 @@ release pages.
 
 ## Install
 
-Use `deb-get` to install `deb-get`.
+<!-- tailor:social-packages:start -->
+<p align="center">
+  <a href="https://apt.wimpys.world/#deb-get"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/pkg-apt-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/pkg-apt-light.svg" alt="Debian and Ubuntu"></picture></a>
+</p>
+<!-- tailor:social-packages:end -->
+
+Install from the signed APT repository for Debian, Ubuntu, and derivatives:
+
+- [Debian and Ubuntu (APT)](https://apt.wimpys.world/#deb-get)
+
+Or bootstrap `deb-get` directly:
 
 ```bash
 sudo apt install curl distro-info-data lsb-release wget jq
 curl -sL https://raw.githubusercontent.com/wimpysworld/deb-get/main/deb-get | sudo -E bash -s install deb-get
 ```
 
-Alternatively, you can [download the `.deb` of `deb-get` from the releases page](../../releases/latest)
-and install it manually with
+Alternatively, you can [download the `.deb` of `deb-get` from the releases page](https://github.com/wimpysworld/deb-get/releases/latest)
+and install it manually with:
 
-``` bash
-sudo apt-get install ./path/to/deb-get_<version>.deb
+```bash
+sudo apt-get install ./path/to/deb-get_<version>_all.deb
 ```
 
 ### Supported Distributions and Releases
@@ -320,3 +336,33 @@ We really hope that you will enjoy the convenience and flexibility of the user o
   * [Easily Get 3rd-Party Software on Ubuntu With Deb-Get](https://fosspost.org/deb-get-install-3rd-party-software-ubuntu/) - **FOSS Post**
   * [deb-get, an "apt-get" to install third-party software on Ubuntu](https://ubunlog.com/en/deb-get-un-apt-get-para-instalar-software-de-terceros-en-ubuntu/) - **ubunlog**
   * [deb-get, a utility for installing third-party software](https://www.linuxadictos.com/en/deb-get-una-utilidad-para-instalar-software-de-terceros.html) - **Linux Addicted**
+
+<!-- tailor:social-community:start -->
+<p align="center">
+  <a href="https://discord.com/invite/vUsydfP"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/community-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/community-light.svg" alt="Discord community"></picture></a>
+</p>
+<!-- tailor:social-community:end -->
+
+<!-- tailor:social-stars:start -->
+<p align="center">
+  <a href="https://github.com/wimpysworld/deb-get"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/stars-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/stars-light.svg" alt="Deb Get star history"></picture></a>
+</p>
+<!-- tailor:social-stars:end -->
+
+<!-- tailor:social-sponsors:start -->
+<p align="center">
+  <a href="https://github.com/sponsors/flexiondotorg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/sponsors-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/sponsors-light.svg" alt="Deb Get sponsors"></picture></a>
+</p>
+<!-- tailor:social-sponsors:end -->
+
+<!-- tailor:social-contributors:start -->
+<p align="center">
+  <a href="https://github.com/wimpysworld/deb-get/graphs/contributors"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/contributors-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/contributors-light.svg" alt="Deb Get contributors"></picture></a>
+</p>
+<!-- tailor:social-contributors:end -->
+
+<!-- tailor:social-footer:start -->
+<p align="center">
+  <a href="https://tailor.wimpys.world"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/footer-dark.svg"><img src="https://raw.githubusercontent.com/wimpysworld/deb-get/8c8bdaa69cbfd637072d4c9c77df622e3d2651aa/footer-light.svg" alt="Fitted by Tailor"></picture></a>
+</p>
+<!-- tailor:social-footer:end -->

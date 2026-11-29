@@ -1,0 +1,57 @@
+---
+name: deb-get
+arch: all
+platform: linux
+version: "${VERSION}"
+section: utils
+priority: optional
+maintainer: "Martin Wimpress <code@wimpress.io>"
+vendor: "Martin Wimpress"
+homepage: "https://deb-get.wimpys.world/"
+license: "MIT"
+description: >-
+  apt-get functionality for .debs published in 3rd party repositories or via
+  direct download.
+
+contents:
+  - src: ./deb-get
+    dst: /usr/bin/deb-get
+    file_info:
+      mode: 0755
+  - src: ./docs/deb-get.1
+    dst: /usr/share/man/man1/deb-get.1
+    file_info:
+      mode: 0644
+  - src: ./deb-get_completion
+    dst: /etc/bash_completion.d/deb-get_completion
+    file_info:
+      mode: 0644
+  - src: ./deb-get.fish
+    dst: /usr/share/fish/vendor_completions.d/deb-get.fish
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: ./packaging/scripts/postinst
+  postremove: ./packaging/scripts/postrm
+
+overrides:
+  deb:
+    deb:
+      arch: all
+    depends:
+      - apt
+      - apt-transport-https
+      - bash (>= 4.4~)
+      - coreutils (>= 8.25~)
+      - curl
+      - distro-info-data
+      - dpkg
+      - gpg
+      - grep
+      - jq
+      - libc-bin
+      - lsb-release
+      - sed
+      - sudo
+      - wget
