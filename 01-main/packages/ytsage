@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+get_github_releases "oop7/YTSage" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/YTSage-[^\"/]*-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED="${URL##*/YTSage-}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED%-"${HOST_ARCH}".deb}"
+fi
+PRETTY_NAME="YTSage"
+WEBSITE="https://github.com/oop7/YTSage"
+SUMMARY="Modern YouTube downloader with a PySide6 interface built on yt-dlp."
