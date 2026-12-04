@@ -1,0 +1,15 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid noble plucky questing resolute stonking"
+get_github_releases "denizsafak/AutoSubSync" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/AutoSubSync-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="autosubsync_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="AutoSubSync"
+WEBSITE="https://github.com/denizsafak/AutoSubSync"
+SUMMARY="Automatic subtitle synchronization tool for videos and audio files."
