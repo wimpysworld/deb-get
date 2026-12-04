@@ -31,6 +31,7 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://atomicwallet.io) | `atomic` | <i>Crypto Wallet for Buying, Staking & Exchanging.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://launchpad.net/~audio-recorder) | `audio-recorder` | <i>Audio recording app that allows for the recording from various sources such as microphones, a system's sound card, or a web browser, and save it to various possible formats.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Levminer/authme) | `authme` | <i>Simple cross-platform two-factor (2FA) authenticator app for desktop.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/denizsafak/AutoSubSync) | `autosubsync` | <i>Automatic subtitle synchronization tool for videos and audio files.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli) | `azure-cli` | <i>Command-line interface used to create and manage Azure resources.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.microsoft.com/en-us/sql/azure-data-studio/) | `azuredatastudio` | <i>Data management tool for working with SQL Server, Azure SQL DB and SQL DW.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.balena.io/etcher/) | `balena-etcher` | <i>Flash OS images to SD cards & USB drives, safely and easily.</i> |
@@ -234,6 +235,7 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://keybase.io/) | `keybase` | <i>End-to-end encryption for things that matter. Secure messaging and file-sharing.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/houmain/keymapper) | `keymapper` | <i>A cross-platform context-aware key remapper.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.komistore.app/) | `komi-store` | <i>Open-source app store for discovering and installing GitHub, Codeberg, and Forgejo releases.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://enesehs.dev/konvert/) | `konvert` | <i>Offline multi-format file converter and optimizer for Linux file managers.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.koodoreader.com) | `koodo-reader` | <i>A modern ebook manager and reader with sync and backup capacities for Windows, macOS, Linux, Android, iOS and Web</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://kopia.io/) | `kopia-ui` | <i>Cross-platform backup tool for Windows, macOS & Linux with fast, incremental backups, client-side end-to-end encryption, compression and data deduplication.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://koreader.rocks/) | `koreader` | <i>KOReader is a document viewer for E Ink devices. </i> |
@@ -475,7 +477,7 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://tonelib.net) | `tonelib-zoom` | <i>An easy-to-use application which allows you to see, change and save all the settings in your Zoom guitar pedal.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/topgrade-rs/topgrade/) | `topgrade` | <i>Upgrade all the things</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.tribler.org/) | `tribler` | <i>An encrypted torrent client.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/zadam/trilium/) | `trilium` | <i>Trilium Notes is a hierarchical note taking application with focus on building large personal knowledge bases.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://triliumnotes.org/) | `trilium` | <i>Trilium Notes is a hierarchical note taking application with focus on building large personal knowledge bases.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://aquasecurity.github.io/trivy/) | `trivy` | <i>A simple and comprehensive vulnerability/misconfiguration/secret scanner for containers and other artifacts.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://turaai.net/) | `tura-gui` | <i>An open-source, local-first AI coding agent that works with existing AI subscriptions and coding tools.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/cyanide-burnout/TurboJedi) | `turbojedi` | <i>Turbo Vision viewer of the systemd journal</i> |
