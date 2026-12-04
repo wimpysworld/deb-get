@@ -1,0 +1,18 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_website "https://linux.weixin.qq.com/"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) WECHAT_ARCH="x86_64" ;;
+        arm64) WECHAT_ARCH="arm64" ;;
+    esac
+    URL="https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_${WECHAT_ARCH}.deb"
+    VERSION_PUBLISHED=$(grep -m 1 -oP 'main-section__bd-version[^>]*>\K[0-9]+\.[0-9]+\.[0-9]+' "${CACHE_FILE}")
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="WeChatLinux_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+    unset WECHAT_ARCH
+fi
+PRETTY_NAME="WeChat"
+WEBSITE="https://linux.weixin.qq.com/"
+SUMMARY="Official WeChat desktop client for Linux."

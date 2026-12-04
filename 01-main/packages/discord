@@ -1,10 +1,13 @@
 DEFVER=1
-get_website "https://discord.com/api/updates/stable?platform=linux"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL="https://discord.com/api/download/stable?platform=linux&format=deb"
-    FILE="discord.deb"
-    VERSION_PUBLISHED=$(jq -r '.name // empty' "${CACHE_FILE}" 2>/dev/null)
+    URL=$(unroll_url "https://discord.com/api/download/stable?platform=linux&format=deb")
+    VERSION_PUBLISHED="${URL%/*}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED##*/}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="discord_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
 fi
 PRETTY_NAME="Discord"
 WEBSITE="https://discord.com/"
 SUMMARY="A place that makes it easy to talk every day and hang out more often."
+
