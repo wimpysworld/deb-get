@@ -1,0 +1,17 @@
+DEFVER=1
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble plucky questing resolute"
+ARCHS_SUPPORTED="amd64 arm64"
+OBS_TARGET=""
+case "${UPSTREAM_CODENAME}" in
+    bookworm) OBS_TARGET="Debian_12" ;;
+    trixie) OBS_TARGET="Debian_13"; ARCHS_SUPPORTED="amd64" ;;
+    forky) OBS_TARGET="Debian_Testing" ;;
+    sid) OBS_TARGET="Debian_Unstable"; ARCHS_SUPPORTED="amd64" ;;
+    jammy|noble|plucky|questing|resolute) OBS_TARGET="xUbuntu_${UPSTREAM_RELEASE}" ;;
+esac
+ASC_KEY_URL="https://download.opensuse.org/repositories/home:/manuelschneid3r/${OBS_TARGET}/Release.key"
+APT_LIST_NAME="albert"
+APT_REPO_URL="https://download.opensuse.org/repositories/home:/manuelschneid3r/${OBS_TARGET}/ /"
+PRETTY_NAME="Albert"
+WEBSITE="https://albertlauncher.github.io/"
+SUMMARY="Fast, flexible C++/Qt plugin-based keyboard launcher."
