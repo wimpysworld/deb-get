@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+ASC_KEY_URL="https://apt-ppa.nym.com/nymtech.gpg"
+APT_LIST_NAME="nymtech"
+APT_REPO_URL="https://apt-ppa.nym.com/ jammy main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="NymVPN"
+WEBSITE="https://nym.com/"
+SUMMARY="Privacy-focused VPN application."

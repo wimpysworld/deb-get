@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+get_github_releases "Ruraam/debup" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/debup_[^\"/]*_all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="Debup"
+WEBSITE="https://github.com/Ruraam/debup"
+SUMMARY="Yay-like hybrid package manager bridging native APT and GitHub Releases."
