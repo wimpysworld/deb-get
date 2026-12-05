@@ -1,5 +1,6 @@
 DEFVER=2
 ARCHS_SUPPORTED="amd64 arm64 armhf"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble plucky questing"
 case ${UPSTREAM_ID} in
     ubuntu)
         ASC_KEY_URL="https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x54223c6547878405"
