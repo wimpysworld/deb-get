@@ -1048,7 +1048,12 @@ function update_repos() {
             continue
         fi
 
-        ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${ETC_DIR}/${REPO}.repo.tmp" "${REPO_URL}/manifest" && ${ELEVATE} mv "${ETC_DIR}/${REPO}.repo.tmp" "${ETC_DIR}/${REPO}.repo"
+        ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
+        if ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${ETC_DIR}/${REPO}.repo.tmp" "${REPO_URL}/manifest" && [ -s "${ETC_DIR}/${REPO}.repo.tmp" ]; then
+            ${ELEVATE} mv -f "${ETC_DIR}/${REPO}.repo.tmp" "${ETC_DIR}/${REPO}.repo"
+        else
+            ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
+        fi
 
         # ${ELEVATE} rm "${ETC_DIR}/${REPO}.d/* # we currently leave old litter : either <- this or maybe rm older ones
         # although so long as manifest is good we are OK
@@ -1082,7 +1087,7 @@ function update_repos() {
                     fancy_message warn "Ignoring invalid entries in ${REPO} manifest body; only plain package filenames are allowed"
                     ${ELEVATE} sed -i -E '/^[A-Za-z0-9][A-Za-z0-9._+-]*$/!d' "${ETC_DIR}/${REPO}.repo.tmp"
                 fi
-                local PKG
+                local PKG TMP_PKG HTTP_CODE CURL_EXIT
                 local -a TIME_COND_ARGS=()
                 while IFS= read -r PKG || [ -n "${PKG}" ]; do
                     [ -z "${PKG}" ] && continue
@@ -1090,9 +1095,17 @@ function update_repos() {
                     if [ -f "${ETC_DIR}/${REPO}.d/${PKG}" ]; then
                         TIME_COND_ARGS=(--time-cond "${ETC_DIR}/${REPO}.d/${PKG}")
                     fi
-                    ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --remote-time "${TIME_COND_ARGS[@]}" --output "${ETC_DIR}/${REPO}.d/${PKG}" "${REPO_URL}/packages/${PKG}"
+                    TMP_PKG="${ETC_DIR}/${REPO}.d/${PKG}.tmp"
+                    ${ELEVATE} rm -f "${TMP_PKG}"
+                    CURL_EXIT=0
+                    HTTP_CODE="$(${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --remote-time "${TIME_COND_ARGS[@]}" --output "${TMP_PKG}" --write-out '%{http_code}' "${REPO_URL}/packages/${PKG}")" || CURL_EXIT=$?
+                    if [ "${CURL_EXIT}" -eq 0 ] && [ "${HTTP_CODE}" != "304" ] && [ -s "${TMP_PKG}" ]; then
+                        ${ELEVATE} mv -f "${TMP_PKG}" "${ETC_DIR}/${REPO}.d/${PKG}"
+                    else
+                        ${ELEVATE} rm -f "${TMP_PKG}"
+                    fi
                 done < "${ETC_DIR}/${REPO}.repo.tmp"
-                ${ELEVATE} rm "${ETC_DIR}/${REPO}.repo.tmp"
+                ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
             fi
             popd >/dev/null || true
         fi
