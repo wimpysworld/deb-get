@@ -621,6 +621,57 @@ function info_deb() {
     esac
 }
 
+function release_version_ge() {
+    local ACTUAL="${1}"
+    local REQUIRED="${2}"
+    if ! [[ "${ACTUAL}" =~ ^[0-9]+(\.[0-9]+)*$ ]] || ! [[ "${REQUIRED}" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+        return 1
+    fi
+    local -a A_PARTS=() R_PARTS=()
+    local IFS='.'
+    read -r -a A_PARTS <<< "${ACTUAL}"
+    read -r -a R_PARTS <<< "${REQUIRED}"
+    local MAX_LEN="${#A_PARTS[@]}"
+    if [ "${#R_PARTS[@]}" -gt "${MAX_LEN}" ]; then
+        MAX_LEN="${#R_PARTS[@]}"
+    fi
+    local I=0 A_NUM=0 R_NUM=0
+    for (( I = 0; I < MAX_LEN; I++ )); do
+        A_NUM=$(( 10#${A_PARTS[I]:-0} ))
+        R_NUM=$(( 10#${R_PARTS[I]:-0} ))
+        if [ "${A_NUM}" -gt "${R_NUM}" ]; then
+            return 0
+        elif [ "${A_NUM}" -lt "${R_NUM}" ]; then
+            return 1
+        fi
+    done
+    return 0
+}
+
+function codename_is_supported() {
+    if [ -z "${CODENAMES_SUPPORTED[*]}" ]; then
+        return 0
+    fi
+    local -a TOKENS=()
+    read -r -a TOKENS <<< "${CODENAMES_SUPPORTED[*]}"
+    local TOKEN=""
+    for TOKEN in "${TOKENS[@]}"; do
+        TOKEN="${TOKEN,,}"
+        if [ "${TOKEN}" == "${UPSTREAM_CODENAME}" ] || [ "${TOKEN}" == "${UPSTREAM_ID}" ]; then
+            return 0
+        elif [[ "${TOKEN}" =~ ^(ubuntu|debian)\>=([0-9]+(\.[0-9]+)*)$ ]]; then
+            local REQ_DISTRO="${BASH_REMATCH[1]}"
+            local REQ_VER="${BASH_REMATCH[2]}"
+            if [ "${UPSTREAM_ID}" == "${REQ_DISTRO}" ]; then
+                if [ "${UPSTREAM_RELEASE}" == "unstable" ] || release_version_ge "${UPSTREAM_RELEASE}" "${REQ_VER}"; then
+                    return 0
+                fi
+            fi
+        fi
+    done
+    return 1
+}
+
 function validate_deb() {
     local FULL_APP="${1}"
     export APP_SRC=${FULL_APP%/*} APP=${FULL_APP##*/}
@@ -652,7 +703,7 @@ function validate_deb() {
         . "${ETC_DIR}/${APP_SRC}.d/${APP}" 3>&2 2>/dev/null
     fi
     unset SOURCING
-    if [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]] && { [ -z "${CODENAMES_SUPPORTED}" ] || [[ " ${CODENAMES_SUPPORTED} " =~ " ${UPSTREAM_CODENAME} " ]]; } && { [ "${METHOD}" != ppa ] || [ "${UPSTREAM_ID}" == ubuntu ]; }; then
+    if [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]] && codename_is_supported && { [ "${METHOD}" != ppa ] || [ "${UPSTREAM_ID}" == ubuntu ]; }; then
 
         if [ -z "${DEFVER}" ] || [ -z "${PRETTY_NAME}" ] || [ -z "${SUMMARY}" ] || [ -z "${WEBSITE}" ]; then
             fancy_message error "Missing required information of package ${APP}:"
@@ -728,7 +779,7 @@ function validate_deb() {
            ! [[ ' prettylist remove purge ' =~ " ${ACTION} " ]] &&
            { [ -z "${URL}" ] || [ -z "${VERSION_PUBLISHED}" ]; } &&
            { [ -z "${ARCHS_SUPPORTED}" ] || [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]]; } &&
-           { [ -z "${CODENAMES_SUPPORTED}" ] || [[ " ${CODENAMES_SUPPORTED} " =~ " ${UPSTREAM_CODENAME} " ]]; }; then
+           codename_is_supported; then
             fancy_message error "Missing required information of ${METHOD} package ${APP}:"
             printf >&2 '%s\n' "URL=${URL}" "VERSION_PUBLISHED=${VERSION_PUBLISHED}"
             return 1
@@ -791,7 +842,7 @@ function list_debs() {
             # because we need to update the cache files this one slow time
             for FULL_APP in "${APPS[@]}"; do
                 if validate_deb "${FULL_APP}"; then
-                    if [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]] && { [ -z "${CODENAMES_SUPPORTED}" ] || [[ " ${CODENAMES_SUPPORTED} " =~ " ${UPSTREAM_CODENAME} " ]]; } && { [ "${METHOD}" != ppa ] || [ "${UPSTREAM_ID}" == ubuntu ]; }; then
+                    if [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]] && codename_is_supported && { [ "${METHOD}" != ppa ] || [ "${UPSTREAM_ID}" == ubuntu ]; }; then
                         case "${2}" in
                         (--raw)
                             printf '%s\n' "${APP}"
@@ -1938,7 +1989,7 @@ function dg_action_install() {
                     fancy_message fatal "${APP} is not supported on ${HOST_ARCH}."
                 fi
 
-                if [ -n "${CODENAMES_SUPPORTED}" ] && ! [[ " ${CODENAMES_SUPPORTED[*]} " =~ " ${UPSTREAM_CODENAME} " ]]; then
+                if ! codename_is_supported; then
                     fancy_message fatal "${APP} is not supported on ${OS_ID_PRETTY} ${UPSTREAM_CODENAME^}."
                 fi
 
