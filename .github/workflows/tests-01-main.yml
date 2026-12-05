@@ -25,6 +25,7 @@ jobs:
       contents: read
     outputs:
       packages: ${{ steps.detect.outputs.packages }}
+      matrix: ${{ steps.detect.outputs.matrix }}
       has_packages: ${{ steps.detect.outputs.has_packages }}
       excluded_packages: ${{ steps.detect.outputs.excluded_packages }}
       has_excluded: ${{ steps.detect.outputs.has_excluded }}
@@ -114,14 +115,86 @@ jobs:
             echo "::warning::${PACKAGE_COUNT} packages specified. Approaching GitHub's ${MAX_JOBS} job limit."
           fi
 
+          # Resolve runner per package from CODENAMES_SUPPORTED against available Ubuntu runners
+          LATEST_CODENAME=$(awk -F= '$1=="VERSION_CODENAME"{gsub(/"/,"",$2); print tolower($2); exit}' /etc/os-release)
+          LATEST_RELEASE=$(awk -F= '$1=="VERSION_ID"{gsub(/"/,"",$2); print $2; exit}' /etc/os-release)
+
+          select_runner_for_package() {
+            local PKG="$1"
+            local PKG_FILE="01-main/packages/${PKG}"
+            local CODENAMES_RAW=""
+            if [ -f "${PKG_FILE}" ]; then
+              CODENAMES_RAW=$(
+                set +e
+                CODENAMES_SUPPORTED=""
+                export ARCHS_SUPPORTED="amd64" HOST_ARCH="amd64" HOST_CPU="x86_64"
+                export UPSTREAM_ID="ubuntu" UPSTREAM_CODENAME="${LATEST_CODENAME}" UPSTREAM_RELEASE="${LATEST_RELEASE}"
+                export ACTION="prettylist"
+                # shellcheck disable=SC2329 # stub helpers invoked by sourced package definitions
+                get_github_releases() { :; }
+                # shellcheck disable=SC2329
+                get_gitlab_releases() { :; }
+                # shellcheck disable=SC2329
+                get_website() { :; }
+                # shellcheck disable=SC2329
+                unroll_url() { :; }
+                # shellcheck disable=SC2329
+                fancy_message() { :; }
+                # shellcheck source=/dev/null
+                . "${PKG_FILE}" 2>/dev/null
+                printf '%s' "${CODENAMES_SUPPORTED[*]}"
+              )
+            fi
+            if [ -z "${CODENAMES_RAW}" ]; then
+              printf '%s' "ubuntu-latest"
+              return 0
+            fi
+            local -a CANDIDATES=(
+              "ubuntu-latest:${LATEST_CODENAME}:${LATEST_RELEASE}"
+              "ubuntu-24.04:noble:24.04"
+              "ubuntu-22.04:jammy:22.04"
+            )
+            local CAND RUNNER C_CODENAME C_RELEASE TOKEN REQ_VER
+            local -a TOKENS=()
+            read -r -a TOKENS <<< "${CODENAMES_RAW}"
+            for CAND in "${CANDIDATES[@]}"; do
+              IFS=':' read -r RUNNER C_CODENAME C_RELEASE <<< "${CAND}"
+              for TOKEN in "${TOKENS[@]}"; do
+                TOKEN="${TOKEN,,}"
+                if [ "${TOKEN}" = "${C_CODENAME}" ] || [ "${TOKEN}" = "ubuntu" ]; then
+                  printf '%s' "${RUNNER}"
+                  return 0
+                elif [[ "${TOKEN}" =~ ^ubuntu\>=([0-9]+(\.[0-9]+)*)$ ]]; then
+                  REQ_VER="${BASH_REMATCH[1]}"
+                  if dpkg --compare-versions "${C_RELEASE}" ge "${REQ_VER}"; then
+                    printf '%s' "${RUNNER}"
+                    return 0
+                  fi
+                fi
+              done
+            done
+            printf '%s' "ubuntu-latest"
+          }
+
           # Convert to JSON arrays and set outputs
           if [ -n "${PACKAGES}" ]; then
             JSON_ARRAY=$(echo "${PACKAGES}" | tr ' ' '\n' | jq -R -s -c 'split("\n") | map(select(length > 0))')
+            MATRIX_ITEMS=""
+            for PKG in ${PACKAGES}; do
+              RUNNER=$(select_runner_for_package "${PKG}")
+              echo "Selected runner for ${PKG}: ${RUNNER}"
+              ITEM=$(jq -cn --arg package "${PKG}" --arg runner "${RUNNER}" '{package: $package, runner: $runner}')
+              MATRIX_ITEMS="${MATRIX_ITEMS}${ITEM}"$'\n'
+            done
+            MATRIX_JSON=$(printf '%s' "${MATRIX_ITEMS}" | jq -s -c '.')
             echo "packages=${JSON_ARRAY}" >> $GITHUB_OUTPUT
+            echo "matrix=${MATRIX_JSON}" >> $GITHUB_OUTPUT
             echo "has_packages=true" >> $GITHUB_OUTPUT
             echo "Detected packages: ${JSON_ARRAY}"
+            echo "Package test matrix: ${MATRIX_JSON}"
           else
             echo "packages=[]" >> $GITHUB_OUTPUT
+            echo "matrix=[]" >> $GITHUB_OUTPUT
             echo "has_packages=false" >> $GITHUB_OUTPUT
             echo "No packages to test"
           fi
@@ -149,13 +222,13 @@ jobs:
   test-package:
     needs: detect-changes
     if: needs.detect-changes.outputs.has_packages == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.detect-changes.outputs.packages) }}
+        include: ${{ fromJSON(needs.detect-changes.outputs.matrix) }}
     continue-on-error: true
 
     env:
@@ -181,14 +254,17 @@ jobs:
 
       - name: Test package ${{ matrix.package }}
         id: test
+        env:
+          APP: ${{ matrix.package }}
+          RUNNER_LABEL: ${{ matrix.runner }}
         run: |
           chmod a+x ./deb-get
           set -x
 
-          APP="${{ matrix.package }}"
           START_TIME=$(date +%s)
           STATUS="pass"
           ERROR_MSG=""
+          GLIBC_NOTICE=""
 
           SUPPORTED=$(./deb-get list --raw)
           if echo "${SUPPORTED}" | grep -q -m 1 "^${APP}$"; then
@@ -205,13 +281,64 @@ jobs:
                   STATUS="fail"
                   ERROR_MSG="Version mismatch: Published=${PUBLISHED_VER} Installed=${INSTALLED_VER}"
                 else
+                  # Advisory GLIBC ABI check on installed ELF binaries before purging
+                  if command -v readelf >/dev/null 2>&1; then
+                    MAX_GLIBC=""
+                    mapfile -t ELF_FILES < <(
+                      dpkg -L "${APP}" 2>/dev/null | python3 -c '
+          import os, sys
+          for line in sys.stdin:
+              p = line.rstrip("\n")
+              if not p or os.path.islink(p) or not os.path.isfile(p):
+                  continue
+              try:
+                  with open(p, "rb") as fh:
+                      if fh.read(4) == b"\x7fELF":
+                          print(p)
+              except OSError:
+                  pass
+          ' || :
+                    )
+                    if [ "${#ELF_FILES[@]}" -gt 0 ]; then
+                      VER_NEEDS=$(readelf -V "${ELF_FILES[@]}" 2>/dev/null | awk '/Version needs section/,/^$/' || :)
+                      MAX_GLIBC=$(printf '%s\n' "${VER_NEEDS}" | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sed 's/^GLIBC_//' | sort -V | tail -n 1 || :)
+                      if grep -q 'GLIBC_ABI_DT_RELR' <<< "${VER_NEEDS}"; then
+                        if [ -z "${MAX_GLIBC}" ] || dpkg --compare-versions "2.36" gt "${MAX_GLIBC}"; then
+                          MAX_GLIBC="2.36"
+                        fi
+                      fi
+                    fi
+                    if [ -n "${MAX_GLIBC}" ]; then
+                      DECLARED_LIBC=$(dpkg-query -Wf '${Depends}\n${Pre-Depends}\n' "${APP}" 2>/dev/null \
+                        | grep -oE 'libc6[[:space:]]*\(>=[[:space:]]*[^)]+\)' \
+                        | grep -oE '[0-9]+(\.[0-9]+)+' \
+                        | sort -V \
+                        | tail -n 1 || :)
+                      if [ -z "${DECLARED_LIBC}" ] || dpkg --compare-versions "${MAX_GLIBC}" gt "${DECLARED_LIBC}"; then
+                        GLIBC_NOTICE="Requires GLIBC_${MAX_GLIBC} (Depends declares libc6: ${DECLARED_LIBC:-none})"
+                        echo "::notice title=GLIBC ABI notice (${APP})::${GLIBC_NOTICE}. Consider setting a numeric floor in CODENAMES_SUPPORTED if older releases are incompatible."
+                      fi
+                    fi
+                  fi
+
                   ./deb-get purge "${APP}" || { STATUS="fail"; ERROR_MSG="Purge failed"; }
                 fi
               fi
             fi
           else
-            STATUS="fail"
-            ERROR_MSG="Package not in supported list"
+            SHOW_OUT=""
+            if bash -n "01-main/packages/${APP}" \
+              && SHOW_OUT=$(./deb-get show "${APP}") \
+              && printf '%s\n' "${SHOW_OUT}" | awk 'NR > 1 && $0 == ("  Package:\t" ENVIRON["APP"]) && prev ~ /[^ \t\r]/ { found = 1; exit } { prev = $0 } END { exit !found }' \
+              && printf '%s\n' "${SHOW_OUT}" | grep -q -E '^[[:space:]]+Website:[[:space:]]+[^[:space:]]' \
+              && printf '%s\n' "${SHOW_OUT}" | grep -q -E '^[[:space:]]+Summary:[[:space:]]+[^[:space:]]'; then
+              STATUS="skip"
+              ERROR_MSG="Skipped on ${RUNNER_LABEL}: package restricts supported releases or architectures"
+              echo "::notice::${ERROR_MSG}"
+            else
+              STATUS="fail"
+              ERROR_MSG="Package failed validation or is not in supported list"
+            fi
           fi
 
           END_TIME=$(date +%s)
@@ -220,6 +347,7 @@ jobs:
           echo "status=${STATUS}" >> $GITHUB_OUTPUT
           echo "duration=${DURATION}" >> $GITHUB_OUTPUT
           echo "error_msg=${ERROR_MSG}" >> $GITHUB_OUTPUT
+          echo "glibc_notice=${GLIBC_NOTICE}" >> $GITHUB_OUTPUT
 
           # Fail the step if test failed
           if [ "${STATUS}" = "fail" ]; then
@@ -229,16 +357,24 @@ jobs:
 
       - name: Save result
         if: always()
+        env:
+          PKG: ${{ matrix.package }}
+          RUNNER: ${{ matrix.runner }}
+          STATUS: ${{ steps.test.outputs.status || 'fail' }}
+          DURATION: ${{ steps.test.outputs.duration || '0' }}
+          ERROR_MSG: ${{ steps.test.outputs.error_msg || 'Unknown error' }}
+          GLIBC_NOTICE: ${{ steps.test.outputs.glibc_notice || '' }}
         run: |
           mkdir -p results
-          cat > results/${{ matrix.package }}.json << EOF
-          {
-            "package": "${{ matrix.package }}",
-            "status": "${{ steps.test.outputs.status || 'fail' }}",
-            "duration": ${{ steps.test.outputs.duration || 0 }},
-            "error": "${{ steps.test.outputs.error_msg || 'Unknown error' }}"
-          }
-          EOF
+          jq -n \
+            --arg package "${PKG}" \
+            --arg runner "${RUNNER}" \
+            --arg status "${STATUS}" \
+            --argjson duration "${DURATION}" \
+            --arg error "${ERROR_MSG}" \
+            --arg glibc_notice "${GLIBC_NOTICE}" \
+            '{package: $package, runner: $runner, status: $status, duration: $duration, error: $error, glibc_notice: $glibc_notice}' \
+            > "results/${PKG}.json"
 
       - name: Upload result
         if: always()
@@ -295,23 +431,26 @@ jobs:
             echo "**No result files found.** Test jobs may not have uploaded artifacts." >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
           else
-            echo "| Package | Status | Duration |" >> $GITHUB_STEP_SUMMARY
-            echo "|---------|--------|----------|" >> $GITHUB_STEP_SUMMARY
+            GLIBC_NOTICES=""
+            echo "| Package | Runner | Status | Duration |" >> $GITHUB_STEP_SUMMARY
+            echo "|---------|--------|--------|----------|" >> $GITHUB_STEP_SUMMARY
 
             for FILE in results/*.json; do
               if [ -f "${FILE}" ]; then
                 # Validate JSON before parsing
                 if ! jq empty "${FILE}" 2>/dev/null; then
                   BASENAME=$(basename "${FILE}" .json)
-                  echo "| ${BASENAME} | ⚠️ invalid result | - |" >> $GITHUB_STEP_SUMMARY
+                  echo "| ${BASENAME} | - | ⚠️ invalid result | - |" >> $GITHUB_STEP_SUMMARY
                   FAILED=$((FAILED + 1))
                   continue
                 fi
 
                 PACKAGE=$(jq -r '.package // "unknown"' "${FILE}")
+                RUNNER=$(jq -r '.runner // "ubuntu-latest"' "${FILE}")
                 STATUS=$(jq -r '.status // "unknown"' "${FILE}")
                 DURATION=$(jq -r '.duration // 0' "${FILE}")
                 ERROR=$(jq -r '.error // ""' "${FILE}")
+                GLIBC_NOTICE=$(jq -r '.glibc_notice // ""' "${FILE}")
                 RESULTS_FOUND=$((RESULTS_FOUND + 1))
 
                 case "${STATUS}" in
@@ -329,9 +468,19 @@ jobs:
                     ;;
                 esac
 
-                echo "| ${PACKAGE} | ${ICON} | ${DURATION}s |" >> $GITHUB_STEP_SUMMARY
+                echo "| ${PACKAGE} | ${RUNNER} | ${ICON} | ${DURATION}s |" >> $GITHUB_STEP_SUMMARY
+                if [ -n "${GLIBC_NOTICE}" ]; then
+                  GLIBC_NOTICES="${GLIBC_NOTICES}- **${PACKAGE}**: ${GLIBC_NOTICE}"$'\n'
+                fi
               fi
             done
+
+            if [ -n "${GLIBC_NOTICES}" ]; then
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "### GLIBC ABI Notices" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              printf '%s' "${GLIBC_NOTICES}" >> $GITHUB_STEP_SUMMARY
+            fi
           fi
 
           # Add deprecated packages section if any were skipped

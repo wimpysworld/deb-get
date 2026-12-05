@@ -77,7 +77,7 @@ sudo apt-get install ./path/to/deb-get_<version>_all.deb
 
 Note for rolling Debian derivatives (such as Kali Linux or Debian Sid): direct `.deb` packages (`github`, `gitlab`, `website`, `direct`) work without modifying APT sources, while third-party `apt` repositories may conflict with rolling-release dependencies.
 
-Individual package definitions can restrict release codenames through `CODENAMES_SUPPORTED`, and Launchpad PPA packages apply only to Ubuntu and Ubuntu derivatives. Run `deb-get list --include-unsupported` to view all packages regardless of release or architecture restrictions.
+Individual package definitions can restrict supported releases through `CODENAMES_SUPPORTED` (exact codenames, `debian`/`ubuntu`, or numeric release floors such as `debian>=13` and `ubuntu>=24.04`), and Launchpad PPA packages apply only to Ubuntu and Ubuntu derivatives. Run `deb-get list --include-unsupported` to view all packages regardless of release or architecture restrictions.
 
 ### GitHub Authentication (Optional)
 

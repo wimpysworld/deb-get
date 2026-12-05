@@ -29,7 +29,7 @@ The variables defined in the package definition file are the following:
 
 * `DEFVER`: An integer greater than or equal to `1` that represents the version of the package definition. It must be incremented every time `ASC_KEY_URL`, `GPG_KEY_URL`, `APT_REPO_URL`, `APT_REPO_OPTIONS` or `PPA` are added, changed or removed, or the package installation method changes.
 * `ARCHS_SUPPORTED`: A space-separated list of supported architectures, following the format used by `dpkg --print-architecture`.
-* `CODENAMES_SUPPORTED`: A space-separated list of supported upstream codenames, supporting the values from `UPSTREAM_CODENAME`.
+* `CODENAMES_SUPPORTED`: A space-separated list of supported upstream release filters. Each entry may be an exact `UPSTREAM_CODENAME` (such as `bookworm`, `trixie`, `noble`, `resolute`, `sid`), a bare `UPSTREAM_ID` (`debian` or `ubuntu`), or a numeric minimum release floor (`debian>=13`, `ubuntu>=24.04`). On Debian `sid` (`UPSTREAM_RELEASE=unstable`), any `debian>=N` floor matches. Use numeric floors only for release-independent `.deb` packages or suite-independent repositories; keep exact codenames whenever `URL` or `APT_REPO_URL` interpolates `UPSTREAM_CODENAME` or `UPSTREAM_RELEASE`.
 * `ASC_KEY_URL`: A URL to the ASCII-armored keyring file.
 * `GPG_KEY_URL`: A URL to the binary keyring file.
 * `GPG_KEY_ID`: The Key ID to be fetched from a keyserver.
