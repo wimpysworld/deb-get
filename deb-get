@@ -1968,6 +1968,8 @@ function dg_action_show() {
             fi
             if validate_deb "${FULL_APP}"; then
                 info_deb
+            else
+                exit 1
             fi
         done
 }
