@@ -9,14 +9,24 @@ unset QUIET
 
 readonly VERSION="0.4.8"
 
-# set a github auth token (e.g a PAT ) in DEBGET_TOKEN to get a bigger rate limit
+# Resolve an optional GitHub API token in order of precedence:
+#   DEBGET_TOKEN > GH_TOKEN > GITHUB_TOKEN
+# Keep it unexported and unset the source variables so child processes never inherit the credential.
+GITHUB_API_TOKEN=""
+GITHUB_API_TOKEN_SOURCE=""
+GITHUB_RATELIMIT_LOW_WARNED=""
+GITHUB_FETCH_FAILED=0
 if [ -n "${DEBGET_TOKEN}" ]; then
-    export HEADERAUTH="Authorization: token ${DEBGET_TOKEN}"
-    export HEADERPARAM="--header"
-else
-    unset HEADERAUTH
-    unset HEADERPARAM
+    GITHUB_API_TOKEN="${DEBGET_TOKEN}"
+    GITHUB_API_TOKEN_SOURCE="DEBGET_TOKEN"
+elif [ -n "${GH_TOKEN}" ]; then
+    GITHUB_API_TOKEN="${GH_TOKEN}"
+    GITHUB_API_TOKEN_SOURCE="GH_TOKEN"
+elif [ -n "${GITHUB_TOKEN}" ]; then
+    GITHUB_API_TOKEN="${GITHUB_TOKEN}"
+    GITHUB_API_TOKEN_SOURCE="GITHUB_TOKEN"
 fi
+unset DEBGET_TOKEN GH_TOKEN GITHUB_TOKEN
 
 function usage() {
 cat <<HELP
@@ -168,34 +178,170 @@ function follow_url() {
 }
 
 
+function github_curl_config() {
+    local ETAG="${1:-}"
+    printf 'header = "Accept: application/vnd.github+json"\n'
+    printf 'header = "X-GitHub-Api-Version: 2022-11-28"\n'
+    printf 'user-agent = "deb-get/%s"\n' "${VERSION}"
+    if [ -n "${GITHUB_API_TOKEN}" ]; then
+        local SAFE_TOKEN="${GITHUB_API_TOKEN//\\/\\\\}"
+        SAFE_TOKEN="${SAFE_TOKEN//\"/\\\"}"
+        SAFE_TOKEN="${SAFE_TOKEN//$'\r'/}"
+        SAFE_TOKEN="${SAFE_TOKEN//$'\n'/}"
+        printf 'header = "Authorization: Bearer %s"\n' "${SAFE_TOKEN}"
+    fi
+    if [ -n "${ETAG}" ]; then
+        local SAFE_ETAG="${ETAG//\\/\\\\}"
+        SAFE_ETAG="${SAFE_ETAG//\"/\\\"}"
+        SAFE_ETAG="${SAFE_ETAG//$'\r'/}"
+        SAFE_ETAG="${SAFE_ETAG//$'\n'/}"
+        printf 'header = "If-None-Match: %s"\n' "${SAFE_ETAG}"
+    fi
+}
+
+function github_header_value() {
+    local FILE="${1}"
+    local NAME="${2}"
+    tr -d '\r' < "${FILE}" | grep -iE "^${NAME}:[[:space:]]*" | tail -n 1 | sed -E 's/^[^:]+:[[:space:]]*//'
+}
+
+function github_check_low_ratelimit() {
+    local HEADERS_FILE="${1}"
+    if [ -n "${GITHUB_RATELIMIT_LOW_WARNED}" ] || [ -n "${QUIET}" ]; then
+        return 0
+    fi
+    local REMAINING LIMIT
+    REMAINING="$(github_header_value "${HEADERS_FILE}" "x-ratelimit-remaining")"
+    LIMIT="$(github_header_value "${HEADERS_FILE}" "x-ratelimit-limit")"
+    if [[ "${REMAINING}" =~ ^[0-9]+$ ]] && [[ "${LIMIT}" =~ ^[0-9]+$ ]] && [ "${REMAINING}" -gt 0 ] && [ "${REMAINING}" -le 10 ]; then
+        fancy_message warn "GitHub API rate limit is low (${REMAINING}/${LIMIT} remaining)."
+        if [ -z "${GITHUB_API_TOKEN}" ]; then
+            fancy_message recommend "Set DEBGET_TOKEN, GH_TOKEN, or GITHUB_TOKEN to increase the limit to 5000 requests/hour."
+        fi
+        GITHUB_RATELIMIT_LOW_WARNED=1
+    fi
+}
+
 function get_github_releases() {
     METHOD="github"
+    GITHUB_FETCH_FAILED=0
     CACHE_FILE="${CACHE_DIR}/${APP}.json_extract"
+    local ETAG_FILE="${CACHE_FILE}.etag"
     # Cache github releases json for 1 hour to try and prevent API rate limits
-    #   https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting
-    #   {"message":"API rate limit exceeded for 62.31.16.154. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)","documentation_url":"https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting"}
-    #   curl -I https://api.github.com/users/flexiondotorg
+    #   https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
 
     # Do not process github releases while generating a pretty list or upgrading
     if [[ ' install fix-installed show ' =~ " ${ACTION} " ]] || { [[ ' update ' =~ " ${ACTION} " ]] && package_is_installed "${APP}"; }; then
-        if [ ! -e "${CACHE_FILE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
-            if [ -z ${QUIET} ]; then
-                fancy_message info "Updating ${CACHE_FILE}"
-            fi
-            local URL="https://api.github.com/repos/${1}/releases${2:+/$2}"
-            wgetcmdarray=(wget  "${HEADERPARAM}" "${HEADERAUTH}" -q --no-use-server-timestamps "${URL}" -O- )
+        if [ ! -s "${CACHE_FILE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
             if ! command -v "jq" > /dev/null; then
                 fancy_message error "Please install jq."
                 exit 1
             fi
-            "${wgetcmdarray[@]}" | jq . | ${ELEVATE} tee "${CACHE_FILE}" > /dev/null || ( fancy_message warn "Updating ${CACHE_FILE} failed." )
-            if [ -f "${CACHE_FILE}" ] && grep "API rate limit exceeded" "${CACHE_FILE}"; then
-                fancy_message warn "Updating ${CACHE_FILE} exceeded GitHub API limits. Deleting it."
-                ${ELEVATE} rm "${CACHE_FILE}" 2>/dev/null
+            if [ -z "${QUIET}" ]; then
+                fancy_message info "Updating ${CACHE_FILE}"
             fi
-            if [[ " $* " != *' --no-filter '* ]]; then
-                ${ELEVATE} sed -i "/browser_download/!d;/\.deb/!d" ${CACHE_FILE}
+
+            local URL="https://api.github.com/repos/${1}/releases${2:+/$2}"
+            local CACHED_ETAG=""
+            if [ -s "${CACHE_FILE}" ] && [ -s "${ETAG_FILE}" ]; then
+                CACHED_ETAG="$(head -n 1 "${ETAG_FILE}")"
             fi
+
+            local TMP_HEADERS TMP_BODY TMP_FILTERED
+            TMP_HEADERS="$(mktemp)"
+            TMP_BODY="$(mktemp)"
+            TMP_FILTERED="$(mktemp)"
+
+            local HTTP_CODE CURL_EXIT
+            HTTP_CODE="$(github_curl_config "${CACHED_ETAG}" | curl --disable --silent --show-error --location --connect-timeout 30 --max-time 60 --config - --dump-header "${TMP_HEADERS}" --output "${TMP_BODY}" --write-out '%{http_code}' "${URL}")"
+            CURL_EXIT=$?
+
+            if [ "${CURL_EXIT}" -ne 0 ] || [ "${HTTP_CODE}" == "000" ]; then
+                fancy_message warn "Updating ${CACHE_FILE} failed (network error, curl exit ${CURL_EXIT})."
+                if [ ! -s "${CACHE_FILE}" ]; then
+                    GITHUB_FETCH_FAILED=1
+                fi
+            elif [ "${HTTP_CODE}" == "304" ]; then
+                ${ELEVATE} touch "${CACHE_FILE}" 2>/dev/null
+                local NEW_ETAG
+                NEW_ETAG="$(github_header_value "${TMP_HEADERS}" "etag")"
+                if [ -n "${NEW_ETAG}" ]; then
+                    printf '%s\n' "${NEW_ETAG}" | ${ELEVATE} tee "${ETAG_FILE}" > /dev/null
+                fi
+                github_check_low_ratelimit "${TMP_HEADERS}"
+            elif [ "${HTTP_CODE}" == "200" ]; then
+                if ! jq . "${TMP_BODY}" > "${TMP_FILTERED}"; then
+                    fancy_message warn "Updating ${CACHE_FILE} failed (invalid JSON response from GitHub API)."
+                    GITHUB_FETCH_FAILED=1
+                else
+                    if [[ " $* " != *' --no-filter '* ]]; then
+                        sed -i "/browser_download/!d;/\.deb/!d" "${TMP_FILTERED}"
+                        if [ ! -s "${TMP_FILTERED}" ]; then
+                            fancy_message warn "No .deb release assets found for ${1}${2:+ (${2})}. Upstream may still be publishing release assets; try again later."
+                            ${ELEVATE} rm -f "${CACHE_FILE}" "${ETAG_FILE}" 2>/dev/null
+                            GITHUB_FETCH_FAILED=1
+                        fi
+                    fi
+                    if [ "${GITHUB_FETCH_FAILED}" -ne 1 ]; then
+                        if ${ELEVATE} tee "${CACHE_FILE}" < "${TMP_FILTERED}" > /dev/null; then
+                            local NEW_ETAG
+                            NEW_ETAG="$(github_header_value "${TMP_HEADERS}" "etag")"
+                            if [ -n "${NEW_ETAG}" ]; then
+                                printf '%s\n' "${NEW_ETAG}" | ${ELEVATE} tee "${ETAG_FILE}" > /dev/null
+                            else
+                                ${ELEVATE} rm -f "${ETAG_FILE}" 2>/dev/null
+                            fi
+                        else
+                            fancy_message warn "Updating ${CACHE_FILE} failed (could not write cache file)."
+                            GITHUB_FETCH_FAILED=1
+                        fi
+                    fi
+                fi
+                github_check_low_ratelimit "${TMP_HEADERS}"
+            elif [ "${HTTP_CODE}" == "401" ]; then
+                if [ -n "${GITHUB_API_TOKEN_SOURCE}" ]; then
+                    fancy_message error "GitHub API authentication failed (HTTP 401): ${GITHUB_API_TOKEN_SOURCE} is invalid or expired."
+                else
+                    fancy_message error "GitHub API authentication failed (HTTP 401)."
+                fi
+                GITHUB_FETCH_FAILED=1
+            elif [ "${HTTP_CODE}" == "403" ] || [ "${HTTP_CODE}" == "429" ]; then
+                local REMAINING RESET_EPOCH RETRY_AFTER RESET_MSG=""
+                REMAINING="$(github_header_value "${TMP_HEADERS}" "x-ratelimit-remaining")"
+                RESET_EPOCH="$(github_header_value "${TMP_HEADERS}" "x-ratelimit-reset")"
+                RETRY_AFTER="$(github_header_value "${TMP_HEADERS}" "retry-after")"
+                if [ "${REMAINING}" == "0" ] || [ -n "${RETRY_AFTER}" ] || grep -qi "rate limit" "${TMP_BODY}"; then
+                    if [[ "${RETRY_AFTER}" =~ ^[0-9]+$ ]] && [ "${RETRY_AFTER}" -gt 0 ]; then
+                        RESET_MSG="resets in ${RETRY_AFTER}s"
+                    elif [[ "${RESET_EPOCH}" =~ ^[0-9]+$ ]]; then
+                        local WAIT_SECS=$((RESET_EPOCH - $(date +%s)))
+                        if [ "${WAIT_SECS}" -gt 0 ]; then
+                            RESET_MSG="resets in $((WAIT_SECS / 60))m $((WAIT_SECS % 60))s"
+                        else
+                            RESET_MSG="resets shortly"
+                        fi
+                    fi
+                    fancy_message error "GitHub API rate limit exceeded (HTTP ${HTTP_CODE})${RESET_MSG:+; ${RESET_MSG}}."
+                    if [ -z "${GITHUB_API_TOKEN}" ]; then
+                        if [ -n "${SUDO_USER}" ]; then
+                            fancy_message recommend "Running deb-get with sudo strips environment variables. Run deb-get without sudo (it elevates automatically) with DEBGET_TOKEN, GH_TOKEN, or GITHUB_TOKEN set."
+                        else
+                            fancy_message recommend "Set DEBGET_TOKEN, GH_TOKEN, or GITHUB_TOKEN to increase the GitHub API limit from 60 to 5000 requests/hour."
+                        fi
+                    fi
+                else
+                    fancy_message error "GitHub API request for ${1} returned HTTP ${HTTP_CODE}."
+                fi
+                GITHUB_FETCH_FAILED=1
+            elif [ "${HTTP_CODE}" == "404" ]; then
+                fancy_message warn "GitHub release not found for ${1}${2:+ (${2})} (HTTP 404)."
+                GITHUB_FETCH_FAILED=1
+            else
+                fancy_message warn "Updating ${CACHE_FILE} failed (GitHub API returned HTTP ${HTTP_CODE})."
+                GITHUB_FETCH_FAILED=1
+            fi
+
+            rm -f "${TMP_HEADERS}" "${TMP_BODY}" "${TMP_FILTERED}"
         fi
     fi
 }
@@ -488,6 +634,7 @@ function validate_deb() {
     export PRETTY_NAME="" SUMMARY="" WEBSITE=""
     export URL=""
     export CACHE_FILE="" FILE=""
+    GITHUB_FETCH_FAILED=0
     unset -f post_download 2>/dev/null
 
     # Source the variables. Definitions are sourced with stderr discarded to
@@ -540,13 +687,20 @@ function validate_deb() {
         elif [ -n "${PPA}" ]; then
             METHOD="ppa"
         else
-            # If the method is github and the cache file is empty, ignore the package
-            # The GitHub API is rate limit has likely been reached
+            if [ "${METHOD}" == github ] && [ "${GITHUB_FETCH_FAILED}" -eq 1 ]; then
+                if ! [[ ' prettylist list search remove purge ' =~ " ${ACTION} " ]] &&
+                   { [ "${ACTION}" != "update" ] || package_is_installed "${APP}"; }; then
+                    return 1
+                fi
+            fi
+            # If the method is github and the cache file is empty, fail cleanly
+            # instead of letting install_deb try to download an empty URL
             if [ "${METHOD}" == github ] && [ ! -s "${CACHE_FILE}" ]; then
                 if ! [[ ' prettylist list search remove purge ' =~ " ${ACTION} " ]] &&
                    { [ "${ACTION}" != "update" ] || package_is_installed "${APP}"; }; then
                     fancy_message warn "Cached file ${CACHE_FILE} is empty or missing."
-                    ${ELEVATE} rm "${CACHE_FILE}" 2>/dev/null
+                    ${ELEVATE} rm -f "${CACHE_FILE}" "${CACHE_FILE}.etag" 2>/dev/null
+                    return 1
                 fi
             fi
 
@@ -561,13 +715,12 @@ function validate_deb() {
     elif [ -n "${PPA}" ]; then
         METHOD="ppa"
     else
-        # If the method is github and the cache file is empty, ignore the package
-        # The GitHub API is rate limit has likely been reached
-        if [ "${METHOD}" == github ] && [ ! -s "${CACHE_FILE}" ]; then
+        # If the method is github and the cache file is empty, clean it up
+        if [ "${METHOD}" == github ] && [ "${GITHUB_FETCH_FAILED}" -ne 1 ] && [ ! -s "${CACHE_FILE}" ]; then
             if ! [[ ' prettylist list search remove purge ' =~ " ${ACTION} " ]] &&
                { [ "${ACTION}" != "update" ] || package_is_installed "${APP}"; }; then
                 fancy_message warn "Cached file ${CACHE_FILE} is empty or missing."
-                ${ELEVATE} rm "${CACHE_FILE}" 2>/dev/null
+                ${ELEVATE} rm -f "${CACHE_FILE}" "${CACHE_FILE}.etag" 2>/dev/null
             fi
         fi
 
@@ -708,7 +861,7 @@ function update_debs() {
     update_apt
     for APP in "${INSTALLED_APPS[@]}"; do
         [ -n "${APPNAME2FULL[$APP]}" ] || continue
-        validate_deb "${APPNAME2FULL[$APP]}"
+        validate_deb "${APPNAME2FULL[$APP]}" || continue
         if [ "${METHOD}" == "direct" ] || [ "${METHOD}" == "github" ] || [ "${METHOD}" == "gitlab" ] || [ "${METHOD}" == "website" ]; then
             STATUS=$(dpkg-query -Wf '${Status}' "${APP}")
             if [ "${STATUS}" == "install ok installed" ] && dpkg --compare-versions "${VERSION_PUBLISHED}" gt "${VERSION_INSTALLED}"; then
@@ -727,7 +880,7 @@ function upgrade_debs() {
     fi
     for APP in "${INSTALLED_APPS[@]}"; do
         [ -n "${APPNAME2FULL[$APP]}" ] || continue
-        validate_deb "${APPNAME2FULL[$APP]}"
+        validate_deb "${APPNAME2FULL[$APP]}" || continue
         if [ "${METHOD}" == "direct" ] || [ "${METHOD}" == "github" ]|| [ "${METHOD}" == "gitlab" ] || [ "${METHOD}" == "website" ]; then
             STATUS=$(dpkg-query -Wf '${Status}' "${APP}")
             if [ "${STATUS}" == "install ok installed" ]; then
@@ -824,7 +977,7 @@ function update_repos() {
                 # metacharacters and dot-segments before any value is used.
                 if [[ "${URL_PARTS[3]}" =~ ^[A-Za-z0-9._-]+$ && "${URL_PARTS[3]}" != "." && "${URL_PARTS[3]}" != ".." && "${URL_PARTS[4]}" =~ ^[A-Za-z0-9._-]+$ && "${URL_PARTS[4]}" != "." && "${URL_PARTS[4]}" != ".." && "${BRANCH}" =~ ^[A-Za-z0-9._-]+$ && "${BRANCH}" != "." && "${BRANCH}" != ".." ]]; then
                     # shellcheck disable=SC2086
-                    curl ${CURL_OPTS} --fail -L "https://api.github.com/repos/${GITREPO}/tarball/${BRANCH}" | ${ELEVATE} tar zx --no-same-owner --no-same-permissions --wildcards "*/${REPO}*/packages/*" --strip-components=3
+                    curl ${CURL_OPTS} --fail -L "https://github.com/${GITREPO}/archive/${BRANCH}.tar.gz" | ${ELEVATE} tar zx --no-same-owner --no-same-permissions --wildcards "*/${REPO}*/packages/*" --strip-components=3
                 else
                     fancy_message warn "Skipping ${REPO}: invalid GitHub repository URL (${REPO_URL})"
                 fi
