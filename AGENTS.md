@@ -92,7 +92,7 @@ PRs touching `01-main/packages/*` or `01-main/manifest` trigger installation tes
 
 ## Environment variables
 
-- `DEBGET_TOKEN` - GitHub PAT (required for GitHub releases, avoids rate limits)
+- `DEBGET_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` - Optional GitHub API token (checked in that order; avoids the 60/hr unauthenticated rate limit)
 - `DEBGET_CACHE_RTN` - Cache retention in minutes (default: 60)
 
 ## Commit conventions

@@ -77,21 +77,25 @@ sudo apt-get install ./path/to/deb-get_<version>_all.deb
 
 Individual package definitions can restrict release codenames through `CODENAMES_SUPPORTED`, and Launchpad PPA packages apply only to Ubuntu and Ubuntu derivatives. Run `deb-get list --include-unsupported` to view all packages regardless of release or architecture restrictions.
 
-### GitHub Personal Access Token (PAT)
+### GitHub Authentication (Optional)
 
-You must provide `deb-get` with a GitHub [Personal Access Token (PAT)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token). Once created, insert it into the `DEBGET_TOKEN` environment variable for `deb-get` to use for authorization with the GitHub API.
+A GitHub token is optional for light personal use, because `deb-get update` only queries the GitHub API for packages you have installed. If you manage many GitHub-hosted packages, share an IP address (for example behind NAT or a VPN), or run `deb-get` in CI, set one of these environment variables (checked in order):
+
+1. `DEBGET_TOKEN` (highest precedence, for a dedicated read-only token)
+2. `GH_TOKEN`
+3. `GITHUB_TOKEN`
 
 For example:
 
 ```shell
-export DEBGET_TOKEN=github-personal-access-token
+export DEBGET_TOKEN="<token>"
 deb-get update
 deb-get upgrade
 ```
 
-Skipping this step will lead to failures during the `update`, `upgrade`, and `install` commands.
+Do not prefix `deb-get` with `sudo`: `deb-get` elevates privileges automatically when needed, and `sudo` strips environment variables by default.
 
-For more information, see the [API rate limit section below](#github-api-rate-limits).
+For token setup options (including least-privilege fine-grained tokens and `gh auth token`), see [GitHub API Rate Limits](#github-api-rate-limits).
 
 ## Usage
 
@@ -251,21 +255,28 @@ can only be updated/upgraded by using `deb-get update` and `deb-get upgrade`.
 
 #### GitHub API Rate Limits
 
-`deb-get` uses the [GitHub REST API](https://docs.github.com/en/rest) when updating the package index files for GitHub Releases
-<img src=".github/github.png" align="top" width="20" /> and for downloading the associated `.debs`. This API is [rate-limited](https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting) to 60 calls per hour per source IP address. This limit is vital for keeping the API responsive and available to all GitHub users. However, a lot of GitHub releases are now handled by `deb-get` so you will experience temporary failure to perform the following functions.
+`deb-get` uses the [GitHub REST API](https://docs.github.com/en/rest) when checking releases for GitHub-hosted packages <img src=".github/github.png" align="top" width="20" />. Unauthenticated requests are [rate-limited](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) to 60 requests per hour per source IP address. Authenticated requests increase that limit to 5,000 requests per hour per user, and `deb-get` sends `ETag` (`If-None-Match`) headers so unchanged releases return `304 Not Modified` without consuming authenticated quota.
 
-* `update` the `deb-get` package index files
-* `upgrade` currently installed packages via GitHub Releases <img src=".github/github.png" align="top" width="20" />
-* `install` new applications via GitHub Releases <img src=".github/github.png" align="top" width="20" />
+`deb-get` reads your token from the first non-empty variable in this order: `DEBGET_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`.
 
-If you have a GitHub account you can provide an authorization token during your GitHub API usage to increase your rate limit to 5000 requests per hour per authenticated user.  To do this you will need to use a [Personal Access Token (PAT)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token) with GitHub. Once you have created a token within GitHub (or identified an appropriate existing token), insert it into the `DEBGET_TOKEN` environment variable for `deb-get` to use with the GitHub API.
+Two ways to provide a token:
 
-You probably want to put this into your `.profile` so it is always available. Remember to never commit secrets in dotfiles to public git repositories!
+1. **Fine-grained Personal Access Token (recommended, least privilege)**: Create a [fine-grained PAT](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token) scoped to **Public repositories** with no extra permissions, then export it in your shell profile (`~/.profile`, `~/.bashrc`, or `~/.config/fish/config.fish`):
 
 ```shell
-# In .profile
-export DEBGET_TOKEN=github-personal-access-token
+# In ~/.profile (never commit tokens to a public repository)
+export DEBGET_TOKEN="<fine-grained-token>"
 ```
+
+2. **GitHub CLI (`gh`)**: If you already use `gh`, you can pass its current token for a single command:
+
+```shell
+GH_TOKEN="$(gh auth token)" deb-get update
+```
+
+`gh auth login` typically grants broader scopes (such as `repo`) than `deb-get` needs, so prefer a dedicated read-only `DEBGET_TOKEN` if you want minimal permissions.
+
+Run `deb-get` as your normal user rather than under `sudo`. `deb-get` elevates internally when writing cache files or invoking `apt-get`, whereas `sudo deb-get` strips `DEBGET_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN` unless you pass `sudo -E` or configure `env_keep`.
 
 #### Download integrity
 

@@ -362,7 +362,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://roldanjr.github.io/pomatez/) | `pomatez` | <i>A pomodoro timer</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://concentre.org) | `pomodorolm` | <i>A simple yet powerful focus and pomodoro timer (formerly Pomodorolm).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://popamp.app/) | `popamp` | <i>Winamp-style desktop music player written in Rust with vector and .wsz skin support.</i> |
-| [<img src="../.github/direct.png" align="top" width="20" />](https://safing.io/portmaster/) | `portmaster` | <i>Portmaster is a free and open-source application that puts you back in charge over all your computer's network connections.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://safing.io/portmaster/) | `portmaster` | <i>Portmaster is a free and open-source application that puts you back in charge over all your computer's network connections.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.microsoft.com/powershell/) | `powershell` | <i>Cross-platform automation and configuration tool/framework and optimized for dealing with structured data.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://prelora.app/) | `prelora-desktop` | <i>Local-first GTD tasks and live countdown timers for Linux desktop.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://privacynotes.app/) | `privacy-notes` | <i>End-to-end encrypted notes, tasks, files, passwords and journal</i> |
