@@ -44,7 +44,7 @@ Install `deb-get` from the first-party, signed APT repository on [wimpys.world](
 <summary>Bootstrap directly</summary>
 
 ```bash
-sudo apt install curl distro-info-data lsb-release wget jq
+sudo apt install curl distro-info-data wget jq
 curl -sL https://raw.githubusercontent.com/wimpysworld/deb-get/main/deb-get | sudo -E bash -s install deb-get
 ```
 
@@ -69,11 +69,13 @@ sudo apt-get install ./path/to/deb-get_<version>_all.deb
 
 ### Supported Distributions and Releases
 
-`deb-get` resolves supported release codenames dynamically from `/usr/share/distro-info/` (provided by `distro-info-data`) rather than a hardcoded release table:
+`deb-get` detects your distribution from `/etc/os-release` (no hardcoded derivative allowlist and no hard `lsb-release` dependency) and validates supported release codenames dynamically against `/usr/share/distro-info/` (provided by `distro-info-data`):
 
 - **Ubuntu**: Releases listed in `/usr/share/distro-info/ubuntu.csv`, plus development releases once `distro-info-data` includes the new codename.
 - **Debian**: `stable`, `testing`, `sid`, and releases listed in `/usr/share/distro-info/debian.csv`.
-- **Derivatives**: Distributions whose `/etc/os-release` sets `ID_LIKE` to `ubuntu` or `debian` (such as Linux Mint, Pop!_OS, elementary OS, Zorin OS, KDE Neon, and Devuan). `deb-get` resolves the upstream codename from `UBUNTU_CODENAME`, `DEBIAN_CODENAME`, or `VERSION_CODENAME`, and falls back to `/etc/debian_version` on Debian derivatives when the codename lookup finds no release.
+- **Derivatives**: Any distribution derived from Ubuntu or Debian (such as Linux Mint, LMDE, Pop!_OS, elementary OS, Zorin OS, KDE Neon, TUXEDO OS, Devuan, Parrot Security, MX Linux, Raspberry Pi OS, PikaOS, and rolling Debian derivatives such as Kali Linux). `deb-get` resolves the upstream family from `ID`, `ID_LIKE`, or upstream release metadata, then resolves the upstream codename from `UBUNTU_CODENAME`, `DEBIAN_CODENAME`, `VERSION_CODENAME`, `DEBIAN_VERSION_FULL`, `/etc/debian_version`, `/etc/upstream-release/lsb-release`, `apt-cache policy`, or dynamic Debian Testing lookup for `*-rolling` Debian derivatives.
+
+Note for rolling Debian derivatives (such as Kali Linux or Debian Sid): direct `.deb` packages (`github`, `gitlab`, `website`, `direct`) work without modifying APT sources, while third-party `apt` repositories may conflict with rolling-release dependencies.
 
 Individual package definitions can restrict release codenames through `CODENAMES_SUPPORTED`, and Launchpad PPA packages apply only to Ubuntu and Ubuntu derivatives. Run `deb-get list --include-unsupported` to view all packages regardless of release or architecture restrictions.
 

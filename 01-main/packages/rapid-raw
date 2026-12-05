@@ -3,7 +3,7 @@ ARCHS_SUPPORTED="amd64 arm64"
 CODENAMES_SUPPORTED="jammy noble resolute" # only ships ubuntu-22.04 and ubuntu-24.04 debs; resolute falls back to ubuntu-24.04
 get_github_releases "CyberTimon/RapidRAW" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
-    case "${OS_CODENAME}" in
+    case "${UPSTREAM_CODENAME}" in
         jammy)
             UBUNTU_VER="22.04"
             ;;

@@ -59,11 +59,11 @@ The environment variables available to the package definition file are the follo
 * `CACHE_DIR`: The path to `deb-get` cache, `/var/cache/deb-get`.
 * `HOST_CPU`: The CPU architecture of the host system, as output by `uname -m`. Supported values are `aarch64`, `armv7l` and `x86_64`.
 * `HOST_ARCH`: The CPU architecture of the host system, as output by `dpkg --print-architecture`.
-* `OS_ID`: The id of the OS, as output by `lsb_release --id --short`. Supported values are `Debian`, `Linuxmint`, `Neon`, `Pop`, `Ubuntu` and `Zorin`.
-* `OS_ID_PRETTY`: The brand name of the OS.
-* `OS_CODENAME`: The codename of the OS, as output by `lsb_release --codename --short`.
+* `OS_ID`: The id of the OS (from `lsb_release --id --short` if installed, otherwise capitalised `ID` from `/etc/os-release`). Prefer `UPSTREAM_ID` in package definitions so derivatives work automatically.
+* `OS_ID_PRETTY`: The brand name of the OS (from `NAME` or `PRETTY_NAME` in `/etc/os-release`).
+* `OS_CODENAME`: The codename of the OS (from `VERSION_CODENAME` in `/etc/os-release`, falling back to `lsb_release --codename --short`). Prefer `UPSTREAM_CODENAME` in package definitions so derivatives work automatically.
 * `UPSTREAM_ID`: The id of the upstream distribution. Supported values are `ubuntu` and `debian`.
-* `UPSTREAM_CODENAME`: The codename of the upstream distribution. Supported values are `buster` (10), `bullseye` (11), `bookworm` (12), `trixie` (13), `sid` (unstable), `focal` (20.04), `jammy` (22.04), `noble` (24.04), `oracular` (24.10) and `plucky` (25.04).
+* `UPSTREAM_CODENAME`: The codename of the upstream distribution, resolved dynamically against `/usr/share/distro-info/{debian,ubuntu}.csv` (for example `bookworm`, `trixie`, `forky`, `sid`, `jammy`, `noble`, `resolute`).
 * `UPSTREAM_RELEASE`: The release version of the upstream distribution.
 * `ACTION`: The command being executed by `deb-get`. Supported values are `update`, `upgrade`, `show`, `install`, `reinstall`, `remove`, `purge`, `prettylist` and `fix-installed`. `ACTION` for `csvlist` is `prettylist`.
 * `APP`: The name of the package.

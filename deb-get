@@ -1582,30 +1582,121 @@ function deb_deb-get() {
     SUMMARY="'apt-get' functionality for .debs published in 3rd party repositories or via direct download package."
 }
 
+function read_os_release_field() {
+    local FILE="${1}"
+    local KEY="${2}"
+    local LINE="" VALUE="" MATCH=""
+    [ -r "${FILE}" ] || return 0
+    while IFS= read -r LINE || [ -n "${LINE}" ]; do
+        LINE="${LINE%$'\r'}"
+        case "${LINE}" in
+            "${KEY}="*)
+                VALUE="${LINE#*=}"
+                if [[ "${VALUE}" == \"*\" && ${#VALUE} -ge 2 ]]; then
+                    VALUE="${VALUE#\"}"
+                    VALUE="${VALUE%\"}"
+                    VALUE="${VALUE//\\\"/\"}"
+                    VALUE="${VALUE//\\\$/\$}"
+                    VALUE="${VALUE//\\\`/\`}"
+                    VALUE="${VALUE//\\\\/\\}"
+                elif [[ "${VALUE}" == \'*\' && ${#VALUE} -ge 2 ]]; then
+                    VALUE="${VALUE#\'}"
+                    VALUE="${VALUE%\'}"
+                fi
+                MATCH="${VALUE}"
+                ;;
+        esac
+    done < "${FILE}"
+    printf '%s' "${MATCH}"
+}
+
+function lookup_distro_release() {
+    local DISTRO="${1}"
+    local CODENAME="${2,,}"
+    [ -n "${DISTRO}" ] && [ -n "${CODENAME}" ] || return 1
+    if [ "${DISTRO}" == "debian" ] && [ "${CODENAME}" == "sid" ]; then
+        printf '%s' "unstable"
+        return 0
+    fi
+    local CSV="${DISTRO_INFO_DIR}/${DISTRO}.csv"
+    [ -r "${CSV}" ] || return 1
+    local RELEASE=""
+    RELEASE="$(awk -F',' -v target="${CODENAME}" 'NR > 1 && tolower($3) == target && $1 != "" { sub(/[[:space:]].*$/, "", $1); print $1; exit }' "${CSV}")"
+    if [ -n "${RELEASE}" ]; then
+        printf '%s' "${RELEASE}"
+        return 0
+    fi
+    return 1
+}
+
+function lookup_debian_codename_by_version() {
+    local MAJOR="${1}"
+    local CSV="${DISTRO_INFO_DIR}/debian.csv"
+    [[ "${MAJOR}" =~ ^[0-9]+$ ]] && [ -r "${CSV}" ] || return 1
+    local SERIES=""
+    SERIES="$(awk -F',' -v ver="${MAJOR}" 'NR > 1 && $1 == ver && $3 != "" { print tolower($3); exit }' "${CSV}")"
+    if [ -n "${SERIES}" ]; then
+        printf '%s' "${SERIES}"
+        return 0
+    fi
+    return 1
+}
+
+function lookup_debian_testing() {
+    local CSV="${DISTRO_INFO_DIR}/debian.csv"
+    [ -r "${CSV}" ] || return 1
+    local TODAY="" ROW=""
+    TODAY="$(date +%Y-%m-%d)"
+    ROW="$(awk -F',' -v today="${TODAY}" '
+        NR > 1 && $1 ~ /^[0-9]+(\.[0-9]+)?$/ && $3 != "" {
+            ver = $1
+            sub(/[[:space:]].*$/, "", ver)
+            series = tolower($3)
+            created = $4
+            rel = $5
+            last_numbered = series " " ver
+            if (rel == "" || rel > today) {
+                if (created != "" && created <= today && first_active == "") {
+                    first_active = series " " ver
+                }
+                if (rel == "" && first_unreleased == "") {
+                    first_unreleased = series " " ver
+                }
+            }
+        }
+        END {
+            if (first_active != "") print first_active
+            else if (first_unreleased != "") print first_unreleased
+            else if (last_numbered != "") print last_numbered
+        }
+    ' "${CSV}")"
+    if [ -n "${ROW}" ]; then
+        printf '%s' "${ROW}"
+        return 0
+    fi
+    return 1
+}
+
+function detect_apt_policy_codename() {
+    local DISTRO="${1}"
+    command -v apt-cache >/dev/null 2>&1 || return 1
+    local SUITE=""
+    while IFS= read -r SUITE; do
+        [ -n "${SUITE}" ] || continue
+        if lookup_distro_release "${DISTRO}" "${SUITE}" >/dev/null; then
+            printf '%s' "${SUITE,,}"
+            return 0
+        fi
+    done < <(apt-cache policy 2>/dev/null | grep -iE "(^|[[:space:],])o=${DISTRO}(,|$)" | grep -oE 'n=[a-zA-Z0-9_-]+' | cut -d'=' -f2 | awk '!seen[$0]++')
+    return 1
+}
+
 function parse_machine() {
 export HOST_CPU="$(uname -m)"
 case "${HOST_CPU}" in
   aarch64|armv7l|x86_64) export HOST_ARCH="$(dpkg --print-architecture)";;
   *) fancy_message fatal "${HOST_CPU} is not supported. Quitting.";;
 esac
-
-OS_ID=$(lsb_release --id --short)
-case "${OS_ID}" in
-  Debian) OS_ID_PRETTY="Debian";;
-  Devuan) OS_ID_PRETTY="Devuan";;
-  elementary|Elementary) OS_ID_PRETTY="elementary OS";;
-  Linuxmint) OS_ID_PRETTY="Linux Mint";;
-  Neon) OS_ID_PRETTY="KDE Neon";;
-  Pop) OS_ID_PRETTY="Pop!_OS";;
-  Ubuntu) OS_ID_PRETTY="Ubuntu";;
-  Zorin) OS_ID_PRETTY="Zorin OS";;
-  *)
-    OS_ID_PRETTY="${OS_ID}"
-    fancy_message warn "${OS_ID} is not supported."
-  ;;
-esac
-
-OS_CODENAME=$(lsb_release --codename --short)
 
 if [ -e /etc/os-release ]; then
     OS_RELEASE=/etc/os-release
@@ -1615,55 +1706,190 @@ else
     fancy_message fatal "os-release not found. Quitting"
 fi
 
-UPSTREAM_ID="$(sed -n -e 's/^ID=//p' "${OS_RELEASE}")"
+local OS_REL_ID OS_REL_ID_LIKE OS_REL_NAME OS_REL_PRETTY_NAME
+local OS_REL_VERSION_CODENAME OS_REL_UBUNTU_CODENAME OS_REL_DEBIAN_CODENAME OS_REL_DEBIAN_VERSION_FULL
+OS_REL_ID="$(read_os_release_field "${OS_RELEASE}" "ID")"
+OS_REL_ID="${OS_REL_ID,,}"
+OS_REL_ID_LIKE="$(read_os_release_field "${OS_RELEASE}" "ID_LIKE")"
+OS_REL_ID_LIKE="${OS_REL_ID_LIKE,,}"
+OS_REL_NAME="$(read_os_release_field "${OS_RELEASE}" "NAME")"
+OS_REL_PRETTY_NAME="$(read_os_release_field "${OS_RELEASE}" "PRETTY_NAME")"
+OS_REL_VERSION_CODENAME="$(read_os_release_field "${OS_RELEASE}" "VERSION_CODENAME")"
+OS_REL_VERSION_CODENAME="${OS_REL_VERSION_CODENAME,,}"
+OS_REL_UBUNTU_CODENAME="$(read_os_release_field "${OS_RELEASE}" "UBUNTU_CODENAME")"
+OS_REL_UBUNTU_CODENAME="${OS_REL_UBUNTU_CODENAME,,}"
+OS_REL_DEBIAN_CODENAME="$(read_os_release_field "${OS_RELEASE}" "DEBIAN_CODENAME")"
+OS_REL_DEBIAN_CODENAME="${OS_REL_DEBIAN_CODENAME,,}"
+OS_REL_DEBIAN_VERSION_FULL="$(read_os_release_field "${OS_RELEASE}" "DEBIAN_VERSION_FULL")"
 
-# Fallback to ID_LIKE if ID was not 'ubuntu' or 'debian'
-if ! [[ ' ubuntu debian ' =~ " ${UPSTREAM_ID} " ]]; then
-    UPSTREAM_ID_LIKE="$(sed -n -e 's/^ID_LIKE=//p' "${OS_RELEASE}" | cut -d \" -f 2)"
-
-    if [[ " ${UPSTREAM_ID_LIKE} " =~ " ubuntu " ]]; then
-        UPSTREAM_ID=ubuntu
-    elif [[ " ${UPSTREAM_ID_LIKE} " =~ " debian " ]]; then
-        UPSTREAM_ID=debian
-    else
-        fancy_message fatal "${OS_ID_PRETTY} ${OS_CODENAME^} is not supported because it is not derived from a supported Debian or Ubuntu release."
+OS_ID=""
+OS_CODENAME="${OS_REL_VERSION_CODENAME}"
+if command -v lsb_release >/dev/null 2>&1; then
+    OS_ID="$(lsb_release --id --short 2>/dev/null)"
+    if [ -z "${OS_CODENAME}" ]; then
+        OS_CODENAME="$(lsb_release --codename --short 2>/dev/null)"
+        if [ "${OS_CODENAME,,}" == "n/a" ]; then
+            OS_CODENAME=""
+        fi
     fi
 fi
+OS_ID="${OS_ID:-${OS_REL_ID^}}"
+OS_ID_PRETTY="${OS_REL_NAME:-${OS_REL_PRETTY_NAME:-${OS_ID}}}"
 
-# Debian Sid & Testing don't always have their own unique os-release file. It is often the same as the previous Debian stable.
-# So we first check /etc/debian_version to make sure we're not running Stable.
-# If not, we will then use apt-cache policy to distinguish between Debian Sid and Debian Testing.
-local ETC_DEB_VER="$(< /etc/debian_version)"
-if [[ "${UPSTREAM_ID}" == "debian" ]] && grep -q "sid" <<< "${ETC_DEB_VER}"; then
-    if apt-cache policy | grep -q -i -e "o=debian.*n=${ETC_DEB_VER%%/*}" -e "o=debian.*n=testing"; then
-        UPSTREAM_CODENAME="${ETC_DEB_VER%%/*}"
-        OS_CODENAME="${UPSTREAM_CODENAME}"
-        # shellcheck disable=SC2034 # this variable is only used within package definition files
-        DEBIAN_TESTING="${UPSTREAM_CODENAME}"
-    else
-        UPSTREAM_CODENAME="sid"
-        OS_CODENAME="sid"
-    fi
+# Resolve upstream distribution family (ubuntu or debian)
+UPSTREAM_ID=""
+if [ "${OS_REL_ID}" == "ubuntu" ] || [ "${OS_REL_ID}" == "debian" ]; then
+    UPSTREAM_ID="${OS_REL_ID}"
+elif [ -n "${OS_REL_UBUNTU_CODENAME}" ]; then
+    UPSTREAM_ID="ubuntu"
 else
-    local codename
-    for codename in UBUNTU_CODENAME DEBIAN_CODENAME VERSION_CODENAME; do
-        UPSTREAM_CODENAME=$(sed -n -e "/^$codename=/ {s/^$codename=//p;q}" "${OS_RELEASE}")
-        [ -z "${UPSTREAM_CODENAME}" ] || break
+    local LIKE_TOKEN
+    for LIKE_TOKEN in ${OS_REL_ID_LIKE}; do
+        if [ "${LIKE_TOKEN}" == "ubuntu" ] || [ "${LIKE_TOKEN}" == "debian" ]; then
+            UPSTREAM_ID="${LIKE_TOKEN}"
+            break
+        fi
     done
 fi
+if [ -z "${UPSTREAM_ID}" ]; then
+    if [ -n "${OS_REL_DEBIAN_CODENAME}" ]; then
+        UPSTREAM_ID="debian"
+    elif [ -r /etc/upstream-release/lsb-release ]; then
+        local UPSTREAM_LSB_ID=""
+        UPSTREAM_LSB_ID="$(read_os_release_field /etc/upstream-release/lsb-release "DISTRIB_ID")"
+        case "${UPSTREAM_LSB_ID,,}" in
+            ubuntu|debian) UPSTREAM_ID="${UPSTREAM_LSB_ID,,}" ;;
+        esac
+    fi
+fi
+if [ -z "${UPSTREAM_ID}" ] && [ -r /etc/debian_version ] && command -v apt-cache >/dev/null 2>&1; then
+    local APT_POLICY=""
+    APT_POLICY="$(apt-cache policy 2>/dev/null)"
+    if grep -qiE "(^|[[:space:],])o=ubuntu(,|$)" <<< "${APT_POLICY}"; then
+        UPSTREAM_ID="ubuntu"
+    elif grep -qiE "(^|[[:space:],])o=debian(,|$)" <<< "${APT_POLICY}"; then
+        UPSTREAM_ID="debian"
+    fi
+fi
+if [ -z "${UPSTREAM_ID}" ]; then
+    fancy_message fatal "${OS_ID_PRETTY}${OS_CODENAME:+ ${OS_CODENAME^}} is not supported because it is not derived from a supported Debian or Ubuntu release."
+fi
 
-case "${UPSTREAM_CODENAME}" in
-    sid) UPSTREAM_RELEASE="unstable";;
-      *) UPSTREAM_RELEASE="$(grep -m1 -o -P "^[^,\s]+(?=\s*[A-Z]*,[^,]+,${UPSTREAM_CODENAME},)" "${DISTRO_INFO_DIR}/${UPSTREAM_ID}.csv")"
-        #Devuan
-        if [ -z ${UPSTREAM_RELEASE} ] && [[ "${UPSTREAM_ID}" == "debian" ]]; then
-            UPSTREAM_RELEASE="$(grep -E -o -m 1 "^[0-9]+" "/etc/debian_version")"
-            UPSTREAM_CODENAME="$(grep -m1 -o -P "^${UPSTREAM_RELEASE},[^,]+,\K[a-z]+(?=,)" "${DISTRO_INFO_DIR}/${UPSTREAM_ID}.csv")"
+UPSTREAM_CODENAME=""
+UPSTREAM_RELEASE=""
+# shellcheck disable=SC2034 # this variable is only used within package definition files
+DEBIAN_TESTING=""
+local ETC_DEB_VER=""
+if [ -r /etc/debian_version ]; then
+    ETC_DEB_VER="$(head -n 1 /etc/debian_version | tr -d '\r')"
+fi
+
+if [ "${UPSTREAM_ID}" == "ubuntu" ]; then
+    local CANDIDATE=""
+    for CANDIDATE in "${OS_REL_UBUNTU_CODENAME}" "${OS_REL_VERSION_CODENAME}"; do
+        if [ -n "${CANDIDATE}" ] && UPSTREAM_RELEASE="$(lookup_distro_release ubuntu "${CANDIDATE}")"; then
+            UPSTREAM_CODENAME="${CANDIDATE}"
+            break
         fi
-        ;;
-esac
-if [ -z ${UPSTREAM_CODENAME} ] || [ -z ${UPSTREAM_RELEASE} ]; then
-    fancy_message fatal "${OS_ID_PRETTY} ${OS_CODENAME^} is not supported because it is not derived from a supported Debian or Ubuntu release."
+    done
+    if [ -z "${UPSTREAM_CODENAME}" ] && [ -r /etc/upstream-release/lsb-release ]; then
+        CANDIDATE="$(read_os_release_field /etc/upstream-release/lsb-release "DISTRIB_CODENAME")"
+        CANDIDATE="${CANDIDATE,,}"
+        if [ -n "${CANDIDATE}" ] && UPSTREAM_RELEASE="$(lookup_distro_release ubuntu "${CANDIDATE}")"; then
+            UPSTREAM_CODENAME="${CANDIDATE}"
+        fi
+    fi
+    if [ -z "${UPSTREAM_CODENAME}" ]; then
+        CANDIDATE="$(detect_apt_policy_codename ubuntu)"
+        if [ -n "${CANDIDATE}" ] && UPSTREAM_RELEASE="$(lookup_distro_release ubuntu "${CANDIDATE}")"; then
+            UPSTREAM_CODENAME="${CANDIDATE}"
+        fi
+    fi
+else
+    # Pure Debian Testing/Sid: /etc/os-release can lag behind /etc/debian_version.
+    if [ "${OS_REL_ID}" == "debian" ] && [[ "${ETC_DEB_VER}" == *sid* ]]; then
+        local DEB_VER_PREFIX="${ETC_DEB_VER%%/*}"
+        DEB_VER_PREFIX="${DEB_VER_PREFIX,,}"
+        if command -v apt-cache >/dev/null 2>&1 && apt-cache policy 2>/dev/null | grep -q -i -e "o=debian.*n=${DEB_VER_PREFIX}" -e "o=debian.*n=testing"; then
+            if UPSTREAM_RELEASE="$(lookup_distro_release debian "${DEB_VER_PREFIX}")"; then
+                UPSTREAM_CODENAME="${DEB_VER_PREFIX}"
+                OS_CODENAME="${UPSTREAM_CODENAME}"
+                DEBIAN_TESTING="${UPSTREAM_CODENAME}"
+            fi
+        fi
+        if [ -z "${UPSTREAM_CODENAME}" ]; then
+            UPSTREAM_CODENAME="sid"
+            UPSTREAM_RELEASE="unstable"
+            OS_CODENAME="sid"
+        fi
+    fi
+
+    # Explicit DEBIAN_CODENAME or upstream VERSION_CODENAME in os-release
+    if [ -z "${UPSTREAM_CODENAME}" ]; then
+        local CANDIDATE=""
+        for CANDIDATE in "${OS_REL_DEBIAN_CODENAME}" "${OS_REL_VERSION_CODENAME}"; do
+            if [ -n "${CANDIDATE}" ] && UPSTREAM_RELEASE="$(lookup_distro_release debian "${CANDIDATE}")"; then
+                UPSTREAM_CODENAME="${CANDIDATE}"
+                break
+            fi
+        done
+    fi
+
+    # Numeric Debian major version from DEBIAN_VERSION_FULL (e.g. Parrot) or /etc/debian_version (e.g. Devuan, MX)
+    if [ -z "${UPSTREAM_CODENAME}" ]; then
+        local DEB_MAJOR=""
+        if [[ "${OS_REL_DEBIAN_VERSION_FULL}" =~ ^([0-9]+) ]]; then
+            DEB_MAJOR="${BASH_REMATCH[1]}"
+        elif [[ "${ETC_DEB_VER}" =~ ^([0-9]+) ]]; then
+            DEB_MAJOR="${BASH_REMATCH[1]}"
+        fi
+        if [ -n "${DEB_MAJOR}" ] && UPSTREAM_CODENAME="$(lookup_debian_codename_by_version "${DEB_MAJOR}")"; then
+            UPSTREAM_RELEASE="${DEB_MAJOR}"
+        fi
+    fi
+
+    # Debian derivative with <codename>/sid in /etc/debian_version
+    if [ -z "${UPSTREAM_CODENAME}" ] && [[ "${ETC_DEB_VER}" == */sid ]]; then
+        local DEB_VER_PREFIX="${ETC_DEB_VER%%/*}"
+        DEB_VER_PREFIX="${DEB_VER_PREFIX,,}"
+        if command -v apt-cache >/dev/null 2>&1 && apt-cache policy 2>/dev/null | grep -q -i -e "o=debian.*n=sid" -e "o=debian.*a=unstable"; then
+            UPSTREAM_CODENAME="sid"
+            UPSTREAM_RELEASE="unstable"
+        elif UPSTREAM_RELEASE="$(lookup_distro_release debian "${DEB_VER_PREFIX}")"; then
+            UPSTREAM_CODENAME="${DEB_VER_PREFIX}"
+            DEBIAN_TESTING="${UPSTREAM_CODENAME}"
+        fi
+    fi
+
+    # APT policy fallback (o=Debian)
+    if [ -z "${UPSTREAM_CODENAME}" ]; then
+        local CANDIDATE=""
+        CANDIDATE="$(detect_apt_policy_codename debian)"
+        if [ -n "${CANDIDATE}" ] && UPSTREAM_RELEASE="$(lookup_distro_release debian "${CANDIDATE}")"; then
+            UPSTREAM_CODENAME="${CANDIDATE}"
+        fi
+    fi
+
+    # Rolling Debian derivative fallback (e.g. Kali Linux kali-rolling) -> dynamic Debian Testing
+    if [ -z "${UPSTREAM_CODENAME}" ] && { [[ "${OS_REL_VERSION_CODENAME}" == *rolling* ]] || [[ "${ETC_DEB_VER,,}" == *rolling* ]]; }; then
+        local TESTING_INFO=""
+        if TESTING_INFO="$(lookup_debian_testing)"; then
+            UPSTREAM_CODENAME="${TESTING_INFO%% *}"
+            UPSTREAM_RELEASE="${TESTING_INFO#* }"
+            DEBIAN_TESTING="${UPSTREAM_CODENAME}"
+        fi
+    fi
+
+    if [ -z "${DEBIAN_TESTING}" ] && [ -n "${UPSTREAM_CODENAME}" ] && [ "${UPSTREAM_CODENAME}" != "sid" ]; then
+        local TESTING_INFO=""
+        if TESTING_INFO="$(lookup_debian_testing)" && [ "${UPSTREAM_CODENAME}" == "${TESTING_INFO%% *}" ]; then
+            DEBIAN_TESTING="${UPSTREAM_CODENAME}"
+        fi
+    fi
+fi
+
+if [ -z "${UPSTREAM_CODENAME}" ] || [ -z "${UPSTREAM_RELEASE}" ]; then
+    fancy_message fatal "${OS_ID_PRETTY}${OS_CODENAME:+ ${OS_CODENAME^}} is not supported because it is not derived from a supported Debian or Ubuntu release."
 fi
 }
 
@@ -1887,10 +2113,6 @@ function dg_action_help() { usage; }
 
 if ((BASH_VERSINFO[0] < 4)); then
     fancy_message fatal "Sorry, you need bash 4.0 or newer to run $(basename "${0}")."
-fi
-
-if ! command -v lsb_release 1>/dev/null; then
-  fancy_message fatal "lsb_release not detected. Quitting."
 fi
 
 export CACHE_DIR="/var/cache/deb-get"
