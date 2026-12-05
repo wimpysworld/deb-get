@@ -25,7 +25,7 @@ jobs:
           # sudo apt-get install build-essential devscripts debhelper -y
 
           # Dependencies for deb-get itself
-          sudo apt-get install apt apt-transport-https bash coreutils curl dpkg gpg grep jq libc-bin lsb-release sed software-properties-common sudo wget -y
+          sudo apt-get install apt apt-transport-https bash coreutils curl dpkg gpg grep jq libc-bin lsb-release sed software-properties-common sudo -y
 
       - name: Initialize /etc/deb-get
         run: |

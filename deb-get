@@ -156,10 +156,10 @@ function create_etc_dir() {
 
 function unroll_url() {
     # Sourceforge started adding parameters
-    local TRIM_URL="$(curl -w "%{url_effective}" -I -L -s -S "${1}" -o /dev/null)"
+    local TRIM_URL="$(curl --disable --user-agent "${DEBGET_USER_AGENT}" --connect-timeout 30 --max-time 60 -w "%{url_effective}" -I -L -s -S "${1}" -o /dev/null)"
     #we will only check for the meta refresh if the initial unroll didn't accomplish anything
     if [[ "${1%/}" == "${TRIM_URL%/}" ]]; then
-        local META_REFRESH="$(curl -s "${1}" | grep -E -i -o -m 1 "<meta.*http-equiv=[^\>]*refresh[^\>]*>" | grep -i -E "content=.*url=")"
+        local META_REFRESH="$(curl --disable --user-agent "${DEBGET_USER_AGENT}" --connect-timeout 30 --max-time 60 -s "${1}" | grep -E -i -o -m 1 "<meta.*http-equiv=[^\>]*refresh[^\>]*>" | grep -i -E "content=.*url=")"
         if [[ -n "${META_REFRESH}" ]]; then
             META_REFRESH="$(sed -E 's|.*url=['\''"]?([^'\''">]*).*|\1|i' <<< "${META_REFRESH}")"
             if [[ ${META_REFRESH} =~ ^https?://.* ]]; then
@@ -173,7 +173,7 @@ function unroll_url() {
 }
 
 function follow_url() {
-    local TRIM_URL="$(curl -w "%{url_effective}" -I -L -s -S "${1}" -o /dev/null)"
+    local TRIM_URL="$(curl --disable --user-agent "${DEBGET_USER_AGENT}" --connect-timeout 30 --max-time 60 -w "%{url_effective}" -I -L -s -S "${1}" -o /dev/null)"
     printf '%s' "${TRIM_URL}"
 }
 
@@ -182,7 +182,7 @@ function github_curl_config() {
     local ETAG="${1:-}"
     printf 'header = "Accept: application/vnd.github+json"\n'
     printf 'header = "X-GitHub-Api-Version: 2022-11-28"\n'
-    printf 'user-agent = "deb-get/%s"\n' "${VERSION}"
+    printf 'user-agent = "%s"\n' "${DEBGET_USER_AGENT}"
     if [ -n "${GITHUB_API_TOKEN}" ]; then
         local SAFE_TOKEN="${GITHUB_API_TOKEN//\\/\\\\}"
         SAFE_TOKEN="${SAFE_TOKEN//\"/\\\"}"
@@ -233,15 +233,15 @@ function get_github_releases() {
     # Do not process github releases while generating a pretty list or upgrading
     if [[ ' install fix-installed show ' =~ " ${ACTION} " ]] || { [[ ' update ' =~ " ${ACTION} " ]] && package_is_installed "${APP}"; }; then
         if [ ! -s "${CACHE_FILE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
-            if ! command -v "jq" > /dev/null; then
-                fancy_message error "Please install jq."
-                exit 1
-            fi
             if [ -z "${QUIET}" ]; then
                 fancy_message info "Updating ${CACHE_FILE}"
             fi
 
-            local URL="https://api.github.com/repos/${1}/releases${2:+/$2}"
+            local RELEASE_ENDPOINT=""
+            if [[ -n "${2:-}" && "${2}" != --* ]]; then
+                RELEASE_ENDPOINT="${2}"
+            fi
+            local URL="https://api.github.com/repos/${1}/releases${RELEASE_ENDPOINT:+/${RELEASE_ENDPOINT}}"
             local CACHED_ETAG=""
             if [ -s "${CACHE_FILE}" ] && [ -s "${ETAG_FILE}" ]; then
                 CACHED_ETAG="$(head -n 1 "${ETAG_FILE}")"
@@ -270,14 +270,18 @@ function get_github_releases() {
                 fi
                 github_check_low_ratelimit "${TMP_HEADERS}"
             elif [ "${HTTP_CODE}" == "200" ]; then
-                if ! jq . "${TMP_BODY}" > "${TMP_FILTERED}"; then
+                local JQ_FILTER="."
+                if [[ " $* " == *' --no-prerelease '* ]]; then
+                    JQ_FILTER='if type == "array" then map(select((.draft // false) != true and (.prerelease // false) != true)) else . end'
+                fi
+                if ! jq "${JQ_FILTER}" "${TMP_BODY}" > "${TMP_FILTERED}"; then
                     fancy_message warn "Updating ${CACHE_FILE} failed (invalid JSON response from GitHub API)."
                     GITHUB_FETCH_FAILED=1
                 else
                     if [[ " $* " != *' --no-filter '* ]]; then
                         sed -i "/browser_download/!d;/\.deb/!d" "${TMP_FILTERED}"
                         if [ ! -s "${TMP_FILTERED}" ]; then
-                            fancy_message warn "No .deb release assets found for ${1}${2:+ (${2})}. Upstream may still be publishing release assets; try again later."
+                            fancy_message warn "No .deb release assets found for ${1}${RELEASE_ENDPOINT:+ (${RELEASE_ENDPOINT})}. Upstream may still be publishing release assets; try again later."
                             ${ELEVATE} rm -f "${CACHE_FILE}" "${ETAG_FILE}" 2>/dev/null
                             GITHUB_FETCH_FAILED=1
                         fi
@@ -334,7 +338,7 @@ function get_github_releases() {
                 fi
                 GITHUB_FETCH_FAILED=1
             elif [ "${HTTP_CODE}" == "404" ]; then
-                fancy_message warn "GitHub release not found for ${1}${2:+ (${2})} (HTTP 404)."
+                fancy_message warn "GitHub release not found for ${1}${RELEASE_ENDPOINT:+ (${RELEASE_ENDPOINT})} (HTTP 404)."
                 GITHUB_FETCH_FAILED=1
             else
                 fancy_message warn "Updating ${CACHE_FILE} failed (GitHub API returned HTTP ${HTTP_CODE})."
@@ -358,7 +362,7 @@ function get_gitlab_releases() {
     #
 
     if [[ ' install fix-installed show ' =~ " ${ACTION} " ]] || { [[ ' update ' =~ " ${ACTION} " ]] && package_is_installed "${APP}"; }; then
-        if [ ! -e "${CACHE_FILE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
+        if [ ! -s "${CACHE_FILE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
             if [ -z ${QUIET} ]; then
                 fancy_message info "Updating ${CACHE_FILE}"
             fi
@@ -375,10 +379,20 @@ function get_gitlab_releases() {
             else
                 local URL="${GITLAB_HOST}/api/v4/projects/${GITLAB_PROJECT//\//%2F}/releases"
             fi
-            wgetcmdarray=(wget -q --no-use-server-timestamps "${URL}" -O- )
-            # Only grab the .deb files URLs, but first add newlines, because the JSON is all on one line.
-            # This will make it easier for packages to use sed or grep, instead of needing to use jq.
-            "${wgetcmdarray[@]}" | sed -E 's/(\"direct_asset_url\")/\n\1/g; s/(\",)/\1\n/g' | sed -E '/direct_asset_url/!d;/\.deb/!d; s/.*(http.*\.deb).*/\1/' | ${ELEVATE} tee "${CACHE_FILE}" > /dev/null || ( fancy_message warn "Updating ${CACHE_FILE} failed." )
+
+            local TMP_BODY TMP_FILTERED
+            TMP_BODY="$(mktemp)"
+            TMP_FILTERED="$(mktemp)"
+
+            if ! curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${TMP_BODY}" "${URL}"; then
+                fancy_message warn "Updating ${CACHE_FILE} failed."
+            elif ! jq -r 'if type == "array" then [.. | objects | .direct_asset_url? | select(type == "string" and test("^https?://.*\\.deb$"))] | .[] else error("expected JSON array") end' "${TMP_BODY}" > "${TMP_FILTERED}"; then
+                fancy_message warn "Updating ${CACHE_FILE} failed (invalid JSON response from GitLab API)."
+            elif ! ${ELEVATE} tee "${CACHE_FILE}" < "${TMP_FILTERED}" > /dev/null; then
+                fancy_message warn "Updating ${CACHE_FILE} failed (could not write cache file)."
+            fi
+
+            rm -f "${TMP_BODY}" "${TMP_FILTERED}"
         fi
     fi
 }
@@ -391,8 +405,7 @@ function get_website() {
             if [ -z ${QUIET} ]; then
                 fancy_message info "Updating ${CACHE_FILE}"
             fi
-            # shellcheck disable=SC2086
-            if ! ${ELEVATE} wget ${WGET_VERBOSITY} --no-use-server-timestamps "${WGET_TIMEOUT}" "$@" -O "${CACHE_FILE}"; then
+            if ! ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" "$@" --output "${CACHE_FILE}"; then
                 fancy_message warn "Updating ${CACHE_FILE} failed. Deleting it."
                 ${ELEVATE} rm -f "${CACHE_FILE}"
             fi
@@ -434,11 +447,28 @@ function fancy_message() {
 function download_deb() {
     local URL="${1}"
     local FILE="${2}"
+    local -a CURL_PROGRESS=(--progress-bar)
+    if [ -n "${QUIET}" ]; then
+        CURL_PROGRESS=(--silent --show-error)
+    fi
 
-    # shellcheck disable=SC2086
-    if ! ${ELEVATE} wget ${WGET_VERBOSITY} --continue "${WGET_TIMEOUT}" --show-progress --progress=bar:force:noscroll "${URL}" -O "${CACHE_DIR}/${FILE}"; then
+    local HAD_PARTIAL=0
+    if [ -s "${CACHE_DIR}/${FILE}" ]; then
+        HAD_PARTIAL=1
+    fi
+
+    local CURL_EXIT=0
+    ${ELEVATE} curl --disable --fail --location --connect-timeout 30 --speed-time 60 --speed-limit 1 --user-agent "${DEBGET_USER_AGENT}" "${CURL_PROGRESS[@]}" --continue-at - --output "${CACHE_DIR}/${FILE}" "${URL}" || CURL_EXIT=$?
+
+    if [ "${CURL_EXIT}" -ne 0 ] && [ "${HAD_PARTIAL}" -eq 1 ] && { [ "${CURL_EXIT}" -eq 33 ] || [ "${CURL_EXIT}" -eq 22 ]; }; then
+        ${ELEVATE} rm -f "${CACHE_DIR}/${FILE}" 2>/dev/null
+        CURL_EXIT=0
+        ${ELEVATE} curl --disable --fail --location --connect-timeout 30 --speed-time 60 --speed-limit 1 --user-agent "${DEBGET_USER_AGENT}" "${CURL_PROGRESS[@]}" --output "${CACHE_DIR}/${FILE}" "${URL}" || CURL_EXIT=$?
+    fi
+
+    if [ "${CURL_EXIT}" -ne 0 ]; then
         fancy_message error "Failed to download ${URL}. Deleting ${CACHE_DIR}/${FILE}..."
-        ${ELEVATE} rm "${CACHE_DIR}/${FILE}" 2>/dev/null
+        ${ELEVATE} rm -f "${CACHE_DIR}/${FILE}" 2>/dev/null
         return 1
     fi
 
@@ -983,13 +1013,10 @@ function refresh_supported_cache_lists() {
 
 function update_repos() {
     local REPO_URL=""
-    # preserve current behaviour for now but allow modification via env
-    local CURL_OPTS="--disable --progress-bar"
-    local WGET_VERBOSITY="--quiet"
+    local -a CURL_OPTS=(--disable --progress-bar)
 
-    if [[ " $* " == *' --quiet'* ]]  ; then
-        # shellcheck disable=SC2034
-         CURL_OPTS="--disable --show-error --silent"
+    if [[ " $* " == *' --quiet'* ]]; then
+        CURL_OPTS=(--disable --show-error --silent)
     fi
 
     for REPO in $(find "${ETC_DIR}" -maxdepth 1 -name "*.repo" ! -name 00-builtin.repo ! -name 99-local.repo -type f -printf "%f\n" | sed "s/.repo$//"); do
@@ -1007,8 +1034,7 @@ function update_repos() {
             continue
         fi
 
-        # shellcheck disable=SC2086
-        ${ELEVATE} wget ${WGET_VERBOSITY} "${WGET_TIMEOUT}" "${REPO_URL}/manifest" -O "${ETC_DIR}/${REPO}.repo.tmp" && ${ELEVATE} mv "${ETC_DIR}/${REPO}.repo.tmp" "${ETC_DIR}/${REPO}.repo"
+        ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${ETC_DIR}/${REPO}.repo.tmp" "${REPO_URL}/manifest" && ${ELEVATE} mv "${ETC_DIR}/${REPO}.repo.tmp" "${ETC_DIR}/${REPO}.repo"
 
         # ${ELEVATE} rm "${ETC_DIR}/${REPO}.d/* # we currently leave old litter : either <- this or maybe rm older ones
         # although so long as manifest is good we are OK
@@ -1027,8 +1053,7 @@ function update_repos() {
                 # Every path segment must be a safe token. Reject shell
                 # metacharacters and dot-segments before any value is used.
                 if [[ "${URL_PARTS[3]}" =~ ^[A-Za-z0-9._-]+$ && "${URL_PARTS[3]}" != "." && "${URL_PARTS[3]}" != ".." && "${URL_PARTS[4]}" =~ ^[A-Za-z0-9._-]+$ && "${URL_PARTS[4]}" != "." && "${URL_PARTS[4]}" != ".." && "${BRANCH}" =~ ^[A-Za-z0-9._-]+$ && "${BRANCH}" != "." && "${BRANCH}" != ".." ]]; then
-                    # shellcheck disable=SC2086
-                    curl ${CURL_OPTS} --fail -L "https://github.com/${GITREPO}/archive/${BRANCH}.tar.gz" | ${ELEVATE} tar zx --no-same-owner --no-same-permissions --wildcards "*/${REPO}*/packages/*" --strip-components=3
+                    curl "${CURL_OPTS[@]}" --fail --location --connect-timeout 30 --speed-time 60 --speed-limit 1 --user-agent "${DEBGET_USER_AGENT}" "https://github.com/${GITREPO}/archive/${BRANCH}.tar.gz" | ${ELEVATE} tar zx --no-same-owner --no-same-permissions --wildcards "*/${REPO}*/packages/*" --strip-components=3
                 else
                     fancy_message warn "Skipping ${REPO}: invalid GitHub repository URL (${REPO_URL})"
                 fi
@@ -1036,15 +1061,23 @@ function update_repos() {
                 # fetching non-github repo
                 tail -n +2 "${ETC_DIR}/${REPO}.repo" | sed "s/^#//" | ${ELEVATE} sort -u -o "${ETC_DIR}/${REPO}.repo.tmp"
                 # Drop anything other than plain single-segment package filenames
-                # from the manifest body. wget -i resolves absolute URLs,
-                # protocol-relative URLs (//host/path), leading-slash paths, and
-                # traversal segments outside the https packages directory.
+                # from the manifest body. Rejecting absolute URLs, protocol-relative
+                # URLs (//host/path), leading-slash paths, and traversal segments
+                # keeps fetches inside the https packages directory.
                 if grep -q -v -E '^[A-Za-z0-9][A-Za-z0-9._+-]*$' "${ETC_DIR}/${REPO}.repo.tmp"; then
                     fancy_message warn "Ignoring invalid entries in ${REPO} manifest body; only plain package filenames are allowed"
                     ${ELEVATE} sed -i -E '/^[A-Za-z0-9][A-Za-z0-9._+-]*$/!d' "${ETC_DIR}/${REPO}.repo.tmp"
                 fi
-                # shellcheck disable=SC2086
-                ${ELEVATE} wget ${WGET_VERBOSITY} "${WGET_TIMEOUT}" -N -B "${REPO_URL}/packages/" -i "${ETC_DIR}/${REPO}.repo.tmp" -P "${ETC_DIR}/${REPO}.d"
+                local PKG
+                local -a TIME_COND_ARGS=()
+                while IFS= read -r PKG || [ -n "${PKG}" ]; do
+                    [ -z "${PKG}" ] && continue
+                    TIME_COND_ARGS=()
+                    if [ -f "${ETC_DIR}/${REPO}.d/${PKG}" ]; then
+                        TIME_COND_ARGS=(--time-cond "${ETC_DIR}/${REPO}.d/${PKG}")
+                    fi
+                    ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --remote-time "${TIME_COND_ARGS[@]}" --output "${ETC_DIR}/${REPO}.d/${PKG}" "${REPO_URL}/packages/${PKG}"
+                done < "${ETC_DIR}/${REPO}.repo.tmp"
                 ${ELEVATE} rm "${ETC_DIR}/${REPO}.repo.tmp"
             fi
             popd >/dev/null || true
@@ -1530,8 +1563,7 @@ function add_apt_repo() {
     fi
     if [ ! -e "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" ]; then
         if [ -n "${ASC_KEY_URL}" ]; then
-            # shellcheck disable=SC2086
-            ${ELEVATE} wget ${WGET_VERBOSITY} "${WGET_TIMEOUT}" "${ASC_KEY_URL}" -O "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
+            ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring" "${ASC_KEY_URL}"
             ${ELEVATE} gpg --yes --dearmor "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
             ${ELEVATE} rm "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
         elif [ -n "${GPG_KEY_ID}" ]; then
@@ -1544,8 +1576,7 @@ function add_apt_repo() {
             ${ELEVATE} gpg --no-default-keyring --keyring /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg --yes --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" --export "${GPG_KEY_ID}"
             ${ELEVATE} rm /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg
         else #GPG_KEY_URL
-            # shellcheck disable=SC2086
-            ${ELEVATE} wget ${WGET_VERBOSITY} "${WGET_TIMEOUT}" "${GPG_KEY_URL}" -O "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
+            ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" "${GPG_KEY_URL}"
         fi
     fi
 
@@ -1564,7 +1595,7 @@ function ppa_to_apt() {
     local -r PPA_PERSON=${PPA_ADDRESS%%/*}
     local -r PPA_ARCHIVE=${PPA_ADDRESS#*/}
     export APT_REPO_URL="https://ppa.launchpadcontent.net/${PPA_ADDRESS}/ubuntu/ ${UPSTREAM_CODENAME} main"
-    export ASC_KEY_URL="https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$(curl -s "https://api.launchpad.net/devel/~${PPA_PERSON}/+archive/ubuntu/${PPA_ARCHIVE}" | grep -o -E "\"signing_key_fingerprint\": \"[0-9A-F]+\"" | cut -d \" -f 4)"
+    export ASC_KEY_URL="https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$(curl --disable --user-agent "${DEBGET_USER_AGENT}" --connect-timeout 30 --max-time 60 -s "https://api.launchpad.net/devel/~${PPA_PERSON}/+archive/ubuntu/${PPA_ARCHIVE}" | grep -o -E "\"signing_key_fingerprint\": \"[0-9A-F]+\"" | cut -d \" -f 4)"
     export APT_LIST_NAME="${PPA_PERSON}-ubuntu-${PPA_ARCHIVE}-${UPSTREAM_CODENAME}"
 }
 
@@ -2168,18 +2199,24 @@ if ((BASH_VERSINFO[0] < 4)); then
     fancy_message fatal "Sorry, you need bash 4.0 or newer to run $(basename "${0}")."
 fi
 
+for DEP in curl jq; do
+    if ! command -v "${DEP}" >/dev/null 2>&1; then
+        fancy_message fatal "Please install ${DEP}."
+    fi
+done
+
 export CACHE_DIR="/var/cache/deb-get"
 readonly ETC_DIR="/etc/deb-get"
-readonly WGET_TIMEOUT="--timeout=60"
+readonly DEBGET_USER_AGENT="deb-get/${VERSION}"
 readonly MAIN_REPO_URL="https://raw.githubusercontent.com/wimpysworld/deb-get/main/01-main"
 readonly DISTRO_INFO_DIR="/usr/share/distro-info"
-
-# shellcheck disable=SC2034
-readonly USER_AGENT="Mozilla/5.0 (X11; Linux ${HOST_CPU}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Safari/537.36"
 
 readonly DEBGET_BIN=$(basename $0)
 
 parse_machine
+
+# shellcheck disable=SC2034
+readonly USER_AGENT="Mozilla/5.0 (X11; Linux ${HOST_CPU}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Safari/537.36"
 
 if [ -n "${1}" ]; then
     ACTION="${1,,}"

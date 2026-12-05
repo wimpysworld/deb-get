@@ -44,7 +44,7 @@ The variables defined in the package definition file are the following:
 * `WEBSITE`: A URL to the official website for the software.
 * `SUMMARY`: A brief description of what the software is and does.
 
-`ARCHS_SUPPORTED`, `CODENAMES_SUPPORTED`, `APT_LIST_NAME`, `APT_REPO_OPTIONS` and `EULA` are optional and can be omitted when not needed. `ARCHS_SUPPORTED` defaults to `amd64`, and `APT_LIST_NAME` defaults to `${APP}`. The URLs must use the HTTPS protocol whenever possible (i.e. except when using HTTPS would not work). To ensure the optimal performance of the commands `prettylist` and `csvlist`, if more complex operations (such as `curl`, `unroll_url` or `grep` over the GitHub releases JSON file) are needed to define the variables (most likely `URL` and `VERSION_PUBLISHED`), they (and the variables that depend on them) must be wrapped by the following condition:
+`ARCHS_SUPPORTED`, `CODENAMES_SUPPORTED`, `APT_LIST_NAME`, `APT_REPO_OPTIONS` and `EULA` are optional and can be omitted when not needed. `ARCHS_SUPPORTED` defaults to `amd64`, and `APT_LIST_NAME` defaults to `${APP}`. The URLs must use the HTTPS protocol whenever possible (i.e. except when using HTTPS would not work). Both `curl` and `jq` are required runtime dependencies checked at startup, so package definitions can use `curl` for direct HTTP requests and `jq` to parse JSON. To ensure the optimal performance of the commands `prettylist` and `csvlist`, if more complex operations (such as `curl`, `unroll_url`, `jq` or `grep` over `${CACHE_FILE}`) are needed to define the variables (most likely `URL` and `VERSION_PUBLISHED`), they (and the variables that depend on them) must be wrapped by the following condition:
 
 ```bash
 if [ "${ACTION}" != prettylist ]; then
@@ -52,7 +52,7 @@ if [ "${ACTION}" != prettylist ]; then
 fi
 ```
 
-`APT_REPO_URL`, `PPA`, `PRETTY_NAME`, `WEBSITE`, `SUMMARY` and the calls to `get_github_releases` or `get_website` must never be wrapped by the condition above.
+`APT_REPO_URL`, `PPA`, `PRETTY_NAME`, `WEBSITE`, `SUMMARY` and the calls to `get_github_releases`, `get_gitlab_releases` or `get_website` must never be wrapped by the condition above.
 
 The environment variables available to the package definition file are the following:
 
@@ -67,14 +67,15 @@ The environment variables available to the package definition file are the follo
 * `UPSTREAM_RELEASE`: The release version of the upstream distribution.
 * `ACTION`: The command being executed by `deb-get`. Supported values are `update`, `upgrade`, `show`, `install`, `reinstall`, `remove`, `purge`, `prettylist` and `fix-installed`. `ACTION` for `csvlist` is `prettylist`.
 * `APP`: The name of the package.
-* `CACHE_FILE`: The path to the cached file for `website` and `github` packages.
+* `CACHE_FILE`: The path to the cached file for `website`, `github` and `gitlab` packages.
+* `USER_AGENT`: A browser user-agent string populated with `${HOST_CPU}`, for passing `--user-agent "${USER_AGENT}"` to `get_website` when a site blocks the default `deb-get/${VERSION}` user-agent.
 
-The helper functions available to the package definition file are the following:
+The helper functions available to the package definition file are the following. All HTTP helpers use `curl` and send `User-Agent: deb-get/${VERSION}` (`DEBGET_USER_AGENT`) by default:
 
-* `unroll_url`: Handles redirection and returns the final URL.
-* `get_github_releases`: Sets `METHOD` to `github` and saves the GitHub releases' download links extracted from the GitHub API JSON to `CACHE_FILE`.
-* `get_gitlab_releases`: Sets `METHOD` to `gitlab` and saves the GitLab releases' URLs from the GitLab API to `CACHE_FILE`.
-* `get_website`: Sets `METHOD` to `website` and saves the HTML file to `CACHE_FILE`.
+* `unroll_url "<url>"`: Follows HTTP and HTML meta-refresh redirects with `curl` and returns the final URL.
+* `get_github_releases "<org/repo>" [endpoint] [--no-prerelease] [--no-filter]`: Sets `METHOD` to `github`, fetches release metadata from the GitHub API with `curl`, and validates the JSON with `jq`. Pass `"latest"` as `endpoint` to fetch `/releases/latest`, or omit `endpoint` to list `/releases`. Pass `--no-prerelease` to exclude `draft` and `prerelease` entries via `jq` when listing `/releases` (both `get_github_releases "org/repo" "" --no-prerelease` and `get_github_releases "org/repo" --no-prerelease` target `/releases`). By default, only `browser_download_url` lines matching `.deb` are written to `CACHE_FILE`. Pass `--no-filter` to write the full JSON to `CACHE_FILE` so the package definition can query it with `jq`.
+* `get_gitlab_releases "<project-or-url>" [release]`: Sets `METHOD` to `gitlab`, fetches release metadata from the GitLab API with `curl` (either `/releases/<release>/assets/links` when `release` is set, with `"latest"` mapped to `permalink/latest`, or `/releases` when omitted), and extracts `.deb` `direct_asset_url` entries via `jq` into `CACHE_FILE`. Invalid or non-array JSON responses are rejected without overwriting an existing `CACHE_FILE`.
+* `get_website "<url>" [curl-options...]`: Sets `METHOD` to `website` and saves the response body to `CACHE_FILE` using `curl`. Extra `curl` flags after the URL are forwarded to `curl`, for example `--user-agent "${USER_AGENT}"` when a website requires a browser user-agent, or `--ipv4`.
 
 Use the following package definition templates as reference for adding a new package to the repository, according to the installation method of the package. The package definition files already implemented in the main repository can serve as further reference.
 
@@ -158,7 +159,25 @@ WEBSITE=""
 SUMMARY=""
 ```
 
+When upstream does not use `/releases/latest` or publishes prereleases alongside stable releases, list `/releases` with `--no-prerelease` to exclude drafts and prereleases:
+
+```bash
+get_github_releases "<user-organization>/<repository>" --no-prerelease
+```
+
+When you want to parse the GitHub API JSON directly with `jq` instead of using `grep` and `cut`, pass `--no-filter` so `CACHE_FILE` retains the JSON payload:
+
+```bash
+get_github_releases "<user-organization>/<repository>" "latest" --no-filter
+if [ "${ACTION}" != prettylist ]; then
+    URL="$(jq -r --arg arch "${HOST_ARCH}" '.assets[] | select(.name | test($arch + "\\.deb$")) | .browser_download_url' "${CACHE_FILE}" | head -n 1)"
+    VERSION_PUBLISHED="$(jq -r '.tag_name | ltrimstr("v")' "${CACHE_FILE}")"
+fi
+```
+
 ## Website download
+
+For an HTML download page, fetch the page with `get_website`. Append `curl` flags after the URL when needed, for example `--user-agent "${USER_AGENT}"` for sites that block `deb-get/${VERSION}` or `--ipv4`:
 
 ```bash
 DEFVER=1
@@ -168,6 +187,22 @@ get_website "<website>"
 if [ "${ACTION}" != prettylist ]; then
     URL=$(grep -m 1 "<pattern>" "${CACHE_FILE}" | cut -d <delimiter> -f <field>)
     VERSION_PUBLISHED=$(cut -d <delimiter> -f <field> <<< "${URL}")
+fi
+EULA=""
+PRETTY_NAME=""
+WEBSITE=""
+SUMMARY=""
+```
+
+When the upstream endpoint returns JSON, fetch it with `get_website` and parse `${CACHE_FILE}` with `jq`:
+
+```bash
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_website "https://example.com/releases/latest.json"
+if [ "${ACTION}" != prettylist ]; then
+    URL="$(jq -r '.download_url' "${CACHE_FILE}")"
+    VERSION_PUBLISHED="$(jq -r '.version' "${CACHE_FILE}")"
 fi
 EULA=""
 PRETTY_NAME=""

@@ -44,7 +44,7 @@ Install `deb-get` from the first-party, signed APT repository on [wimpys.world](
 <summary>Bootstrap directly</summary>
 
 ```bash
-sudo apt install curl distro-info-data wget jq
+sudo apt install curl distro-info-data jq
 curl -sL https://raw.githubusercontent.com/wimpysworld/deb-get/main/deb-get | sudo -E bash -s install deb-get
 ```
 
