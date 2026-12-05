@@ -11,7 +11,7 @@ readonly VERSION="0.4.8"
 
 # Resolve an optional GitHub API token in order of precedence:
 #   DEBGET_TOKEN > GH_TOKEN > GITHUB_TOKEN
-# Keep it unexported so child processes never inherit the credential.
+# Keep it unexported and unset the source variables so child processes never inherit the credential.
 GITHUB_API_TOKEN=""
 GITHUB_API_TOKEN_SOURCE=""
 GITHUB_RATELIMIT_LOW_WARNED=""
@@ -26,6 +26,7 @@ elif [ -n "${GITHUB_TOKEN}" ]; then
     GITHUB_API_TOKEN="${GITHUB_TOKEN}"
     GITHUB_API_TOKEN_SOURCE="GITHUB_TOKEN"
 fi
+unset DEBGET_TOKEN GH_TOKEN GITHUB_TOKEN
 
 function usage() {
 cat <<HELP
