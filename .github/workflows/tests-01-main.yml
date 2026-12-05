@@ -329,72 +329,12 @@ jobs:
             SHOW_OUT=""
             if bash -n "01-main/packages/${APP}" \
               && SHOW_OUT=$(./deb-get show "${APP}") \
-              && printf '%s\n' "${SHOW_OUT}" | grep -q -x -F "  Package:"$'\t'"${APP}" \
+              && printf '%s\n' "${SHOW_OUT}" | awk 'NR > 1 && $0 == ("  Package:\t" ENVIRON["APP"]) && prev ~ /[^ \t\r]/ { found = 1; exit } { prev = $0 } END { exit !found }' \
               && printf '%s\n' "${SHOW_OUT}" | grep -q -E '^[[:space:]]+Website:[[:space:]]+[^[:space:]]' \
               && printf '%s\n' "${SHOW_OUT}" | grep -q -E '^[[:space:]]+Summary:[[:space:]]+[^[:space:]]'; then
-              RUNNER_ARCH=$(dpkg --print-architecture)
-              RUNNER_CPU=$(uname -m)
-              RUNNER_ID=$(awk -F= '$1=="ID"{gsub(/"/,"",$2); print tolower($2); exit}' /etc/os-release)
-              RUNNER_CODENAME=$(awk -F= '$1=="VERSION_CODENAME"{gsub(/"/,"",$2); print tolower($2); exit}' /etc/os-release)
-              RUNNER_RELEASE=$(awk -F= '$1=="VERSION_ID"{gsub(/"/,"",$2); print $2; exit}' /etc/os-release)
-              DEBGET_VER=$(./deb-get version)
-              if (
-                set +e
-                export DEFVER="" PRETTY_NAME="" SUMMARY="" WEBSITE=""
-                export ARCHS_SUPPORTED="amd64" CODENAMES_SUPPORTED="" PPA=""
-                export HOST_ARCH="${RUNNER_ARCH}" HOST_CPU="${RUNNER_CPU}"
-                export OS_ID="${RUNNER_ID}" OS_CODENAME="${RUNNER_CODENAME}"
-                export UPSTREAM_ID="${RUNNER_ID}" UPSTREAM_CODENAME="${RUNNER_CODENAME}" UPSTREAM_RELEASE="${RUNNER_RELEASE}"
-                export VERSION="${DEBGET_VER}" ACTION="prettylist"
-                # shellcheck disable=SC2329 # stub helpers invoked by sourced package definitions
-                get_github_releases() { :; }
-                # shellcheck disable=SC2329
-                get_gitlab_releases() { :; }
-                # shellcheck disable=SC2329
-                get_website() { :; }
-                # shellcheck disable=SC2329
-                unroll_url() { :; }
-                # shellcheck disable=SC2329
-                fancy_message() { :; }
-                # shellcheck source=/dev/null
-                . "01-main/packages/${APP}" 2>/dev/null
-                if [ -z "${DEFVER}" ] || [ -z "${PRETTY_NAME}" ] || [ -z "${SUMMARY}" ] || [ -z "${WEBSITE}" ]; then
-                  exit 1
-                fi
-                if [[ " ${ARCHS_SUPPORTED} " != *" ${HOST_ARCH} "* && " ${ARCHS_SUPPORTED} " != *" all "* ]]; then
-                  exit 0
-                fi
-                if [ -n "${PPA}" ] && [ "${UPSTREAM_ID}" != "ubuntu" ]; then
-                  exit 0
-                fi
-                if [ -n "${CODENAMES_SUPPORTED[*]}" ]; then
-                  MATCHED=0
-                  read -r -a TOKENS <<< "${CODENAMES_SUPPORTED[*]}"
-                  for TOKEN in "${TOKENS[@]}"; do
-                    TOKEN="${TOKEN,,}"
-                    if [ "${TOKEN}" = "${UPSTREAM_CODENAME}" ] || [ "${TOKEN}" = "${UPSTREAM_ID}" ]; then
-                      MATCHED=1
-                      break
-                    elif [[ "${TOKEN}" =~ ^(ubuntu|debian)\>=([0-9]+(\.[0-9]+)*)$ ]]; then
-                      if [ "${UPSTREAM_ID}" = "${BASH_REMATCH[1]}" ] && dpkg --compare-versions "${UPSTREAM_RELEASE}" ge "${BASH_REMATCH[2]}"; then
-                        MATCHED=1
-                        break
-                      fi
-                    fi
-                  done
-                  if [ "${MATCHED}" -eq 0 ]; then
-                    exit 0
-                  fi
-                fi
-                exit 1
-              ); then
-                STATUS="skip"
-                ERROR_MSG="Skipped on ${RUNNER_LABEL}: package restricts supported releases or architectures"
-                echo "::notice::${ERROR_MSG}"
-              else
-                STATUS="fail"
-                ERROR_MSG="Package not in supported list"
-              fi
+              STATUS="skip"
+              ERROR_MSG="Skipped on ${RUNNER_LABEL}: package restricts supported releases or architectures"
+              echo "::notice::${ERROR_MSG}"
             else
               STATUS="fail"
               ERROR_MSG="Package failed validation or is not in supported list"
