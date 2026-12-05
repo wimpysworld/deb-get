@@ -1835,6 +1835,16 @@ else
         done
     fi
 
+    # Rolling Debian derivative (e.g. Kali Linux kali-rolling) -> dynamic Debian Testing
+    if [ -z "${UPSTREAM_CODENAME}" ] && { [[ "${OS_REL_VERSION_CODENAME}" == *rolling* ]] || [[ "${ETC_DEB_VER,,}" == *rolling* ]]; }; then
+        local TESTING_INFO=""
+        if TESTING_INFO="$(lookup_debian_testing)"; then
+            UPSTREAM_CODENAME="${TESTING_INFO%% *}"
+            UPSTREAM_RELEASE="${TESTING_INFO#* }"
+            DEBIAN_TESTING="${UPSTREAM_CODENAME}"
+        fi
+    fi
+
     # Numeric Debian major version from DEBIAN_VERSION_FULL (e.g. Parrot) or /etc/debian_version (e.g. Devuan, MX)
     if [ -z "${UPSTREAM_CODENAME}" ]; then
         local DEB_MAJOR=""
@@ -1867,16 +1877,6 @@ else
         CANDIDATE="$(detect_apt_policy_codename debian)"
         if [ -n "${CANDIDATE}" ] && UPSTREAM_RELEASE="$(lookup_distro_release debian "${CANDIDATE}")"; then
             UPSTREAM_CODENAME="${CANDIDATE}"
-        fi
-    fi
-
-    # Rolling Debian derivative fallback (e.g. Kali Linux kali-rolling) -> dynamic Debian Testing
-    if [ -z "${UPSTREAM_CODENAME}" ] && { [[ "${OS_REL_VERSION_CODENAME}" == *rolling* ]] || [[ "${ETC_DEB_VER,,}" == *rolling* ]]; }; then
-        local TESTING_INFO=""
-        if TESTING_INFO="$(lookup_debian_testing)"; then
-            UPSTREAM_CODENAME="${TESTING_INFO%% *}"
-            UPSTREAM_RELEASE="${TESTING_INFO#* }"
-            DEBIAN_TESTING="${UPSTREAM_CODENAME}"
         fi
     fi
 
