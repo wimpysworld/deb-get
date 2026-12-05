@@ -7,7 +7,7 @@
 ## Tech stack
 
 - **Language:** Bash (POSIX-compatible where practical)
-- **Dependencies:** `curl`, `wget`, `distro-info-data`, `apt` toolchain, `gpg`, `jq`
+- **Dependencies:** `curl`, `distro-info-data`, `apt` toolchain, `gpg`, `jq`
 - **Documentation:** `cogapp` (Python) for README generation
 - **CI:** GitHub Actions on Ubuntu
 
@@ -57,11 +57,12 @@ Package files are Bash scripts in `01-main/packages/` (no shebang, no extension)
 - `VERSION_PUBLISHED` - Current upstream version
 
 **Helper functions:**
-- `get_github_releases "org/repo" "latest"` - Fetch GitHub releases JSON
-- `get_website "url"` - Fetch HTML for scraping
-- `unroll_url "url"` - Follow redirects to final URL
+- `get_github_releases "org/repo" [endpoint] [--no-prerelease] [--no-filter]` - Fetch GitHub releases JSON via `curl` and `jq`. Pass `"latest"` for `/releases/latest`, `--no-prerelease` to exclude drafts and prereleases when listing `/releases`, and `--no-filter` to keep full JSON.
+- `get_gitlab_releases "org/repo|https://host/org/repo" [release|latest]` - Fetch GitLab releases JSON via `curl` and extract `.deb` `direct_asset_url` entries with `jq`.
+- `get_website "url" [curl-options...]` - Fetch a page with `curl`, sending `User-Agent: deb-get/${VERSION}` (`DEBGET_USER_AGENT`) by default. Pass extra `curl` flags when needed, such as `--user-agent "${USER_AGENT}"` for sites that require a browser user-agent.
+- `unroll_url "url"` - Follow redirects to the final URL with `curl`.
 
-Wrap expensive operations (curl, grep on cached files) in:
+Use `curl` for HTTP requests and `jq` for JSON parsing, as both are required runtime dependencies checked at startup. Wrap expensive operations (`curl`, `jq`, `grep` on cached files) in:
 ```bash
 if [ "${ACTION}" != "prettylist" ]; then
     # URL and VERSION_PUBLISHED logic here

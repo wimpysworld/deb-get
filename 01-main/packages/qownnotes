@@ -1,5 +1,6 @@
 DEFVER=2
 ARCHS_SUPPORTED="amd64 arm64 armhf"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble plucky questing"
 case ${UPSTREAM_ID} in
     ubuntu)
         ASC_KEY_URL="https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x54223c6547878405"
@@ -9,7 +10,7 @@ case ${UPSTREAM_ID} in
         # the armhf and arm64 builds are currently missing for Debian 13. They previously had the same problem with Debian 12.
         # If missing, we fall back to the repo of the previous Debian. This also allows it to work in Debian Testing.
         while [[ "${UPSTREAM_RELEASE}" != "unstable" && "${UPSTREAM_RELEASE}" -gt 0 ]]; do
-            if wget -q --spider "http://download.opensuse.org/repositories/home:/pbek:/QOwnNotes/Debian_${UPSTREAM_RELEASE}/${HOST_ARCH}"; then
+            if curl --disable --fail --silent --head --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output /dev/null "http://download.opensuse.org/repositories/home:/pbek:/QOwnNotes/Debian_${UPSTREAM_RELEASE}/${HOST_ARCH}"; then
                 break
             else
                 ((UPSTREAM_RELEASE--))

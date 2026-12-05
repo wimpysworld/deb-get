@@ -1,6 +1,6 @@
 DEFVER=1
 CODENAMES_SUPPORTED="bullseye bookworm trixie focal jammy noble"
-get_website "https://www.ocenaudio.com/en/download" --prefer-family=IPv4
+get_website "https://www.ocenaudio.com/en/download" --ipv4
 if [ "${ACTION}" != "prettylist" ]; then
     VERSION_PUBLISHED=$(grep -m 1 "<p>Version" "${CACHE_FILE}" | sed -e 's/<[^>]*>//g' | cut -d ' ' -f 2)
 fi
