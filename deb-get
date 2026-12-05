@@ -227,23 +227,36 @@ function get_github_releases() {
     GITHUB_FETCH_FAILED=0
     CACHE_FILE="${CACHE_DIR}/${APP}.json_extract"
     local ETAG_FILE="${CACHE_FILE}.etag"
+    local MODE_FILE="${CACHE_FILE}.mode"
     # Cache github releases json for 1 hour to try and prevent API rate limits
     #   https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
 
     # Do not process github releases while generating a pretty list or upgrading
     if [[ ' install fix-installed show ' =~ " ${ACTION} " ]] || { [[ ' update ' =~ " ${ACTION} " ]] && package_is_installed "${APP}"; }; then
-        if [ ! -s "${CACHE_FILE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
+        local RELEASE_ENDPOINT=""
+        if [[ -n "${2:-}" && "${2}" != --* ]]; then
+            RELEASE_ENDPOINT="${2}"
+        fi
+        local NO_PRERELEASE=0 NO_FILTER=0
+        if [[ " $* " == *' --no-prerelease '* ]]; then
+            NO_PRERELEASE=1
+        fi
+        if [[ " $* " == *' --no-filter '* ]]; then
+            NO_FILTER=1
+        fi
+        local CACHE_MODE="${RELEASE_ENDPOINT}|${NO_PRERELEASE}|${NO_FILTER}"
+        local CACHED_MODE=""
+        if [ -s "${MODE_FILE}" ]; then
+            CACHED_MODE="$(head -n 1 "${MODE_FILE}")"
+        fi
+        if [ ! -s "${CACHE_FILE}" ] || [ "${CACHED_MODE}" != "${CACHE_MODE}" ] || [ -n "$(find "${CACHE_FILE}" -mmin +"${DEBGET_CACHE_RTN:-60}")" ]; then
             if [ -z "${QUIET}" ]; then
                 fancy_message info "Updating ${CACHE_FILE}"
             fi
 
-            local RELEASE_ENDPOINT=""
-            if [[ -n "${2:-}" && "${2}" != --* ]]; then
-                RELEASE_ENDPOINT="${2}"
-            fi
             local URL="https://api.github.com/repos/${1}/releases${RELEASE_ENDPOINT:+/${RELEASE_ENDPOINT}}"
             local CACHED_ETAG=""
-            if [ -s "${CACHE_FILE}" ] && [ -s "${ETAG_FILE}" ]; then
+            if [ "${CACHED_MODE}" == "${CACHE_MODE}" ] && [ -s "${CACHE_FILE}" ] && [ -s "${ETAG_FILE}" ]; then
                 CACHED_ETAG="$(head -n 1 "${ETAG_FILE}")"
             fi
 
@@ -258,7 +271,7 @@ function get_github_releases() {
 
             if [ "${CURL_EXIT}" -ne 0 ] || [ "${HTTP_CODE}" == "000" ]; then
                 fancy_message warn "Updating ${CACHE_FILE} failed (network error, curl exit ${CURL_EXIT})."
-                if [ ! -s "${CACHE_FILE}" ]; then
+                if [ ! -s "${CACHE_FILE}" ] || [ "${CACHED_MODE}" != "${CACHE_MODE}" ]; then
                     GITHUB_FETCH_FAILED=1
                 fi
             elif [ "${HTTP_CODE}" == "304" ]; then
@@ -271,23 +284,24 @@ function get_github_releases() {
                 github_check_low_ratelimit "${TMP_HEADERS}"
             elif [ "${HTTP_CODE}" == "200" ]; then
                 local JQ_FILTER="."
-                if [[ " $* " == *' --no-prerelease '* ]]; then
+                if [ "${NO_PRERELEASE}" -eq 1 ]; then
                     JQ_FILTER='if type == "array" then map(select((.draft // false) != true and (.prerelease // false) != true)) else . end'
                 fi
                 if ! jq "${JQ_FILTER}" "${TMP_BODY}" > "${TMP_FILTERED}"; then
                     fancy_message warn "Updating ${CACHE_FILE} failed (invalid JSON response from GitHub API)."
                     GITHUB_FETCH_FAILED=1
                 else
-                    if [[ " $* " != *' --no-filter '* ]]; then
+                    if [ "${NO_FILTER}" -ne 1 ]; then
                         sed -i "/browser_download/!d;/\.deb/!d" "${TMP_FILTERED}"
                         if [ ! -s "${TMP_FILTERED}" ]; then
                             fancy_message warn "No .deb release assets found for ${1}${RELEASE_ENDPOINT:+ (${RELEASE_ENDPOINT})}. Upstream may still be publishing release assets; try again later."
-                            ${ELEVATE} rm -f "${CACHE_FILE}" "${ETAG_FILE}" 2>/dev/null
+                            ${ELEVATE} rm -f "${CACHE_FILE}" "${ETAG_FILE}" "${MODE_FILE}" 2>/dev/null
                             GITHUB_FETCH_FAILED=1
                         fi
                     fi
                     if [ "${GITHUB_FETCH_FAILED}" -ne 1 ]; then
                         if ${ELEVATE} tee "${CACHE_FILE}" < "${TMP_FILTERED}" > /dev/null; then
+                            printf '%s\n' "${CACHE_MODE}" | ${ELEVATE} tee "${MODE_FILE}" > /dev/null
                             local NEW_ETAG
                             NEW_ETAG="$(github_header_value "${TMP_HEADERS}" "etag")"
                             if [ -n "${NEW_ETAG}" ]; then
@@ -780,7 +794,7 @@ function validate_deb() {
                 if ! [[ ' prettylist list search remove purge ' =~ " ${ACTION} " ]] &&
                    { [ "${ACTION}" != "update" ] || package_is_installed "${APP}"; }; then
                     fancy_message warn "Cached file ${CACHE_FILE} is empty or missing."
-                    ${ELEVATE} rm -f "${CACHE_FILE}" "${CACHE_FILE}.etag" 2>/dev/null
+                    ${ELEVATE} rm -f "${CACHE_FILE}" "${CACHE_FILE}.etag" "${CACHE_FILE}.mode" 2>/dev/null
                     return 1
                 fi
             fi
@@ -801,7 +815,7 @@ function validate_deb() {
             if ! [[ ' prettylist list search remove purge ' =~ " ${ACTION} " ]] &&
                { [ "${ACTION}" != "update" ] || package_is_installed "${APP}"; }; then
                 fancy_message warn "Cached file ${CACHE_FILE} is empty or missing."
-                ${ELEVATE} rm -f "${CACHE_FILE}" "${CACHE_FILE}.etag" 2>/dev/null
+                ${ELEVATE} rm -f "${CACHE_FILE}" "${CACHE_FILE}.etag" "${CACHE_FILE}.mode" 2>/dev/null
             fi
         fi
 
