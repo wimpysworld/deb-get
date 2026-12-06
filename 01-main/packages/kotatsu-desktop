@@ -1,0 +1,14 @@
+
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+
+get_github_releases "QuantumKish16/Kotatsu-Desktop" "latest"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 'browser_download_url.*kotatsu-desktop_.*_amd64\.deb' "${CACHE_FILE}" | sed -E 's/.*"browser_download_url": "([^"]+)".*/\1/')
+    VERSION_PUBLISHED=$(sed -E 's|.*/kotatsu-desktop_([^_]+)_amd64\.deb|\1|' <<< "${URL}")
+fi
+
+PRETTY_NAME="Kotatsu Desktop"
+WEBSITE="https://github.com/QuantumKish16/Kotatsu-Desktop"
+SUMMARY="Desktop manga reader application"
