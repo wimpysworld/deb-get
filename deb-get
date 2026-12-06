@@ -252,6 +252,9 @@ function get_github_releases() {
             fi
 
             local URL="https://api.github.com/repos/${1}/releases${RELEASE_ENDPOINT:+/${RELEASE_ENDPOINT}}"
+            if [ -z "${RELEASE_ENDPOINT}" ]; then
+                URL="${URL}?per_page=100"
+            fi
             local CACHED_ETAG=""
             if [ "${CACHED_MODE}" == "${CACHE_MODE}" ] && [ -s "${CACHE_FILE}" ] && [ -s "${ETAG_FILE}" ]; then
                 CACHED_ETAG="$(head -n 1 "${ETAG_FILE}")"
