@@ -22,11 +22,11 @@ contents:
     dst: /usr/share/man/man1/deb-get.1
     file_info:
       mode: 0644
-  - src: ./deb-get_completion
+  - src: ./completions/deb-get_completion
     dst: /etc/bash_completion.d/deb-get_completion
     file_info:
       mode: 0644
-  - src: ./deb-get.fish
+  - src: ./completions/deb-get.fish
     dst: /usr/share/fish/vendor_completions.d/deb-get.fish
     file_info:
       mode: 0644
