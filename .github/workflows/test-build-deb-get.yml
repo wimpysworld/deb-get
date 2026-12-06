@@ -7,8 +7,7 @@ on:
     paths:
       - .github/workflows/*.yml
       - deb-get
-      - deb-get_completion
-      - deb-get.fish
+      - completions/**
       - man/deb-get.1
       - nfpm.yaml
       - packaging/**
@@ -18,8 +17,7 @@ on:
     paths:
       - .github/workflows/*.yml
       - deb-get
-      - deb-get_completion
-      - deb-get.fish
+      - completions/**
       - man/deb-get.1
       - nfpm.yaml
       - packaging/**

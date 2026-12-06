@@ -35,6 +35,9 @@ deb-get                 # Main script (single file)
   manifest              # Package list (first line: repo URL, then package names)
   packages/             # Package definition files (~530 files)
   README.md             # Auto-generated package list
+completions/
+  deb-get_completion    # Bash completion script
+  deb-get.fish          # Fish completion script
 man/
   deb-get.1.md          # Man page source (Pandoc Markdown)
   deb-get.1             # Compiled man page shipped in the .deb
