@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute stonking"
+get_github_releases "QuantumKish16/Kotatsu-Desktop" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*kotatsu-desktop_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="Kotatsu Desktop"
+WEBSITE="https://github.com/QuantumKish16/Kotatsu-Desktop"
+SUMMARY="Desktop manga reader port of Kotatsu-Redo built with Kotlin and Compose Multiplatform."
