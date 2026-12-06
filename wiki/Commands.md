@@ -42,7 +42,7 @@ deb-get install code 1password
 
 ### `reinstall <pkg list>`
 
-Reinstall one or more packages. For `apt` and `ppa` packages, `reinstall` also refreshes the Deb822 `.sources` configuration, keyring, and any configured APT pin.
+Reinstall one or more packages. For `apt` and `ppa` packages, `reinstall` refreshes the Deb822 `.sources` configuration and any configured APT pin, and installs the keyring if it is missing.
 
 ### `remove [--remove-repo] <pkg list>`
 

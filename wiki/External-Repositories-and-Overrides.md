@@ -1,6 +1,6 @@
 # External repositories and overrides
 
-`deb-get` loads package definitions in ascending priority order from `00` to `99`. When two sources define the same package name, the higher priority wins:
+`deb-get` resolves package definitions by priority from `00` to `99`. When two sources define the same package name, the higher priority wins:
 
 - `00`: builtin definitions inside the `deb-get` script.
 - `01`: the official `deb-get` main repository (`01-main`).
@@ -29,7 +29,7 @@ Use `/etc/deb-get/99-local.d/` to test a new package definition before submittin
 
 ## Hosting an external repository
 
-An external repository is any HTTP(S) server that serves a `manifest` file and a `packages/` directory under a single base URL (`${REPO_URL}`).
+An external repository is an HTTPS server that serves a `manifest` file and a `packages/` directory under a single `https://` base URL (`${REPO_URL}`). `deb-get update` skips repositories whose base URL does not start with `https://`.
 
 ### Base URL
 

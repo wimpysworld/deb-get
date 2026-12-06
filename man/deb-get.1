@@ -46,8 +46,9 @@ via \f[B]deb\-get\f[R].
 Install or upgrade one package, or a space\-separated list of packages.
 .TP
 \f[B]reinstall\f[R] \f[I]pkg\f[R]...
-Reinstall one or more packages and refresh APT source, keyring, and pin
-files for \f[CR]apt\f[R] and \f[CR]ppa\f[R] packages.
+Reinstall one or more packages.
+For \f[CR]apt\f[R] and \f[CR]ppa\f[R] packages, also refresh the APT
+\f[CR].sources\f[R] and pin files, and install the keyring if missing.
 .TP
 \f[B]remove\f[R] [\f[B]\-\-remove\-repo\f[R]] \f[I]pkg\f[R]...
 Remove one or more installed packages while keeping configuration files.

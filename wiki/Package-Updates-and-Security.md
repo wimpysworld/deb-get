@@ -33,7 +33,7 @@ To upgrade only packages managed by `deb-get`, run `deb-get upgrade --dg-only`.
 
 ## GitHub API rate limits
 
-`deb-get` queries the [GitHub REST API](https://docs.github.com/en/rest) only for GitHub-hosted packages you have installed or explicitly inspect.
+`deb-get` queries the [GitHub REST API](https://docs.github.com/en/rest) only for GitHub-hosted packages you install, have installed, or explicitly inspect.
 
 - **Unauthenticated requests**: limited to 60 requests per hour per source IP address.
 - **Authenticated requests**: limited to 5,000 requests per hour per user. `deb-get` also sends `ETag` (`If-None-Match`) headers so unchanged releases return `304 Not Modified` without consuming quota.
@@ -69,8 +69,8 @@ Do not prefix `deb-get` with `sudo`. `deb-get` elevates internally when writing 
 
 ## Download integrity
 
-Direct `.deb` downloads (`github`, `gitlab`, `website`, and `direct` package types) are fetched over HTTPS and installed with `apt` and `dpkg`. `apt` and `dpkg` check the `.deb` archive format, but they do not verify an upstream signature for a local `.deb` file passed by path.
+Direct `.deb` downloads (`github`, `gitlab`, `website`, and `direct` package types) are fetched from the URL in the package definition, normally over HTTPS, and installed with `apt` and `dpkg`. `apt` and `dpkg` check the `.deb` archive format, but they do not verify an upstream signature for a local `.deb` file passed by path.
 
 `deb-get` does not generate its own hash checks across the board. Most upstream vendors do not publish per-release signed checksums, so `deb-get` would have to hash the file from the same URL it downloads. A self-generated hash provides change detection, not authentication: if upstream serves a bad `.deb`, `deb-get` would hash the bad file and treat it as valid. Without an upstream-signed reference, a hash has no trust anchor.
 
-Integrity for direct downloads therefore rests on HTTPS transport plus `apt` and `dpkg` package format checks. Where an upstream vendor publishes signed checksums or signatures, a per-package opt-in check is the right place to verify them.
+Integrity for direct downloads therefore rests on the download transport (normally HTTPS) plus `apt` and `dpkg` package format checks. Where an upstream vendor publishes signed checksums or signatures, a per-package opt-in check is the right place to verify them.

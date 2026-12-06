@@ -8,12 +8,12 @@ Place the file in `packages/<package-name>` (for the main repository, `01-main/p
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DEFVER` | Yes | Integer `>= 1` tracking the recipe revision. Increment whenever `ASC_KEY_URL`, `GPG_KEY_URL`, `GPG_KEY_ID`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN`, `PPA`, or the install method changes. |
+| `DEFVER` | Yes | Integer `>= 1` tracking the recipe revision. Increment whenever `ASC_KEY_URL`, `GPG_KEY_URL`, `GPG_KEY_ID`, `APT_LIST_NAME`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN`, `PPA`, or the install method changes. |
 | `PRETTY_NAME` | Yes | Display name of the software. |
 | `WEBSITE` | Yes | Official project website URL. |
 | `SUMMARY` | Yes | Concise one-line description of what the software does. |
 | `ARCHS_SUPPORTED` | No | Space-separated `dpkg --print-architecture` values (defaults to `amd64`). |
-| `CODENAMES_SUPPORTED` | No | Space-separated upstream release filters: exact `UPSTREAM_CODENAME` values (`bookworm`, `trixie`, `noble`, `resolute`, `sid`), bare `UPSTREAM_ID` values (`debian`, `ubuntu`), or numeric minimum floors (`debian>=13`, `ubuntu>=24.04`). On Debian `sid`, any `debian>=N` floor matches. Keep exact codenames whenever `URL` or `APT_REPO_URL` interpolates `UPSTREAM_CODENAME` or `UPSTREAM_RELEASE`. |
+| `CODENAMES_SUPPORTED` | No | Space-separated upstream release filters: exact `UPSTREAM_CODENAME` values (`bookworm`, `trixie`, `noble`, `resolute`, `sid`), bare `UPSTREAM_ID` values (`debian`, `ubuntu`), or numeric minimum floors (`debian>=13`, `ubuntu>=24.04`). On Debian `sid`, any `debian>=N` floor matches. Keep exact codenames whenever `URL` or `APT_REPO_URL` interpolates `UPSTREAM_CODENAME` or `UPSTREAM_RELEASE`, and avoid numeric floors in `01-main/` until a `deb-get` release supporting them has shipped. |
 | `ASC_KEY_URL` | APT | URL to an ASCII-armored signing key (`*.asc`). |
 | `GPG_KEY_URL` | APT | URL to a binary signing key (`*.gpg`). |
 | `GPG_KEY_ID` | APT | GPG key ID fetched from a keyserver. |

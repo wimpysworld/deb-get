@@ -7,7 +7,7 @@
 `deb-get` reads `/etc/os-release` directly and validates release codenames dynamically against `/usr/share/distro-info/` (provided by `distro-info-data`). It does not rely on a hardcoded derivative allowlist and has no hard dependency on `lsb-release`.
 
 - **Ubuntu**: releases listed in `/usr/share/distro-info/ubuntu.csv`, plus development releases as soon as `distro-info-data` includes the new codename.
-- **Debian**: `stable`, `testing`, `sid`, and releases listed in `/usr/share/distro-info/debian.csv`.
+- **Debian**: `sid` and releases listed in `/usr/share/distro-info/debian.csv` (suite aliases such as `stable` and `testing` resolve to their concrete release codename, for example `trixie` or `forky`, not the literal alias).
 - **Derivatives**: any distribution based on Ubuntu or Debian, including Linux Mint, LMDE, Pop!_OS, elementary OS, Zorin OS, KDE Neon, TUXEDO OS, Devuan, Parrot Security, MX Linux, Raspberry Pi OS, PikaOS, and rolling Debian derivatives such as Kali Linux.
 
 To identify a derivative, `deb-get` resolves the upstream family (`ubuntu` or `debian`) from `ID`, `ID_LIKE`, or upstream release metadata. It then resolves the upstream codename from:

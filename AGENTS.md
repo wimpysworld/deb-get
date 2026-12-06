@@ -9,8 +9,8 @@ When this file and the code disagree, follow the code and report the difference.
 Run verification commands directly without asking.
 
 ```bash
-# Syntax-check deb-get and all package recipes
-bash -n deb-get 01-main/packages/*
+# Syntax-check deb-get and every package recipe
+for f in deb-get 01-main/packages/*; do bash -n "${f}" || exit 1; done
 
 # Rebuild and lint man/deb-get.1 after editing man/deb-get.1.md
 nix develop --command just man
@@ -40,7 +40,7 @@ Read `wiki/Package-Definitions.md` before writing or editing a package recipe.
 - Verify live upstream `.deb` metadata (`Package`, `Version`, `Architecture`, `Depends`) before creating or fixing a recipe; never guess asset names or dependencies.
 - Match the filename in `01-main/packages/<name>` exactly to the `.deb` `Package:` field, with no shebang, no `.sh` extension, and no executable bit.
 - Keep `01-main/manifest` sorted under `LC_ALL=C` (after the first URL line) with zero orphan files in `01-main/packages/`. Comment a line with `#` in `01-main/manifest` to deprecate a package.
-- Increment `DEFVER` whenever `ASC_KEY_URL`, `GPG_KEY_URL`, `GPG_KEY_ID`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN`, `PPA`, or the installation method changes, because `deb-get fix-installed` triggers on `DEFVER` bumps.
+- Increment `DEFVER` whenever `ASC_KEY_URL`, `GPG_KEY_URL`, `GPG_KEY_ID`, `APT_LIST_NAME`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN`, `PPA`, or the installation method changes, because `deb-get fix-installed` triggers on `DEFVER` bumps.
 - Wrap expensive operations (`curl`, `jq`, `grep`, `unroll_url`) in `if [ "${ACTION}" != "prettylist" ]; then ... fi` so `prettylist` and `csvlist` stay fast. Never wrap `APT_REPO_URL`, `PPA`, `PRETTY_NAME`, `WEBSITE`, `SUMMARY`, or `get_*` helper calls.
 - Contributors do not edit `01-main/README.md` in package PRs; maintainers keep it in sync with `01-main/manifest` using `cogapp` (or exact `prettylist_debs` icon rows when working on NixOS).
 
