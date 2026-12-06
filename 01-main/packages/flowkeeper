@@ -1,6 +1,6 @@
 DEFVER=1
 ARCHS_SUPPORTED="amd64 arm64"
-CODENAMES_SUPPORTED="jammy noble"
+CODENAMES_SUPPORTED="jammy noble resolute"
 case ${HOST_ARCH} in
     amd64) ARCH= ;;
     arm64) ARCH=arm- ;;

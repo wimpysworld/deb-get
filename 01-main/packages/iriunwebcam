@@ -1,8 +1,15 @@
 DEFVER=1
 get_website "https://iriun.com/"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep .deb "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(basename "${URL}" .deb | cut -d '-' -f 2)
+    DEB_HREF=$(grep -m 1 -oE 'href="[^"]*iriunwebcam[^"]*\.deb"' "${CACHE_FILE}" | cut -d '"' -f 2)
+    if [ -n "${DEB_HREF}" ]; then
+        case "${DEB_HREF}" in
+            http://*|https://*) URL="${DEB_HREF}" ;;
+            *) URL="https://iriun.com/${DEB_HREF#/}" ;;
+        esac
+        VERSION_PUBLISHED=$(basename "${URL}" .deb | cut -d '-' -f 2)
+    fi
+    unset DEB_HREF
 fi
 PRETTY_NAME="Iriun Webcam"
 WEBSITE="https://iriun.com/"
