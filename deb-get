@@ -1131,7 +1131,7 @@ function update_repos() {
         if ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${ETC_DIR}/${REPO}.repo.tmp" "${REPO_URL}/manifest" && [ -s "${ETC_DIR}/${REPO}.repo.tmp" ]; then
             local MANIFEST_URL=""
             MANIFEST_URL="$(head -n 1 "${ETC_DIR}/${REPO}.repo.tmp")"
-            if [[ ! "${MANIFEST_URL}" =~ ^https://[^[:space:]]+$ ]] || tail -n +2 "${ETC_DIR}/${REPO}.repo.tmp" | grep -q -v -E '^(#?[A-Za-z0-9][A-Za-z0-9._+-]*|[[:space:]]*)$'; then
+            if [[ ! "${MANIFEST_URL}" =~ ^https://[^[:space:]]+$ ]] || tail -n +2 "${ETC_DIR}/${REPO}.repo.tmp" | grep -q -v -E '^(#?[A-Za-z0-9][A-Za-z0-9._+-]*|)$'; then
                 fancy_message warn "Skipping ${REPO}: downloaded manifest failed validation"
                 ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
                 continue
@@ -1162,7 +1162,7 @@ function update_repos() {
                 fi
             else
                 # fetching non-github repo
-                tail -n +2 "${ETC_DIR}/${REPO}.repo" | sed "s/^#//" | ${ELEVATE} sort -u -o "${ETC_DIR}/${REPO}.repo.tmp"
+                tail -n +2 "${ETC_DIR}/${REPO}.repo" | sed "s/^#//" | grep -E '^[A-Za-z0-9][A-Za-z0-9._+-]*$' | ${ELEVATE} sort -u -o "${ETC_DIR}/${REPO}.repo.tmp"
                 local PKG TMP_PKG HTTP_CODE CURL_EXIT
                 local -a TIME_COND_ARGS=()
                 while IFS= read -r PKG || [ -n "${PKG}" ]; do
