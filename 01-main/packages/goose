@@ -1,8 +1,10 @@
 DEFVER=1
-get_github_releases "block/goose" "latest"
-if [ "${ACTION}" != prettylist ]; then
-    URL=$(grep -m 1 "browser_download_url.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "aaif-goose/goose"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*goose_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
 fi
 PRETTY_NAME="Goose"
 WEBSITE="https://block.github.io/goose/"

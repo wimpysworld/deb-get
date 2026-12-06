@@ -1,13 +1,38 @@
 DEFVER=1
-CODENAMES_SUPPORTED="bookworm jammy noble" # only packaged for Debian 12, Ubuntu 22.04, Ubuntu 24.04
-get_github_releases "flameshot-org/flameshot" "latest"
-if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -E "browser_download_url.*\.${UPSTREAM_ID}-${UPSTREAM_RELEASE}.*\.${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    if [ -z "${URL}" ]; then
-        URL=$(sort -r "${CACHE_FILE}" | grep -m 1 -E "browser_download_url.*\.${UPSTREAM_ID}-.*\.${HOST_ARCH}\.deb\"" | cut -d '"' -f 4)
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="trixie noble resolute"
+MINIMUM_DEB_GET_VERSION="0.4.7"
+# required for post_download
+if command -v dpkg >/dev/null 2>&1 && ! dpkg --compare-versions "${VERSION}" ge "${MINIMUM_DEB_GET_VERSION}"; then
+    if [ "${ACTION}" == "install" ]; then
+        fancy_message warn "deb-get Version ${VERSION} does not support ${APP}. Please use version ${MINIMUM_DEB_GET_VERSION} or later."
     fi
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
+    ARCHS_SUPPORTED=""
 fi
+get_github_releases "flameshot-org/flameshot" "latest" --no-filter
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*artifact-${UPSTREAM_ID}-${UPSTREAM_RELEASE}-${HOST_ARCH}\.zip\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+FILE="flameshot.deb"
+post_download() {
+    local TMP_DIR DEB_PATH RC
+    TMP_DIR=$(mktemp -d) || return 1
+    if ! unzip -jq "${CACHE_DIR}/${FILE}" "flameshot-*.deb" -d "${TMP_DIR}"; then
+        rm -rf "${TMP_DIR}"
+        return 1
+    fi
+    DEB_PATH=$(find "${TMP_DIR}" -maxdepth 1 -type f -name 'flameshot-*.deb' | head -n 1)
+    if [ -z "${DEB_PATH}" ]; then
+        rm -rf "${TMP_DIR}"
+        return 1
+    fi
+    ${ELEVATE} mv "${DEB_PATH}" "${CACHE_DIR}/${FILE}"
+    RC=$?
+    rm -rf "${TMP_DIR}"
+    return "${RC}"
+}
 PRETTY_NAME="Flameshot"
 WEBSITE="https://flameshot.org/"
 SUMMARY="Flameshot is a free and open-source, cross-platform tool to take screenshots with many built-in features to save you time."

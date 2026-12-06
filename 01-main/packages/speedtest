@@ -1,6 +1,7 @@
-DEFVER=1
+DEFVER=2
+CODENAMES_SUPPORTED="bullseye bookworm trixie focal jammy"
 ASC_KEY_URL="https://packagecloud.io/ookla/speedtest-cli/gpgkey"
-APT_REPO_URL="https://packagecloud.io/ookla/speedtest-cli/ubuntu/ ${UPSTREAM_CODENAME} main"
+APT_REPO_URL="https://packagecloud.io/ookla/speedtest-cli/${UPSTREAM_ID}/ ${UPSTREAM_CODENAME} main"
 PRETTY_NAME="Speedtest"
 WEBSITE="https://www.speedtest.net/"
 SUMMARY="Official Linux-native Speedtest application backed by Ookla"

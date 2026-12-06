@@ -1,9 +1,14 @@
 DEFVER=1
 get_website "https://www.shutterencoder.com/en/thanks.html"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL="https://www.shutterencoder.com/$(grep -a "64bits\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 2 | sed 's|\.\./||')"
-    VERSION_PUBLISHED=$(cut -d ' ' -f 3 <<< "${URL}")
+    DEB_FILE=$(grep -a -m 1 "64bits\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 2 | sed 's|^\.\./||; s|^/||')
+    if [ -n "${DEB_FILE}" ]; then
+        RAW_URL="https://www.shutterencoder.com/${DEB_FILE}"
+        URL="${RAW_URL// /%20}"
+        VERSION_PUBLISHED=$(cut -d ' ' -f 3 <<< "${DEB_FILE}")
     fi
+    unset DEB_FILE RAW_URL
+fi
 PRETTY_NAME="Shutter Encoder"
 WEBSITE="https://www.shutterencoder.com/"
 SUMMARY="Professional video, audio and image conversion and encoding tool."

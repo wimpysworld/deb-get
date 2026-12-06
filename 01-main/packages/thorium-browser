@@ -1,8 +1,9 @@
 DEFVER=1
-get_github_releases "Alex313031/Thorium" "latest"
+get_github_releases "Alex313031/thorium"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL/M/}")
+    URL=$(grep -m 1 "browser_download_url.*_AVX\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#M}"
 fi
 PRETTY_NAME="Thorium Browser"
 WEBSITE="https://thorium.rocks/"
