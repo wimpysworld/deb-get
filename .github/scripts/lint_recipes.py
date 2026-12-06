@@ -3,6 +3,7 @@
 
 import os
 import re
+import shlex
 import subprocess
 import sys
 
@@ -16,11 +17,17 @@ INTERP_RE = re.compile(
 ASSIGN_RE = re.compile(
     r"(?:^|[\s;&|)])(?:(?:export|local)\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?="
 )
+CODENAME_ASSIGN_RE = re.compile(
+    r"(?:^|[\s;&|)])(?:(?:export|local)\s+)?CODENAMES_SUPPORTED(\+?=)"
+)
+ARCH_CASE_RE = re.compile(r"^([a-z0-9|_-]+)\)\s*(.*)$")
+KNOWN_ARCHES = {"amd64", "arm64", "armhf", "i386", "riscv64", "ppc64el", "s390x"}
+CODENAME_TOKEN_RE = re.compile(r"^[a-z0-9._-]+(?:>=[0-9]+(?:\.[0-9]+)*)?$", re.IGNORECASE)
 VALID_URL_RE = re.compile(r"^https?://\S+$")
 
 
-def check_floor_interpolation(path):
-    """Return (line_number, message) pairs when numeric floors mix with suite interpolation."""
+def _logical_lines(path):
+    """Yield (start_line_number, logical_line) with backslash continuations joined."""
     with open(path, encoding="utf-8", errors="replace") as fh:
         raw_lines = fh.readlines()
 
@@ -40,6 +47,79 @@ def check_floor_interpolation(path):
             buf = ""
     if buf:
         logical_lines.append((start_no, buf))
+    return logical_lines
+
+
+def _split_codename_tokens(text):
+    """Extract static codename tokens from a Bash RHS value without shell execution."""
+    rhs = text.split(";;", 1)[0].strip()
+    if rhs.startswith("("):
+        rhs = rhs[1:].split(")", 1)[0]
+    try:
+        parts = shlex.split(rhs, comments=True)
+    except ValueError:
+        parts = rhs.strip("\"'").split()
+    tokens = []
+    for part in parts:
+        if part in (";", ";;", "&", "&&", "||"):
+            break
+        for tok in part.split():
+            if CODENAME_TOKEN_RE.match(tok):
+                tokens.append(tok)
+    return tokens
+
+
+def extract_codenames_supported(path, arch="amd64"):
+    """Statically extract CODENAMES_SUPPORTED tokens for arch without sourcing Bash."""
+    tokens = []
+    in_array = False
+    skip_arch_arm = False
+
+    for _, raw in _logical_lines(path):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if in_array:
+            if not skip_arch_arm:
+                tokens.extend(_split_codename_tokens(stripped.split(")", 1)[0]))
+            if ")" in stripped:
+                in_array = False
+            continue
+
+        if stripped == "esac":
+            skip_arch_arm = False
+            continue
+
+        case_match = ARCH_CASE_RE.match(stripped)
+        if case_match:
+            labels = set(case_match.group(1).split("|"))
+            if labels & KNOWN_ARCHES:
+                skip_arch_arm = arch not in labels
+            elif "*" in labels:
+                skip_arch_arm = False
+
+        m = CODENAME_ASSIGN_RE.search(stripped)
+        if m:
+            if not skip_arch_arm:
+                op = m.group(1)
+                rhs = stripped[m.end():].lstrip()
+                if op == "=":
+                    tokens = []
+                if rhs.startswith("(") and ")" not in rhs:
+                    in_array = True
+                    tokens.extend(_split_codename_tokens(rhs[1:]))
+                else:
+                    tokens.extend(_split_codename_tokens(rhs))
+
+        if stripped.endswith(";;"):
+            skip_arch_arm = False
+
+    return " ".join(tokens)
+
+
+def check_floor_interpolation(path):
+    """Return (line_number, message) pairs when numeric floors mix with suite interpolation."""
+    logical_lines = _logical_lines(path)
 
     has_floor = False
     interpolations = []
@@ -160,7 +240,14 @@ def lint_manifest():
 
     for entry in sorted(os.listdir(PKG_DIR)):
         full_path = os.path.join(PKG_DIR, entry)
-        if not os.path.isfile(full_path):
+        if os.path.islink(full_path) or not os.path.isfile(full_path):
+            manifest_errors.append(
+                (
+                    full_path,
+                    None,
+                    f"Unexpected non-file entry '{full_path}' in {PKG_DIR}.",
+                )
+            )
             continue
         if entry not in active_set:
             manifest_errors.append(
@@ -175,6 +262,14 @@ def lint_manifest():
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--codenames":
+        if os.path.isfile(sys.argv[2]):
+            print(extract_codenames_supported(sys.argv[2]))
+        return
+    if len(sys.argv) > 1:
+        print("Usage: lint_recipes.py [--codenames <recipe-path>]", file=sys.stderr)
+        sys.exit(2)
+
     active, manifest_errors = lint_manifest()
     errors = 0
 
