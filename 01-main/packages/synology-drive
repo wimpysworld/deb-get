@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 get_website "https://archive.synology.com/download/Utility/SynologyDriveClient"
 if [ "${ACTION}" != prettylist ]; then
     RELEASE=$(grep -oE 'SynologyDriveClient/[0-9]+\.[0-9]+\.[0-9]+-[0-9]+' "${CACHE_FILE}" \

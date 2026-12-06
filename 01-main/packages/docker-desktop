@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 # The appcast has no "latest" entry; every live release is listed, oldest-first, each
 # with a staged-rollout "Visibility" percentage. Neither document order nor
 # Visibility==100 identifies the newest build, so select on highest BuildNumber.

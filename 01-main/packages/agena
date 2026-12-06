@@ -25,7 +25,6 @@ if [ "${ACTION}" != "prettylist" ]; then
     # as we are in a function context
     local REDIR_URL=$(grep -o "[^\"]*/${APP}/.*${TARGET_ARCH}\.deb" "${CACHE_FILE}")
     URL=$(unroll_url "${REDIR_URL}")
-    URL=${URL/\.deb*/.deb}
     VERSION_PUBLISHED=$(cut -d '-' -f 2 <<< "${URL}")
 fi
 PRETTY_NAME="Agena"

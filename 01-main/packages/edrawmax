@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 get_website "https://edrawmax.wondershare.com/download.html"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 -oE 'https://download\.wondershare\.com/[^"'\'' <>]*edrawmax_[0-9.]+_en\.deb' "${CACHE_FILE}")

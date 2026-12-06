@@ -10,7 +10,6 @@ case "${UPSTREAM_ID}" in
                 "${DEBIAN_TESTING}") RELEASE="Testing" ;;
                 *) RELEASE="${UPSTREAM_RELEASE^}" ;;
             esac
-        APT_LIST_NAME="haguichi"
         APT_REPO_URL="http://download.opensuse.org/repositories/home:/ztefn:/debian/Debian_${RELEASE}/ /"
         ASC_KEY_URL="https://download.opensuse.org/repositories/home:ztefn:debian/Debian_${RELEASE}/Release.key"
         ;;

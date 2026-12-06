@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="buster bullseye bookworm trixie forky sid focal jammy lunar mantic noble"
 get_github_releases "bambanah/deemix"
 if [ "${ACTION}" != prettylist ]; then

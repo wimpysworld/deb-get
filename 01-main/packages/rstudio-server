@@ -6,5 +6,4 @@ if [ "${ACTION}" != "prettylist" ]; then
 fi
 PRETTY_NAME="RStudio Server"
 WEBSITE="https://posit.co"
-#https://posit.co/products/open-source/rstudio/
 SUMMARY="Professional software for data science teams."

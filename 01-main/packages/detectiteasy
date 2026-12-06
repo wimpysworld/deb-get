@@ -1,8 +1,6 @@
 DEFVER=1
 if [ "${UPSTREAM_CODENAME}" == "noble" ]; then
     ARCHS_SUPPORTED="amd64 arm64"
-else
-    ARCHS_SUPPORTED="amd64"
 fi
 CODENAMES_SUPPORTED="jammy noble"
 get_github_releases "horsicq/DIE-engine" "latest"
