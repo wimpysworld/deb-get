@@ -1,0 +1,771 @@
+name: 🩺 Package Health Check
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Space-separated list of packages to check (empty = all active packages in 01-main/manifest)'
+        required: false
+        default: ''
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: health-check-01-main-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      DEBGET_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run static lint and live health checks
+        env:
+          INPUT_PACKAGES: ${{ inputs.packages }}
+        run: |
+          python3 - <<'PY'
+          import bz2
+          import concurrent.futures
+          import gzip
+          import json
+          import lzma
+          import os
+          import re
+          import subprocess
+          import sys
+          import tempfile
+          import threading
+
+          MANIFEST = "01-main/manifest"
+          PKG_DIR = "01-main/packages"
+          IGNORED_SUFFIXES = (".html", ".json")
+          IGNORED_NAMES = {"timestamp"}
+          DEB_MAGIC = b"!<arch>\n"
+          MAX_WORKERS = 4
+
+          FLOOR_RE = re.compile(r"(?:ubuntu|debian)>=[0-9]+(?:\.[0-9]+)*", re.IGNORECASE)
+          INTERP_RE = re.compile(
+              r"\$(?:\{UPSTREAM_(?:CODENAME|RELEASE)\b|UPSTREAM_(?:CODENAME|RELEASE)\b)"
+          )
+          ASSIGN_RE = re.compile(
+              r"(?:^|[;&|]\s*)(?:export\s+|local\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?=(.*)$"
+          )
+          HTTP_STATUS_RE = re.compile(rb"^HTTP/\S+\s+(\d{3})\b", re.IGNORECASE)
+          VALID_URL_RE = re.compile(r"^https?://\S+$")
+
+          EVAL_PKG_SCRIPT = r'''#!/usr/bin/env bash
+          set +e
+          LIB_FILE="$1"
+          APP_NAME="$2"
+          PKG_CACHE_DIR="$3"
+          PKG_FILE="01-main/packages/${APP_NAME}"
+
+          # shellcheck source=/dev/null
+          source "${LIB_FILE}"
+
+          DEBGET_USER_AGENT="deb-get/${VERSION}"
+          CACHE_DIR="${PKG_CACHE_DIR}"
+          ELEVATE=""
+          QUIET="q"
+          INSTALLED_APPS=()
+
+          select_suite_and_arch() {
+              local PKG_PATH="$1"
+              (
+                  APP="${APP_NAME}"
+                  ACTION="prettylist"
+                  ARCHS_SUPPORTED="amd64"
+                  CODENAMES_SUPPORTED=""
+                  PPA=""
+                  APT_REPO_URL=""
+                  HOST_ARCH="amd64"
+                  HOST_CPU="x86_64"
+                  UPSTREAM_ID="ubuntu"
+                  UPSTREAM_CODENAME="noble"
+                  UPSTREAM_RELEASE="24.04"
+                  DEBIAN_TESTING=""
+                  USER_AGENT="Mozilla/5.0 (X11; Linux ${HOST_CPU}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Safari/537.36"
+                  get_github_releases() { :; }
+                  get_gitlab_releases() { :; }
+                  get_website() { :; }
+                  unroll_url() { :; }
+                  follow_url() { :; }
+                  fancy_message() { :; }
+                  # shellcheck source=/dev/null
+                  . "${PKG_PATH}" >/dev/null 2>&1
+
+                  local ARCH_PICK="amd64"
+                  local ARCH_TOKENS=""
+                  ARCH_TOKENS="${ARCHS_SUPPORTED}"
+                  if [ -n "${ARCH_TOKENS}" ] && ! [[ " ${ARCH_TOKENS} " =~ (" amd64 "|" all ") ]]; then
+                      read -r ARCH_PICK _ <<< "${ARCH_TOKENS}"
+                  fi
+
+                  local SUITE_PICK=""
+                  local CAND C_ID C_CODENAME C_REL
+                  for CAND in "ubuntu:noble:24.04" "ubuntu:resolute:26.04" "ubuntu:jammy:22.04" "debian:trixie:13" "debian:bookworm:12"; do
+                      IFS=':' read -r C_ID C_CODENAME C_REL <<< "${CAND}"
+                      UPSTREAM_ID="${C_ID}"
+                      UPSTREAM_CODENAME="${C_CODENAME}"
+                      UPSTREAM_RELEASE="${C_REL}"
+                      if [ -n "${PPA}" ] && [ -z "${APT_REPO_URL}" ] && [ "${UPSTREAM_ID}" != "ubuntu" ]; then
+                          continue
+                      fi
+                      if codename_is_supported; then
+                          SUITE_PICK="${CAND}"
+                          break
+                      fi
+                  done
+                  printf '%s\t%s\n' "${SUITE_PICK}" "${ARCH_PICK}"
+              )
+          }
+
+          eval_package() {
+              local PKG_PATH="$1"
+              local SUITE_INFO ARCH_PICK
+              IFS=$'\t' read -r SUITE_INFO ARCH_PICK < <(select_suite_and_arch "${PKG_PATH}")
+
+              if [ -z "${SUITE_INFO}" ]; then
+                  jq -n --arg err "No supported suite matched CODENAMES_SUPPORTED (checked ubuntu/noble, ubuntu/resolute, ubuntu/jammy, debian/trixie, debian/bookworm)" \
+                      '{kind:"error",method:"",suite:"",arch:"amd64",eval_error:$err}'
+                  return 0
+              fi
+
+              local UPSTREAM_ID UPSTREAM_CODENAME UPSTREAM_RELEASE DEBIAN_TESTING=""
+              IFS=':' read -r UPSTREAM_ID UPSTREAM_CODENAME UPSTREAM_RELEASE <<< "${SUITE_INFO}"
+              local SUITE_LABEL="${UPSTREAM_ID}/${UPSTREAM_CODENAME}"
+
+              local HOST_ARCH="${ARCH_PICK:-amd64}"
+              local HOST_CPU="x86_64"
+              case "${HOST_ARCH}" in
+                  arm64) HOST_CPU="aarch64" ;;
+                  armhf) HOST_CPU="armv7l" ;;
+              esac
+              local USER_AGENT="Mozilla/5.0 (X11; Linux ${HOST_CPU}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Safari/537.36"
+
+              local APP="${APP_NAME}"
+              local ACTION="show"
+              local DEFVER="" PRETTY_NAME="" WEBSITE="" SUMMARY=""
+              local ASC_KEY_URL="" GPG_KEY_URL="" GPG_KEY_ID=""
+              local APT_LIST_NAME="${APP}" APT_REPO_URL="" APT_REPO_OPTIONS="" APT_PIN="" PPA=""
+              local ARCHS_SUPPORTED="amd64" CODENAMES_SUPPORTED=""
+              local METHOD="direct" URL="" VERSION_PUBLISHED="" CACHE_FILE="" FILE=""
+              local EULA="" POST_INSTALL_NOTE=""
+              GITHUB_FETCH_FAILED=0
+              unset -f post_download 2>/dev/null
+
+              local ERR_LOG
+              ERR_LOG="$(mktemp)"
+              # shellcheck source=/dev/null
+              . "${PKG_PATH}" >/dev/null 2>"${ERR_LOG}"
+              local SOURCE_RC=$?
+
+              local EVAL_ERR=""
+              if [ "${SOURCE_RC}" -ne 0 ] && [ -z "${URL}" ] && [ -z "${APT_REPO_URL}" ] && [ -z "${PPA}" ]; then
+                  EVAL_ERR="Sourcing recipe exited with status ${SOURCE_RC}"
+              fi
+
+              local MISSING_META=()
+              [ -z "${DEFVER}" ] && MISSING_META+=("DEFVER")
+              [ -z "${PRETTY_NAME}" ] && MISSING_META+=("PRETTY_NAME")
+              [ -z "${WEBSITE}" ] && MISSING_META+=("WEBSITE")
+              [ -z "${SUMMARY}" ] && MISSING_META+=("SUMMARY")
+              if [ "${#MISSING_META[@]}" -gt 0 ]; then
+                  EVAL_ERR="Missing required metadata: ${MISSING_META[*]}"
+              fi
+
+              local KIND="deb"
+              local HAS_POST_DOWNLOAD=0
+              if [ -z "${EVAL_ERR}" ]; then
+                  if [ -n "${APT_REPO_URL}" ]; then
+                      KIND="apt"
+                      METHOD="apt"
+                      local KEY_COUNT=0
+                      [ -n "${ASC_KEY_URL}" ] && KEY_COUNT=$((KEY_COUNT + 1))
+                      [ -n "${GPG_KEY_URL}" ] && KEY_COUNT=$((KEY_COUNT + 1))
+                      [ -n "${GPG_KEY_ID}" ] && KEY_COUNT=$((KEY_COUNT + 1))
+                      if [ "${KEY_COUNT}" -eq 0 ]; then
+                          EVAL_ERR="Missing signing key (ASC_KEY_URL, GPG_KEY_URL, or GPG_KEY_ID)"
+                      elif [ "${KEY_COUNT}" -gt 1 ]; then
+                          EVAL_ERR="Conflicting signing key variables configured"
+                      elif ! format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" >/dev/null 2>>"${ERR_LOG}"; then
+                          EVAL_ERR="format_deb822_source rejected APT_REPO_URL or APT_REPO_OPTIONS"
+                      fi
+                  elif [ -n "${PPA}" ]; then
+                      KIND="ppa"
+                      METHOD="ppa"
+                      ppa_to_apt >/dev/null 2>>"${ERR_LOG}"
+                      if ! [[ "${ASC_KEY_URL}" =~ search=0x[0-9A-Fa-f]{16,} ]]; then
+                          EVAL_ERR="Launchpad API did not return a signing_key_fingerprint for ${PPA}"
+                      elif ! format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" >/dev/null 2>>"${ERR_LOG}"; then
+                          EVAL_ERR="format_deb822_source rejected PPA repository entry"
+                      fi
+                  else
+                      KIND="deb"
+                      if declare -F post_download >/dev/null; then
+                          HAS_POST_DOWNLOAD=1
+                      fi
+                  fi
+              fi
+
+              rm -f "${ERR_LOG}"
+              jq -n \
+                  --arg kind "${KIND}" \
+                  --arg method "${METHOD}" \
+                  --arg suite "${SUITE_LABEL}" \
+                  --arg arch "${HOST_ARCH}" \
+                  --arg url "${URL}" \
+                  --arg version_published "${VERSION_PUBLISHED}" \
+                  --argjson has_post_download "${HAS_POST_DOWNLOAD}" \
+                  --argjson github_fetch_failed "${GITHUB_FETCH_FAILED:-0}" \
+                  --arg apt_repo_url "${APT_REPO_URL}" \
+                  --arg asc_key_url "${ASC_KEY_URL}" \
+                  --arg gpg_key_url "${GPG_KEY_URL}" \
+                  --arg gpg_key_id "${GPG_KEY_ID}" \
+                  --arg ppa "${PPA}" \
+                  --arg eval_error "${EVAL_ERR}" \
+                  '{
+                      kind: $kind,
+                      method: $method,
+                      suite: $suite,
+                      arch: $arch,
+                      url: $url,
+                      version_published: $version_published,
+                      has_post_download: ($has_post_download == 1),
+                      github_fetch_failed: ($github_fetch_failed == 1),
+                      apt_repo_url: $apt_repo_url,
+                      asc_key_url: $asc_key_url,
+                      gpg_key_url: $gpg_key_url,
+                      gpg_key_id: $gpg_key_id,
+                      ppa: $ppa,
+                      eval_error: $eval_error
+                  }'
+          }
+
+          eval_package "${PKG_FILE}"
+          '''
+
+          def check_floor_interpolation(path):
+              with open(path, encoding="utf-8", errors="replace") as fh:
+                  raw_lines = fh.readlines()
+
+              logical_lines = []
+              buf = ""
+              start_no = 1
+              for idx, raw in enumerate(raw_lines, 1):
+                  line = raw.rstrip("\r\n")
+                  if not buf:
+                      if line.lstrip().startswith("#"):
+                          continue
+                      start_no = idx
+                  if line.endswith("\\"):
+                      buf += line[:-1] + " "
+                  else:
+                      logical_lines.append((start_no, buf + line))
+                      buf = ""
+              if buf:
+                  logical_lines.append((start_no, buf))
+
+              has_floor = False
+              interpolations = []
+              in_array_var = None
+
+              for lineno, text in logical_lines:
+                  stripped = text.strip()
+                  if not stripped or stripped.startswith("#"):
+                      continue
+                  if in_array_var is not None:
+                      if in_array_var == "CODENAMES_SUPPORTED" and FLOOR_RE.search(stripped):
+                          has_floor = True
+                      if ")" in stripped:
+                          in_array_var = None
+                      continue
+                  for m in ASSIGN_RE.finditer(stripped):
+                      var, rhs = m.group(1), m.group(2)
+                      if var == "CODENAMES_SUPPORTED":
+                          if FLOOR_RE.search(rhs):
+                              has_floor = True
+                          if rhs.lstrip().startswith("(") and ")" not in rhs:
+                              in_array_var = var
+                      elif INTERP_RE.search(rhs):
+                          interpolations.append((lineno, var))
+
+              if has_floor and interpolations:
+                  return [
+                      (
+                          lineno,
+                          f"Combines numeric release floor in CODENAMES_SUPPORTED with "
+                          f"UPSTREAM_CODENAME/UPSTREAM_RELEASE interpolation in {var}",
+                      )
+                      for lineno, var in interpolations
+                  ]
+              return []
+
+          def lint_manifest():
+              manifest_errors = []
+              active = []
+              active_set = set()
+              seen = {}
+              prev_name = None
+
+              if not os.path.isfile(MANIFEST):
+                  manifest_errors.append((MANIFEST, None, "Manifest file is missing."))
+                  return active, manifest_errors
+
+              with open(MANIFEST, encoding="utf-8") as fh:
+                  manifest_lines = [line.rstrip("\r\n") for line in fh]
+
+              if not manifest_lines or not manifest_lines[0].strip():
+                  manifest_errors.append((MANIFEST, 1, "Manifest line 1 must contain the repository URL."))
+
+              for lineno, line in enumerate(manifest_lines[1:], 2):
+                  if not line.strip():
+                      continue
+                  if line.startswith("#"):
+                      name = line[1:].strip()
+                      is_active = False
+                  else:
+                      name = line.strip()
+                      is_active = True
+                      if line != name:
+                          manifest_errors.append(
+                              (MANIFEST, lineno, f"Active manifest entry '{name}' has leading or trailing whitespace.")
+                          )
+                  if not name:
+                      continue
+
+                  if name in seen:
+                      manifest_errors.append(
+                          (MANIFEST, lineno, f"Duplicate manifest entry '{name}' (first seen on line {seen[name]}).")
+                      )
+                  else:
+                      seen[name] = lineno
+
+                  if prev_name is not None and name.encode("utf-8") < prev_name.encode("utf-8"):
+                      manifest_errors.append(
+                          (MANIFEST, lineno, f"Manifest is not sorted under LC_ALL=C ('{name}' appears after '{prev_name}').")
+                      )
+                  prev_name = name
+
+                  if is_active:
+                      active.append(name)
+                      active_set.add(name)
+                      pkg_path = os.path.join(PKG_DIR, name)
+                      if not os.path.isfile(pkg_path):
+                          manifest_errors.append(
+                              (MANIFEST, lineno, f"Active manifest entry '{name}' has no matching file {pkg_path}.")
+                          )
+
+              for entry in sorted(os.listdir(PKG_DIR)):
+                  full_path = os.path.join(PKG_DIR, entry)
+                  if not os.path.isfile(full_path):
+                      continue
+                  if entry in IGNORED_NAMES or entry.endswith(IGNORED_SUFFIXES):
+                      continue
+                  if entry not in active_set:
+                      manifest_errors.append(
+                          (full_path, None, f"Orphaned package file '{full_path}' is not an active entry in {MANIFEST}.")
+                      )
+
+              return active, manifest_errors
+
+          def extract_last_http_status(header_bytes):
+              status = None
+              for line in header_bytes.splitlines():
+                  m = HTTP_STATUS_RE.match(line)
+                  if m:
+                      code = int(m.group(1))
+                      if code >= 200:
+                          status = code
+              return status
+
+          def curl_probe_stream(url, user_agent, use_range=True, head_only=False):
+              hdr_fd, hdr_path = tempfile.mkstemp(prefix="hdr_")
+              os.close(hdr_fd)
+              try:
+                  cmd = [
+                      "curl", "--disable", "--silent", "--show-error", "--location", "--globoff",
+                      "--connect-timeout", "20", "--max-time", "45",
+                      "--user-agent", user_agent,
+                      "--dump-header", hdr_path,
+                  ]
+                  if head_only:
+                      cmd += ["--head", "--output", os.devnull, url]
+                      res = subprocess.run(cmd, capture_output=True, timeout=60)
+                      with open(hdr_path, "rb") as fh:
+                          status = extract_last_http_status(fh.read())
+                      err = res.stderr.decode("utf-8", errors="replace").strip()
+                      return status, b"", res.returncode, err
+
+                  if use_range:
+                      cmd += ["--range", "0-15"]
+                  cmd.append(url)
+                  proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                  data = b""
+                  try:
+                      assert proc.stdout is not None
+                      data = proc.stdout.read(16)
+                      proc.stdout.close()
+                      if proc.poll() is None:
+                          proc.terminate()
+                      try:
+                          _, stderr = proc.communicate(timeout=5)
+                      except subprocess.TimeoutExpired:
+                          proc.kill()
+                          _, stderr = proc.communicate()
+                  except Exception:
+                      proc.kill()
+                      _, stderr = proc.communicate()
+                  with open(hdr_path, "rb") as fh:
+                      status = extract_last_http_status(fh.read())
+                  err = stderr.decode("utf-8", errors="replace").strip()
+                  return status, data, proc.returncode, err
+              finally:
+                  if os.path.exists(hdr_path):
+                      os.unlink(hdr_path)
+
+          def curl_download(url, user_agent):
+              body_fd, body_path = tempfile.mkstemp(prefix="body_")
+              os.close(body_fd)
+              try:
+                  cmd = [
+                      "curl", "--disable", "--silent", "--show-error", "--location", "--globoff",
+                      "--connect-timeout", "20", "--max-time", "60",
+                      "--retry", "1", "--retry-delay", "2",
+                      "--user-agent", user_agent,
+                      "--output", body_path,
+                      "--write-out", "%{http_code}",
+                      url,
+                  ]
+                  res = subprocess.run(cmd, capture_output=True, timeout=120)
+                  code_str = res.stdout.decode("utf-8", errors="replace").strip()
+                  status = int(code_str) if code_str.isdigit() and code_str != "000" else None
+                  with open(body_path, "rb") as fh:
+                      data = fh.read()
+                  err = res.stderr.decode("utf-8", errors="replace").strip()
+                  return status, data, res.returncode, err
+              finally:
+                  if os.path.exists(body_path):
+                      os.unlink(body_path)
+
+          def probe_deb(info, user_agent):
+              if info.get("github_fetch_failed"):
+                  return False, "GitHub releases fetch failed"
+              url = info.get("url", "").strip()
+              ver = info.get("version_published", "").strip()
+              if not url or not VALID_URL_RE.match(url):
+                  return False, f"Invalid or empty URL: {url!r}"
+              if not ver or "\n" in ver:
+                  return False, f"Invalid or empty VERSION_PUBLISHED: {ver!r}"
+
+              has_post_download = bool(info.get("has_post_download"))
+              if has_post_download:
+                  status, _, rc, err = curl_probe_stream(url, user_agent, head_only=True)
+                  if status is not None and 200 <= status < 300:
+                      return True, ""
+                  status, _, rc, err = curl_probe_stream(url, user_agent, use_range=True)
+                  if status is not None and 200 <= status < 300:
+                      return True, ""
+                  if status in (400, 403, 405, 416):
+                      status, _, rc, err = curl_probe_stream(url, user_agent, use_range=False)
+                      if status is not None and 200 <= status < 300:
+                          return True, ""
+                  return False, f"Download URL unreachable (HTTP {status or 'ERR'}, curl exit {rc}: {err or 'no response'})"
+
+              status, data, rc, err = curl_probe_stream(url, user_agent, use_range=True)
+              if status in (400, 403, 405, 416):
+                  status, data, rc, err = curl_probe_stream(url, user_agent, use_range=False)
+              if status is None or not (200 <= status < 300):
+                  return False, f"Download URL returned HTTP {status or 'ERR'} (curl exit {rc}: {err or 'no response'})"
+              if not data.startswith(DEB_MAGIC):
+                  return False, f"URL returned HTTP {status} but payload does not start with .deb magic (!<arch>\\n)"
+              return True, ""
+
+          cache_lock = threading.Lock()
+          key_cache = {}
+          release_cache = {}
+          packages_cache = {}
+
+          def check_cached_key(key_url, user_agent):
+              with cache_lock:
+                  if key_url in key_cache:
+                      return key_cache[key_url]
+              status, data, rc, err = curl_download(key_url, user_agent)
+              if status is not None and 200 <= status < 300 and len(data) > 0:
+                  result = (True, "")
+              else:
+                  result = (False, f"Signing key unreachable ({key_url}: HTTP {status or 'ERR'}, curl exit {rc}: {err or 'empty'})")
+              with cache_lock:
+                  key_cache[key_url] = result
+              return result
+
+          def check_cached_release(dist_base, user_agent):
+              with cache_lock:
+                  if dist_base in release_cache:
+                      return release_cache[dist_base]
+              last_err = ""
+              ok = False
+              for name in ("InRelease", "Release"):
+                  url = f"{dist_base}/{name}"
+                  status, data, rc, err = curl_download(url, user_agent)
+                  if status is not None and 200 <= status < 300 and len(data) > 0:
+                      ok = True
+                      break
+                  last_err = f"{name}: HTTP {status or 'ERR'}"
+              result = (True, "") if ok else (False, f"InRelease/Release unreachable under {dist_base} ({last_err})")
+              with cache_lock:
+                  release_cache[dist_base] = result
+              return result
+
+          def parse_packages_names(raw_bytes):
+              names = set()
+              for line in raw_bytes.splitlines():
+                  if line.startswith(b"Package:"):
+                      pkg = line[8:].strip().decode("utf-8", errors="replace")
+                      if pkg:
+                          names.add(pkg)
+              return frozenset(names)
+
+          def fetch_cached_packages_dir(index_dir, user_agent):
+              with cache_lock:
+                  if index_dir in packages_cache:
+                      return packages_cache[index_dir]
+              attempts = [
+                  ("Packages.gz", gzip.decompress),
+                  ("Packages.xz", lzma.decompress),
+                  ("Packages", lambda b: b),
+                  ("Packages.bz2", bz2.decompress),
+              ]
+              result = (False, frozenset(), f"No Packages index reachable under {index_dir}")
+              for filename, decompressor in attempts:
+                  url = f"{index_dir}/{filename}"
+                  status, data, _, _ = curl_download(url, user_agent)
+                  if status is not None and 200 <= status < 300:
+                      try:
+                          raw = decompressor(data)
+                          result = (True, parse_packages_names(raw), "")
+                          break
+                      except Exception as exc:
+                          result = (False, frozenset(), f"Failed to decompress {url}: {exc}")
+              with cache_lock:
+                  packages_cache[index_dir] = result
+              return result
+
+          def probe_apt_or_ppa(app, info, user_agent):
+              key_url = info.get("asc_key_url") or info.get("gpg_key_url")
+              if not key_url and info.get("gpg_key_id"):
+                  key_url = f"https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{info['gpg_key_id']}"
+              if not key_url:
+                  return False, "No signing key URL or key ID resolved"
+
+              ok, reason = check_cached_key(key_url, user_agent)
+              if not ok:
+                  return False, reason
+
+              parts = info.get("apt_repo_url", "").split()
+              if len(parts) < 2:
+                  return False, f"Invalid APT_REPO_URL: {info.get('apt_repo_url')!r}"
+              uri = parts[0].rstrip("/")
+              suite = parts[1]
+              components = parts[2:]
+              arch = info.get("arch") or "amd64"
+
+              if suite.endswith("/"):
+                  suite_clean = suite[2:] if suite.startswith("./") else suite
+                  suite_clean = suite_clean.strip("/")
+                  dist_base = f"{uri}/{suite_clean}" if suite_clean else uri
+                  index_dirs = [dist_base]
+              else:
+                  dist_base = f"{uri}/dists/{suite}"
+                  comps = components if components else ["main"]
+                  arch_dirs = [f"binary-{arch}"]
+                  if arch != "all":
+                      arch_dirs.append("binary-all")
+                  index_dirs = [f"{dist_base}/{comp}/{ad}" for comp in comps for ad in arch_dirs]
+
+              ok, reason = check_cached_release(dist_base, user_agent)
+              if not ok:
+                  return False, reason
+
+              any_index_ok = False
+              for index_dir in index_dirs:
+                  idx_ok, pkg_names, _ = fetch_cached_packages_dir(index_dir, user_agent)
+                  if idx_ok:
+                      any_index_ok = True
+                      if app in pkg_names:
+                          return True, ""
+
+              if any_index_ok:
+                  return False, f"Package: {app} not found in Packages index under {dist_base}"
+              return False, f"APT Packages index unreachable under {dist_base}"
+
+          def extract_debget_lib(work_dir):
+              lib_path = os.path.join(work_dir, "deb-get-lib.sh")
+              version = "0.0.0"
+              with open("./deb-get", encoding="utf-8") as src, open(lib_path, "w", encoding="utf-8") as dst:
+                  for line in src:
+                      if line.startswith('readonly VERSION="'):
+                          version = line.split('"')[1]
+                      if line.strip() == "if ((BASH_VERSINFO[0] < 4)); then":
+                          break
+                      dst.write(line)
+              eval_path = os.path.join(work_dir, "eval-pkg.sh")
+              with open(eval_path, "w", encoding="utf-8") as fh:
+                  fh.write(EVAL_PKG_SCRIPT)
+              os.chmod(eval_path, 0o755)
+              return lib_path, eval_path, f"deb-get/{version}"
+
+          def check_package(pkg, lib_path, eval_path, cache_dir, user_agent):
+              pkg_path = os.path.join(PKG_DIR, pkg)
+              if not os.path.isfile(pkg_path):
+                  return {"package": pkg, "ok": False, "method": "static", "suite": "-", "reason": f"Missing file {pkg_path}"}
+
+              syntax = subprocess.run(["bash", "-n", pkg_path], capture_output=True, text=True)
+              if syntax.returncode != 0:
+                  detail = (syntax.stderr or syntax.stdout).strip().replace("\n", " | ")
+                  return {"package": pkg, "ok": False, "method": "static", "suite": "-", "reason": f"Bash syntax error: {detail}"}
+
+              floor_errs = check_floor_interpolation(pkg_path)
+              if floor_errs:
+                  lineno, msg = floor_errs[0]
+                  return {"package": pkg, "ok": False, "method": "static", "suite": "-", "reason": f"Line {lineno}: {msg}"}
+
+              try:
+                  res = subprocess.run(
+                      ["bash", eval_path, lib_path, pkg, cache_dir],
+                      capture_output=True,
+                      text=True,
+                      timeout=90,
+                  )
+              except subprocess.TimeoutExpired:
+                  return {"package": pkg, "ok": False, "method": "eval", "suite": "-", "reason": "Recipe evaluation timed out after 90s"}
+
+              stdout = res.stdout.strip()
+              if res.returncode != 0 or not stdout:
+                  err_detail = (res.stderr or stdout or f"exit {res.returncode}").strip().splitlines()[-1]
+                  return {"package": pkg, "ok": False, "method": "eval", "suite": "-", "reason": f"Recipe evaluation failed: {err_detail}"}
+
+              try:
+                  info = json.loads(stdout)
+              except json.JSONDecodeError as exc:
+                  return {"package": pkg, "ok": False, "method": "eval", "suite": "-", "reason": f"Malformed evaluation JSON: {exc}"}
+
+              method = info.get("method") or info.get("kind") or "unknown"
+              suite = info.get("suite") or "-"
+              if info.get("eval_error"):
+                  return {"package": pkg, "ok": False, "method": method, "suite": suite, "reason": info["eval_error"]}
+
+              kind = info.get("kind")
+              if kind == "deb":
+                  ok, reason = probe_deb(info, user_agent)
+              elif kind in ("apt", "ppa"):
+                  ok, reason = probe_apt_or_ppa(pkg, info, user_agent)
+              else:
+                  ok, reason = False, f"Unknown package kind: {kind!r}"
+
+              return {"package": pkg, "ok": ok, "method": method, "suite": suite, "reason": reason}
+
+          def md_escape(text):
+              return str(text).replace("|", "\\|").replace("\n", " ").strip()
+
+          def main():
+              active, manifest_errors = lint_manifest()
+              for path, lineno, msg in manifest_errors:
+                  loc = f"file={path},line={lineno}" if lineno else f"file={path}"
+                  print(f"::error {loc}::{msg}")
+
+              input_pkgs = os.environ.get("INPUT_PACKAGES", "").strip()
+              if input_pkgs:
+                  seen_req = set()
+                  targets = []
+                  for p in input_pkgs.split():
+                      if p not in seen_req:
+                          seen_req.add(p)
+                          targets.append(p)
+              else:
+                  targets = active
+
+              with tempfile.TemporaryDirectory(prefix="deb-get-health-") as work_dir:
+                  cache_dir = os.path.join(work_dir, "cache")
+                  os.makedirs(cache_dir, exist_ok=True)
+                  lib_path, eval_path, user_agent = extract_debget_lib(work_dir)
+
+                  results = []
+                  with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+                      future_map = {
+                          pool.submit(check_package, pkg, lib_path, eval_path, cache_dir, user_agent): pkg
+                          for pkg in targets
+                      }
+                      for fut in concurrent.futures.as_completed(future_map):
+                          pkg = future_map[fut]
+                          try:
+                              results.append(fut.result())
+                          except Exception as exc:
+                              results.append({
+                                  "package": pkg,
+                                  "ok": False,
+                                  "method": "error",
+                                  "suite": "-",
+                                  "reason": f"Unhandled exception: {exc}",
+                              })
+
+              results.sort(key=lambda r: r["package"])
+              passed = [r for r in results if r["ok"]]
+              failed = [r for r in results if not r["ok"]]
+
+              for r in failed:
+                  print(f"::error file=01-main/packages/{r['package']}::[{r['method']} {r['suite']}] {r['reason']}")
+
+              lines = [
+                  "## Package Health Check Results",
+                  "",
+                  f"- **Total Checked:** {len(results)}",
+                  f"- **Passed:** {len(passed)}",
+                  f"- **Failed:** {len(failed)}",
+                  f"- **Manifest / Static Lint Errors:** {len(manifest_errors)}",
+                  "",
+              ]
+
+              if manifest_errors:
+                  lines.append("### Manifest / Static Lint Errors")
+                  lines.append("")
+                  for path, lineno, msg in manifest_errors:
+                      loc = f"{path}:{lineno}" if lineno else path
+                      lines.append(f"- `{loc}`: {msg}")
+                  lines.append("")
+
+              if failed:
+                  lines.append("### Failing Packages")
+                  lines.append("")
+                  lines.append("| Package | Method | Suite | Reason |")
+                  lines.append("|---------|--------|-------|--------|")
+                  for r in failed:
+                      lines.append(
+                          f"| `{md_escape(r['package'])}` | {md_escape(r['method'])} | "
+                          f"{md_escape(r['suite'])} | {md_escape(r['reason'])} |"
+                      )
+                  lines.append("")
+
+              summary = "\n".join(lines)
+              print(summary)
+
+              summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary_file:
+                  with open(summary_file, "a", encoding="utf-8") as fh:
+                      fh.write(summary + "\n")
+
+              if manifest_errors or failed:
+                  sys.exit(1)
+
+          main()
+          PY
