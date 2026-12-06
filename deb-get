@@ -237,14 +237,11 @@ function get_github_releases() {
         if [[ -n "${2:-}" && "${2}" != --* ]]; then
             RELEASE_ENDPOINT="${2}"
         fi
-        local NO_PRERELEASE=0 NO_FILTER=0
-        if [[ " $* " == *' --no-prerelease '* ]]; then
-            NO_PRERELEASE=1
-        fi
+        local NO_FILTER=0
         if [[ " $* " == *' --no-filter '* ]]; then
             NO_FILTER=1
         fi
-        local CACHE_MODE="${RELEASE_ENDPOINT}|${NO_PRERELEASE}|${NO_FILTER}"
+        local CACHE_MODE="${RELEASE_ENDPOINT}|${NO_FILTER}"
         local CACHED_MODE=""
         if [ -s "${MODE_FILE}" ]; then
             CACHED_MODE="$(head -n 1 "${MODE_FILE}")"
@@ -255,6 +252,9 @@ function get_github_releases() {
             fi
 
             local URL="https://api.github.com/repos/${1}/releases${RELEASE_ENDPOINT:+/${RELEASE_ENDPOINT}}"
+            if [ -z "${RELEASE_ENDPOINT}" ]; then
+                URL="${URL}?per_page=100"
+            fi
             local CACHED_ETAG=""
             if [ "${CACHED_MODE}" == "${CACHE_MODE}" ] && [ -s "${CACHE_FILE}" ] && [ -s "${ETAG_FILE}" ]; then
                 CACHED_ETAG="$(head -n 1 "${ETAG_FILE}")"
@@ -283,10 +283,7 @@ function get_github_releases() {
                 fi
                 github_check_low_ratelimit "${TMP_HEADERS}"
             elif [ "${HTTP_CODE}" == "200" ]; then
-                local JQ_FILTER="."
-                if [ "${NO_PRERELEASE}" -eq 1 ]; then
-                    JQ_FILTER='if type == "array" then map(select((.draft // false) != true and (.prerelease // false) != true)) else . end'
-                fi
+                local JQ_FILTER='if type == "array" then (map(select((.draft // false) != true))) as $published | ($published | map(select((.prerelease // false) != true))) as $stable | if ($stable | length) > 0 then $stable else $published end else . end'
                 if ! jq "${JQ_FILTER}" "${TMP_BODY}" > "${TMP_FILTERED}"; then
                     fancy_message warn "Updating ${CACHE_FILE} failed (invalid JSON response from GitHub API)."
                     GITHUB_FETCH_FAILED=1

@@ -61,7 +61,7 @@ Package files are Bash scripts in `01-main/packages/` (no shebang, no extension)
 - `POST_INSTALL_NOTE` - Declarative plain-text guidance printed once after `install` or `reinstall` without shell evaluation (not an executable hook).
 
 **Helper functions:**
-- `get_github_releases "org/repo" [endpoint] [--no-prerelease] [--no-filter]` - Fetch GitHub releases JSON via `curl` and `jq`. Pass `"latest"` for `/releases/latest`, `--no-prerelease` to exclude drafts and prereleases when listing `/releases`, and `--no-filter` to keep full JSON.
+- `get_github_releases "org/repo" [endpoint] [--no-filter]` - Fetch GitHub releases JSON via `curl` and `jq`. Pass `"latest"` for `/releases/latest`, or omit `endpoint` to list `/releases` (drafts and prereleases are excluded automatically when stable releases exist). Pass `--no-filter` to keep full JSON.
 - `get_gitlab_releases "org/repo|https://host/org/repo" [release|latest]` - Fetch GitLab releases JSON via `curl` and extract `.deb` `direct_asset_url` entries with `jq`.
 - `get_website "url" [curl-options...]` - Fetch a page with `curl`, sending `User-Agent: deb-get/${VERSION}` (`DEBGET_USER_AGENT`) by default. Pass extra `curl` flags when needed, such as `--user-agent "${USER_AGENT}"` for sites that require a browser user-agent.
 - `unroll_url "url"` - Follow redirects to the final URL with `curl`.
