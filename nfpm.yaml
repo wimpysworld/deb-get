@@ -35,21 +35,16 @@ scripts:
   postinstall: ./packaging/scripts/postinst
   postremove: ./packaging/scripts/postrm
 
-overrides:
-  deb:
-    deb:
-      arch: all
-    depends:
-      - apt
-      - apt-transport-https
-      - bash (>= 4.4~)
-      - coreutils (>= 8.25~)
-      - curl
-      - distro-info-data
-      - dpkg
-      - gpg
-      - grep
-      - jq
-      - libc-bin
-      - sed
-      - sudo
+depends:
+  - apt (>= 1.5~)
+  - bash (>= 4.4~)
+  - coreutils (>= 8.25~)
+  - curl
+  - distro-info-data
+  - dpkg
+  - gpg
+  - grep
+  - jq
+  - libc-bin
+  - sed
+  - sudo
