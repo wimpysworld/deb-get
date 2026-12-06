@@ -50,11 +50,15 @@ Package files are Bash scripts in `01-main/packages/` (no shebang, no extension)
 
 **For apt repositories:**
 - `ASC_KEY_URL` or `GPG_KEY_URL` - Signing key
-- `APT_REPO_URL` - Repository line for sources.list
+- `APT_REPO_URL` - One-line repository entry (`<uri> <suite> [components...]`). `deb-get` converts it into a Deb822 `.sources` file in `/etc/apt/sources.list.d/` and removes any matching legacy `.list` file.
 
 **For direct downloads/GitHub:**
 - `URL` - Download URL for the `.deb`
 - `VERSION_PUBLISHED` - Current upstream version
+
+**Optional variables:**
+- `APT_PIN` - Set to `"true"` for `apt` or `ppa` packages to pin the package to its repository origin in `/etc/apt/preferences.d/` (increment `DEFVER` when changed).
+- `POST_INSTALL_NOTE` - Declarative plain-text guidance printed once after `install` or `reinstall` without shell evaluation (not an executable hook).
 
 **Helper functions:**
 - `get_github_releases "org/repo" [endpoint] [--no-prerelease] [--no-filter]` - Fetch GitHub releases JSON via `curl` and `jq`. Pass `"latest"` for `/releases/latest`, `--no-prerelease` to exclude drafts and prereleases when listing `/releases`, and `--no-filter` to keep full JSON.

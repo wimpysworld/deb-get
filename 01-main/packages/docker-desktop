@@ -31,3 +31,4 @@ fi
 PRETTY_NAME="Docker Desktop"
 WEBSITE="https://www.docker.com/products/docker-desktop/"
 SUMMARY="The fastest way to containerize applications."
+POST_INSTALL_NOTE="Start Docker Desktop with 'systemctl --user start docker-desktop', or enable it at login with 'systemctl --user enable docker-desktop'. See https://docs.docker.com/desktop/setup/install/linux/ for details."
