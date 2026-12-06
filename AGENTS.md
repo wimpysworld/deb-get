@@ -8,7 +8,7 @@
 
 - **Language:** Bash (POSIX-compatible where practical)
 - **Dependencies:** `curl`, `distro-info-data`, `apt` toolchain, `gpg`, `jq`
-- **Documentation:** `cogapp` (Python) for README generation
+- **Documentation:** `wiki/` (published to GitHub Wiki by Tailor), `man/deb-get.1.md` (compiled to `man/deb-get.1` via `just man` using `pandoc` and `groff`), and `cogapp` (Python) for `01-main/README.md` generation
 - **CI:** GitHub Actions on Ubuntu
 
 ## Commands
@@ -19,11 +19,12 @@
 ./deb-get list --raw
 ./deb-get show <package>
 
-# Regenerate README after changing usage()
-# comply with externally-managed python environment 
+# Rebuild and lint the man page (requires pandoc and groff from the Nix dev shell)
+just man
+
+# Regenerate 01-main/README.md after adding or removing packages
 sudo apt install python3-cogapp
-alias cog=cogapp
-cog -r README.md
+cogapp -r 01-main/README.md
 ```
 
 ## Project structure
@@ -32,10 +33,12 @@ cog -r README.md
 deb-get                 # Main script (single file)
 01-main/
   manifest              # Package list (first line: repo URL, then package names)
-  packages/             # Package definition files (~400 files)
+  packages/             # Package definition files (~530 files)
   README.md             # Auto-generated package list
-  CONTRIBUTING.md       # Package submission guidelines
-EXTREPO.md              # Package definition format documentation
+man/
+  deb-get.1.md          # Man page source (Pandoc Markdown)
+  deb-get.1             # Compiled man page shipped in the .deb
+wiki/                   # GitHub Wiki documentation (Package-Definitions.md, Adding-Packages.md, etc.)
 ```
 
 ## Package definitions
@@ -76,9 +79,9 @@ fi
 ## Adding a package
 
 1. Open an issue first using the new-app template
-2. Create `01-main/packages/<package-name>` following EXTREPO.md
+2. Create `01-main/packages/<package-name>` following `wiki/Package-Definitions.md`
 3. Add package name to `01-main/manifest` (alphabetically sorted)
-4. Do NOT manually update README.md - maintainers regenerate it
+4. Do NOT manually update `01-main/README.md` - maintainers regenerate it
 
 ## Code style
 

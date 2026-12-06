@@ -9,7 +9,7 @@ on:
       - deb-get
       - deb-get_completion
       - deb-get.fish
-      - docs/deb-get.1
+      - man/deb-get.1
       - nfpm.yaml
       - packaging/**
   push:
@@ -20,7 +20,7 @@ on:
       - deb-get
       - deb-get_completion
       - deb-get.fish
-      - docs/deb-get.1
+      - man/deb-get.1
       - nfpm.yaml
       - packaging/**
   workflow_dispatch:
