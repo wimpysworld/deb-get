@@ -7,7 +7,7 @@ PACKAGE_INSTALLATION_TRIES=0
 PACKAGE_INSTALLATION_COUNT=0
 unset QUIET
 
-readonly VERSION="0.4.8"
+readonly VERSION="0.5.0"
 
 # Resolve an optional GitHub API token in order of precedence:
 #   DEBGET_TOKEN > GH_TOKEN > GITHUB_TOKEN
