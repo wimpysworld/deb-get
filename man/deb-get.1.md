@@ -54,8 +54,8 @@ intact.
 :   Install or upgrade one package, or a space-separated list of packages.
 
 **reinstall** *pkg*...
-:   Reinstall one or more packages and refresh APT source, keyring, and pin
-    files for `apt` and `ppa` packages.
+:   Reinstall one or more packages. For `apt` and `ppa` packages, also refresh
+    the APT `.sources` and pin files, and install the keyring if missing.
 
 **remove** [**--remove-repo**] *pkg*...
 :   Remove one or more installed packages while keeping configuration files.
