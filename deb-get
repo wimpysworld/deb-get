@@ -646,6 +646,14 @@ function install_apt() {
             fi
             RAN_INSTALL=1
         else
+            if [ "${APT_PIN}" == "true" ]; then
+                if ! add_apt_pin; then
+                    remove_repo --remove-repo --quiet
+                    return
+                fi
+            else
+                remove_apt_pin --quiet
+            fi
             fancy_message info "${APP}${VERSION_INSTALLED:+ (${VERSION_INSTALLED})} is up to date."
         fi
     fi
