@@ -622,8 +622,11 @@ function install_apt() {
         RAN_INSTALL=1
     else
         if [ "${ACTION}" == "reinstall" ]; then
+            local PIN_FILE=""
+            PIN_FILE="$(apt_pin_file)"
             local HAD_PIN=0
-            if [ -e "$(apt_pin_file)" ]; then
+            local PREV_PIN=""
+            if [ -f "${PIN_FILE}" ] && PREV_PIN="$(${ELEVATE} cat "${PIN_FILE}" && printf x)"; then
                 HAD_PIN=1
             fi
             if [ "${APT_PIN}" == "true" ]; then
@@ -634,7 +637,9 @@ function install_apt() {
                 remove_apt_pin --quiet
             fi
             if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y --reinstall --allow-downgrades install "${APP}"; then
-                if [ "${HAD_PIN}" -eq 0 ]; then
+                if [ "${HAD_PIN}" -eq 1 ]; then
+                    printf '%s' "${PREV_PIN%x}" | ${ELEVATE} tee "${PIN_FILE}" >/dev/null
+                else
                     remove_apt_pin --quiet
                 fi
                 return
