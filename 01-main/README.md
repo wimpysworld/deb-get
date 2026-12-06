@@ -135,10 +135,10 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://filen.io/) | `filen` | <i>Filen Desktop client including Syncing, Virtual Drive mounting, S3, WebDAV, File Browsing, Chats, Notes, Contacts and more</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/PapirusDevelopmentTeam/papirus-filezilla-themes) | `filezilla-theme-papirus` | <i>Papirus icons for filezilla</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/EutropicAI/Final2x) | `final2x` | <i>A cross-platform image super-resolution tool.</i> |
-| [<img src="../.github/launchpad.png" align="top" width="20" />](https://www.mozilla.org/firefox/) | `firefox` | <i>Firefox web browser (stable release).</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/firefox/) | `firefox` | <i>Firefox web browser (stable release).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/en-US/firefox/channel/desktop/#beta) | `firefox-beta` | <i>Firefox web browser (beta release).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/en-US/firefox/channel/desktop/#developer) | `firefox-devedition` | <i>Firefox web browser (developer edition).</i> |
-| [<img src="../.github/launchpad.png" align="top" width="20" />](https://www.mozilla.org/firefox/enterprise/) | `firefox-esr` | <i> Firefox web browser (extended support release).</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/firefox/enterprise/) | `firefox-esr` | <i>Firefox web browser (extended support release).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/en-US/firefox/channel/desktop/#nightly) | `firefox-nightly` | <i>Firefox web browser (nightly release).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://pwasforfirefox.filips.si/) | `firefoxpwa` | <i>This project creates a custom modified Firefox runtime to allow websites to be installed as standalone apps and provides a console tool and browser extension to install, manage and use them.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://flameshot.org/) | `flameshot` | <i>Flameshot is a free and open-source, cross-platform tool to take screenshots with many built-in features to save you time.</i> |
