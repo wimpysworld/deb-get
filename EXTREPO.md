@@ -27,24 +27,26 @@ Create a package definition file named `<the-package-name>` in the `packages` pa
 
 The variables defined in the package definition file are the following:
 
-* `DEFVER`: An integer greater than or equal to `1` that represents the version of the package definition. It must be incremented every time `ASC_KEY_URL`, `GPG_KEY_URL`, `APT_REPO_URL`, `APT_REPO_OPTIONS` or `PPA` are added, changed or removed, or the package installation method changes.
+* `DEFVER`: An integer greater than or equal to `1` that represents the version of the package definition. It must be incremented every time `ASC_KEY_URL`, `GPG_KEY_URL`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN` or `PPA` are added, changed or removed, or the package installation method changes.
 * `ARCHS_SUPPORTED`: A space-separated list of supported architectures, following the format used by `dpkg --print-architecture`.
 * `CODENAMES_SUPPORTED`: A space-separated list of supported upstream release filters. Each entry may be an exact `UPSTREAM_CODENAME` (such as `bookworm`, `trixie`, `noble`, `resolute`, `sid`), a bare `UPSTREAM_ID` (`debian` or `ubuntu`), or a numeric minimum release floor (`debian>=13`, `ubuntu>=24.04`). On Debian `sid` (`UPSTREAM_RELEASE=unstable`), any `debian>=N` floor matches. Use numeric floors only for release-independent `.deb` packages or suite-independent repositories; keep exact codenames whenever `URL` or `APT_REPO_URL` interpolates `UPSTREAM_CODENAME` or `UPSTREAM_RELEASE`.
 * `ASC_KEY_URL`: A URL to the ASCII-armored keyring file.
 * `GPG_KEY_URL`: A URL to the binary keyring file.
 * `GPG_KEY_ID`: The Key ID to be fetched from a keyserver.
-* `APT_LIST_NAME`: The name of the `*.list` file, without the extension.
-* `APT_REPO_URL`: The repository URL, the distribution codename and any following components for the line that will be printed to the `*.list` file.
-* `APT_REPO_OPTIONS`: The space-separated extra options, such as `arch=` or `by-hash=` for the line that will be printed to the `*.list` file.
+* `APT_LIST_NAME`: The base name of the Deb822 `/etc/apt/sources.list.d/<APT_LIST_NAME>.sources` file (without the `.sources` extension) and its `/usr/share/keyrings/<APT_LIST_NAME>-archive-keyring.gpg` keyring. When `deb-get` writes the `.sources` file, it removes any matching legacy `/etc/apt/sources.list.d/<APT_LIST_NAME>.list` file.
+* `APT_REPO_URL`: The one-line APT repository entry (`<uri> <suite> [components...]`). `deb-get` converts it automatically into a Deb822 `.sources` stanza (`Types: deb`, `URIs:`, `Suites:`, and `Components:` when present). It handles multi-component suites and flat repositories whose suite ends with `/` (such as `/`, `./`, or `amd64/`, omitting `Components:`).
+* `APT_REPO_OPTIONS`: Space-separated one-line APT options (such as `arch=amd64,arm64`, `by-hash=force`, `pdiffs=no`, or `inrelease-path=...`). `deb-get` converts them into Deb822 fields (`Architectures:`, `By-Hash:`, `PDiffs:`, `InRelease-Path:`, and title-cased names for other options). Comma-separated values become space-separated lists, and `+=` or `-=` add `-Add` or `-Remove` field suffixes. `deb-get` sets `Signed-By:` from the repository keyring automatically, and `signed-by=` or `signed-by+=` overrides or extends it.
+* `APT_PIN`: Optional APT pinning toggle for `apt` and `ppa` packages. Set `APT_PIN="true"` to write `/etc/apt/preferences.d/99-deb-get-<app>.pref` (replacing any character in `${APP}` outside `[A-Za-z0-9._-]` with `_`). That file pins `Package: <app>` to `Pin: origin "<host>"` at `Pin-Priority: 1001`, using the hostname from the repository URI. Use this when a third-party `.deb` needs priority over a distribution package such as an Ubuntu transitional Snap package. `deb-get` deletes the pin file on `remove` and `purge` (even without `--remove-repo`). It also rolls back a new pin on install failure and updates it when `DEFVER` changes.
 * `PPA`: The PPA address, following the format used by `apt-add-repository`, including the `ppa:` prefix.
 * `URL`: The URL to the `*.deb` file that will be downloaded. The name of the file must be the last thing at the end of it.
 * `VERSION_PUBLISHED`: The version of the package.
 * `EULA`: An End User License Agreement message for packages that have them.
+* `POST_INSTALL_NOTE`: Optional plain-text guidance printed once after `apt-get` finishes on `deb-get install` or `deb-get reinstall` (for `apt`, `ppa`, and `.deb` downloads from `direct`, `github`, `gitlab`, or `website` packages). It is declarative text, not an executable hook, so `deb-get` prints each non-empty line literally without shell evaluation. `deb-get` omits it on non-install commands (`list`, `search`, `update`, `upgrade`, `remove`, `purge`, `show`, `prettylist`, `csvlist`), up-to-date no-ops, and failed installs.
 * `PRETTY_NAME`: The brand name of the software.
 * `WEBSITE`: A URL to the official website for the software.
 * `SUMMARY`: A brief description of what the software is and does.
 
-`ARCHS_SUPPORTED`, `CODENAMES_SUPPORTED`, `APT_LIST_NAME`, `APT_REPO_OPTIONS` and `EULA` are optional and can be omitted when not needed. `ARCHS_SUPPORTED` defaults to `amd64`, and `APT_LIST_NAME` defaults to `${APP}`. The URLs must use the HTTPS protocol whenever possible (i.e. except when using HTTPS would not work). Both `curl` and `jq` are required runtime dependencies checked at startup, so package definitions can use `curl` for direct HTTP requests and `jq` to parse JSON. To ensure the optimal performance of the commands `prettylist` and `csvlist`, if more complex operations (such as `curl`, `unroll_url`, `jq` or `grep` over `${CACHE_FILE}`) are needed to define the variables (most likely `URL` and `VERSION_PUBLISHED`), they (and the variables that depend on them) must be wrapped by the following condition:
+`ARCHS_SUPPORTED`, `CODENAMES_SUPPORTED`, `APT_LIST_NAME`, `APT_REPO_OPTIONS`, `APT_PIN`, `EULA` and `POST_INSTALL_NOTE` are optional and can be omitted when not needed. `ARCHS_SUPPORTED` defaults to `amd64`, and `APT_LIST_NAME` defaults to `${APP}`. The URLs must use the HTTPS protocol whenever possible (i.e. except when using HTTPS would not work). Both `curl` and `jq` are required runtime dependencies checked at startup, so package definitions can use `curl` for direct HTTP requests and `jq` to parse JSON. To ensure the optimal performance of the commands `prettylist` and `csvlist`, if more complex operations (such as `curl`, `unroll_url`, `jq` or `grep` over `${CACHE_FILE}`) are needed to define the variables (most likely `URL` and `VERSION_PUBLISHED`), they (and the variables that depend on them) must be wrapped by the following condition:
 
 ```bash
 if [ "${ACTION}" != prettylist ]; then
@@ -80,6 +82,8 @@ The helper functions available to the package definition file are the following.
 Use the following package definition templates as reference for adding a new package to the repository, according to the installation method of the package. The package definition files already implemented in the main repository can serve as further reference.
 
 ## APT repository
+
+`deb-get` converts `APT_REPO_URL`, `APT_REPO_OPTIONS`, and the keyring variable automatically into a Deb822 `/etc/apt/sources.list.d/${APT_LIST_NAME}.sources` file and deletes any matching legacy `.list` file. Add `APT_PIN="true"` only when the package needs an APT origin pin, and add `POST_INSTALL_NOTE="..."` when users need plain-text post-install guidance.
 
 If the keyring file is in the ASCII-armored format (extension `*.asc`), use this template:
 
@@ -130,6 +134,8 @@ SUMMARY=""
 ```
 
 ## Launchpad PPA
+
+`deb-get` converts Launchpad PPAs into Deb822 `.sources` files under `/etc/apt/sources.list.d/` and supports optional `APT_PIN="true"` and `POST_INSTALL_NOTE`.
 
 ```bash
 DEFVER=1

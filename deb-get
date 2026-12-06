@@ -524,16 +524,78 @@ function upgrade_only_dg() {
 
 # Update only the added repo (during install action)
 function update_only_repo() {
-    fancy_message info "Updating: /etc/apt/sources.list.d/${APT_LIST_NAME}.list"
-    ${ELEVATE} apt-get update -o Dir::Etc::sourcelist="sources.list.d/${APT_LIST_NAME}.list" \
+    fancy_message info "Updating: /etc/apt/sources.list.d/${APT_LIST_NAME}.sources"
+    ${ELEVATE} apt-get update -o Dir::Etc::sourcelist="sources.list.d/${APT_LIST_NAME}.sources" \
         -o Dir::Etc::sourceparts="-" -o APT::Get::List-Cleanup="0"
 }
 
+function print_post_install_note() {
+    if [ -z "${POST_INSTALL_NOTE}" ]; then
+        return 0
+    fi
+    local NOTE_LINE=""
+    while IFS= read -r NOTE_LINE || [ -n "${NOTE_LINE}" ]; do
+        if [ -n "${NOTE_LINE}" ]; then
+            fancy_message info "${NOTE_LINE}"
+        fi
+    done <<< "${POST_INSTALL_NOTE}"
+}
+
+function apt_pin_file() {
+    printf '/etc/apt/preferences.d/99-deb-get-%s.pref' "${APP//[^A-Za-z0-9._-]/_}"
+}
+
+function add_apt_pin() {
+    local IFS=$' \t\n'
+    local -a REPO_PARTS=()
+    read -r -a REPO_PARTS <<< "${APT_REPO_URL}"
+    local ORIGIN_HOST="${REPO_PARTS[0]:-}"
+    if [[ "${ORIGIN_HOST}" != *://* ]]; then
+        fancy_message error "Could not determine valid APT pin origin from APT_REPO_URL for ${APP}: ${APT_REPO_URL}"
+        return 1
+    fi
+    ORIGIN_HOST="${ORIGIN_HOST#*://}"
+    ORIGIN_HOST="${ORIGIN_HOST%%/*}"
+    ORIGIN_HOST="${ORIGIN_HOST##*@}"
+    ORIGIN_HOST="${ORIGIN_HOST%%:*}"
+    if ! [[ "${ORIGIN_HOST}" =~ ^[A-Za-z0-9.-]+$ ]]; then
+        fancy_message error "Could not determine valid APT pin origin from APT_REPO_URL for ${APP}: ${APT_REPO_URL}"
+        return 1
+    fi
+    local PIN_FILE=""
+    PIN_FILE="$(apt_pin_file)"
+    if [ ! -d /etc/apt/preferences.d ]; then
+        ${ELEVATE} mkdir -p /etc/apt/preferences.d 2>/dev/null
+    fi
+    local PIN_CONTENT=""
+    PIN_CONTENT="$(printf 'Package: %s\nPin: origin "%s"\nPin-Priority: 1001' "${APP}" "${ORIGIN_HOST}")"
+    ${ELEVATE} tee "${PIN_FILE}" <<<"${PIN_CONTENT}" >/dev/null
+}
+
+function remove_apt_pin() {
+    local PIN_FILE=""
+    PIN_FILE="$(apt_pin_file)"
+    if [ -e "${PIN_FILE}" ]; then
+        if [ "${1}" != --quiet ]; then
+            fancy_message info "Removing ${PIN_FILE}"
+        fi
+        ${ELEVATE} rm -f "${PIN_FILE}"
+    fi
+}
+
 function install_apt() {
+    local RAN_INSTALL=0
     ((PACKAGE_INSTALLATION_TRIES++))
-    add_apt_repo
+    if ! add_apt_repo; then
+        if [ "${ACTION}" != "reinstall" ]; then
+            remove_repo --remove-repo --quiet
+        fi
+        return
+    fi
     if ! update_only_repo; then
-        remove_repo --remove-repo --quiet
+        if [ "${ACTION}" != "reinstall" ]; then
+            remove_repo --remove-repo --quiet
+        fi
         return
     fi
 
@@ -542,22 +604,63 @@ function install_apt() {
             remove_repo --remove-repo --quiet
             return
         fi
+        if [ "${APT_PIN}" == "true" ]; then
+            if ! add_apt_pin; then
+                remove_repo --remove-repo --quiet
+                return
+            fi
+        else
+            remove_apt_pin --quiet
+        fi
         if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y install "${APP}"; then
+            remove_apt_pin --quiet
             remove_repo --remove-repo --quiet
             return
         fi
         add_installed
         maint_supported_cache
+        RAN_INSTALL=1
     else
         if [ "${ACTION}" == "reinstall" ]; then
+            local PIN_FILE=""
+            PIN_FILE="$(apt_pin_file)"
+            local HAD_PIN=0
+            local PREV_PIN=""
+            if [ -f "${PIN_FILE}" ] && PREV_PIN="$(${ELEVATE} cat "${PIN_FILE}" && printf x)"; then
+                HAD_PIN=1
+            fi
+            if [ "${APT_PIN}" == "true" ]; then
+                if ! add_apt_pin; then
+                    return
+                fi
+            else
+                remove_apt_pin --quiet
+            fi
             if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y --reinstall --allow-downgrades install "${APP}"; then
+                if [ "${HAD_PIN}" -eq 1 ]; then
+                    printf '%s' "${PREV_PIN%x}" | ${ELEVATE} tee "${PIN_FILE}" >/dev/null
+                else
+                    remove_apt_pin --quiet
+                fi
                 return
             fi
+            RAN_INSTALL=1
         else
+            if [ "${APT_PIN}" == "true" ]; then
+                if ! add_apt_pin; then
+                    remove_repo --remove-repo --quiet
+                    return
+                fi
+            else
+                remove_apt_pin --quiet
+            fi
             fancy_message info "${APP}${VERSION_INSTALLED:+ (${VERSION_INSTALLED})} is up to date."
         fi
     fi
     ((PACKAGE_INSTALLATION_COUNT++))
+    if [ "${RAN_INSTALL}" -eq 1 ] && [[ " install reinstall " =~ " ${ACTION} " ]]; then
+        print_post_install_note
+    fi
 }
 
 function install_ppa() {
@@ -570,6 +673,7 @@ function install_deb() {
     local FILE="${FILE:-${URL##*/}}"
 
     local STATUS=""
+    local RAN_INSTALL=0
     ((PACKAGE_INSTALLATION_TRIES++))
 
     if ! package_is_installed "${APP}"; then
@@ -584,6 +688,7 @@ function install_deb() {
         fi
         add_installed
         maint_supported_cache
+        RAN_INSTALL=1
     else
         if [ "${ACTION}" == "reinstall" ]; then
             if ! download_deb "${URL}" "${FILE}"; then
@@ -592,6 +697,7 @@ function install_deb() {
             if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y --reinstall --allow-downgrades install "${CACHE_DIR}/${FILE}"; then
                 return
             fi
+            RAN_INSTALL=1
         elif dpkg --compare-versions "${VERSION_PUBLISHED}" gt "${VERSION_INSTALLED}"; then
             if ! download_deb "${URL}" "${FILE}"; then
                 return
@@ -599,6 +705,7 @@ function install_deb() {
             if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y install "${CACHE_DIR}/${FILE}"; then
                 return
             fi
+            RAN_INSTALL=1
         elif [ -z "${FILE}" ]; then
             fancy_message warn "${APP} update check failed, moving on to next package."
         else
@@ -608,6 +715,9 @@ function install_deb() {
     ((PACKAGE_INSTALLATION_COUNT++))
     if [ -f "${CACHE_DIR}/${FILE}" ]; then
         ${ELEVATE} rm "${CACHE_DIR}/${FILE}" 2>/dev/null
+    fi
+    if [ "${RAN_INSTALL}" -eq 1 ] && [[ " install reinstall " =~ " ${ACTION} " ]]; then
+        print_post_install_note
     fi
 }
 
@@ -638,6 +748,7 @@ function remove_deb() {
             fi
             ;;
         apt|ppa)
+            remove_apt_pin
             remove_repo "${3}";;
     esac
 
@@ -721,10 +832,10 @@ function validate_deb() {
     export APP_SRC=${FULL_APP%/*} APP=${FULL_APP##*/}
     export DEFVER=""
     export ASC_KEY_URL="" GPG_KEY_URL="" GPG_KEY_ID=""
-    export APT_LIST_NAME="${APP}" APT_REPO_URL="" APT_REPO_OPTIONS="" PPA=""
+    export APT_LIST_NAME="${APP}" APT_REPO_URL="" APT_REPO_OPTIONS="" APT_PIN="" PPA=""
     export ARCHS_SUPPORTED="amd64" CODENAMES_SUPPORTED=""
     export METHOD="direct"
-    export EULA=""
+    export EULA="" POST_INSTALL_NOTE=""
     export VERSION_INSTALLED="" VERSION_PUBLISHED=""
     export PRETTY_NAME="" SUMMARY="" WEBSITE=""
     export URL=""
@@ -1497,16 +1608,35 @@ function fix_installed() {
     if [ "${DEFVER}" != "${OLD_DEFVER}" ]; then
         remove_installed "${APP}"
         if [[ " apt ppa " =~ " ${OLD_METHOD} " ]]; then
+            remove_apt_pin
             remove_repo --remove-repo
         fi
         if [ "${METHOD}" = apt ]; then
-            add_apt_repo
+            if add_apt_repo && [ "${APT_PIN}" == "true" ]; then
+                add_apt_pin
+            fi
         elif [ "${METHOD}" = ppa ]; then
             ppa_to_apt
-            add_apt_repo
+            if add_apt_repo && [ "${APT_PIN}" == "true" ]; then
+                add_apt_pin
+            fi
         fi
         add_installed
         fancy_message warn "${APP} must be manually reinstalled with \"deb-get reinstall ${APP}\", otherwise it will not be updated properly"
+    elif [ "${METHOD}" = apt ] || [ "${METHOD}" = ppa ]; then
+        local MIGRATE_LIST_NAME="${APT_LIST_NAME}"
+        if [ "${METHOD}" = ppa ] && [ -n "${PPA}" ]; then
+            local PPA_ADDRESS="${PPA#*:}"
+            local PPA_PERSON="${PPA_ADDRESS%%/*}"
+            local PPA_ARCHIVE="${PPA_ADDRESS#*/}"
+            MIGRATE_LIST_NAME="${PPA_PERSON}-ubuntu-${PPA_ARCHIVE}-${UPSTREAM_CODENAME}"
+        fi
+        if [ -e "/etc/apt/sources.list.d/${MIGRATE_LIST_NAME}.list" ]; then
+            if [ "${METHOD}" = ppa ]; then
+                ppa_to_apt
+            fi
+            write_apt_repo_files
+        fi
     fi
 }
 
@@ -1550,20 +1680,148 @@ function remove_repo() {
     fi
     if [ "${1}" == --remove-repo ]; then
         if [ "${count}" -eq 0 ]; then
-            if [ "${2}" != --quiet ]; then
-                fancy_message info "Removing /usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
+            if [ -e "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" ]; then
+                if [ "${2}" != --quiet ]; then
+                    fancy_message info "Removing /usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
+                fi
+                ${ELEVATE} rm -f "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
             fi
-            ${ELEVATE} rm -f "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
-            if [ "${2}" != --quiet ]; then
-                fancy_message info "Removing /etc/apt/sources.list.d/${APT_LIST_NAME}.list"
-            fi
-            ${ELEVATE} rm -f "/etc/apt/sources.list.d/${APT_LIST_NAME}.list"
+            local SOURCE_EXT=""
+            for SOURCE_EXT in sources list; do
+                if [ -e "/etc/apt/sources.list.d/${APT_LIST_NAME}.${SOURCE_EXT}" ]; then
+                    if [ "${2}" != --quiet ]; then
+                        fancy_message info "Removing /etc/apt/sources.list.d/${APT_LIST_NAME}.${SOURCE_EXT}"
+                    fi
+                    ${ELEVATE} rm -f "/etc/apt/sources.list.d/${APT_LIST_NAME}.${SOURCE_EXT}"
+                fi
+            done
             if [ -e "${ETC_DIR}/aptrepos" ]; then
                 ${ELEVATE} sed -i -E "/^${APT_LIST_NAME} [0-9]+/d" "${ETC_DIR}/aptrepos"
             fi
         elif [ "${2}" != --quiet ]; then
-            fancy_message warn "/etc/apt/sources.list.d/${APT_LIST_NAME}.list was not removed because other packages depend on it."
+            local EXISTING_SOURCE="/etc/apt/sources.list.d/${APT_LIST_NAME}.list"
+            if [ -e "/etc/apt/sources.list.d/${APT_LIST_NAME}.sources" ]; then
+                EXISTING_SOURCE="/etc/apt/sources.list.d/${APT_LIST_NAME}.sources"
+            fi
+            fancy_message warn "${EXISTING_SOURCE} was not removed because other packages depend on it."
         fi
+    fi
+}
+
+function format_deb822_source() {
+    local REPO_URL="${1}"
+    local REPO_OPTIONS="${2}"
+    local SIGNED_BY="${3}"
+
+    local IFS=$' \t\n'
+    local -a REPO_PARTS=()
+    read -r -a REPO_PARTS <<< "${REPO_URL}"
+    local REPO_URI="${REPO_PARTS[0]:-}"
+    local REPO_SUITE="${REPO_PARTS[1]:-}"
+    if [ -z "${REPO_URI}" ] || [ -z "${REPO_SUITE}" ]; then
+        fancy_message error "Invalid APT_REPO_URL for ${APP}: ${REPO_URL}"
+        return 1
+    fi
+    local REPO_COMPONENTS="${REPO_PARTS[*]:2}"
+
+    local -a OPT_TOKENS=()
+    local -a EXTRA_FIELDS=()
+    if [ -n "${REPO_OPTIONS}" ]; then
+        read -r -a OPT_TOKENS <<< "${REPO_OPTIONS}"
+    fi
+
+    local OPT_REGEX='^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)(\+=|-=|=)(.+)$'
+    local TOKEN="" KEY="" OP="" VAL="" FIELD="" SEG=""
+    for TOKEN in "${OPT_TOKENS[@]}"; do
+        if [[ "${TOKEN}" =~ ${OPT_REGEX} ]]; then
+            KEY="${BASH_REMATCH[1],,}"
+            OP="${BASH_REMATCH[3]}"
+            VAL="${BASH_REMATCH[4]//,/ }"
+        else
+            fancy_message error "Invalid APT_REPO_OPTIONS token for ${APP}: ${TOKEN}"
+            return 1
+        fi
+        if [ "${KEY}" == "signed-by" ]; then
+            if [ "${OP}" == "+=" ] && [ -n "${SIGNED_BY}" ]; then
+                SIGNED_BY="${SIGNED_BY} ${VAL}"
+            elif [ "${OP}" == "-=" ]; then
+                EXTRA_FIELDS+=("Signed-By-Remove: ${VAL}")
+            else
+                SIGNED_BY="${VAL}"
+            fi
+            continue
+        fi
+        case "${KEY}" in
+            arch)           FIELD="Architectures" ;;
+            lang)           FIELD="Languages" ;;
+            target)         FIELD="Targets" ;;
+            pdiffs)         FIELD="PDiffs" ;;
+            by-hash)        FIELD="By-Hash" ;;
+            inrelease-path) FIELD="InRelease-Path" ;;
+            *)
+                local -a KEY_SEGS=()
+                IFS='-' read -r -a KEY_SEGS <<< "${KEY}"
+                FIELD=""
+                for SEG in "${KEY_SEGS[@]}"; do
+                    FIELD="${FIELD:+${FIELD}-}${SEG^}"
+                done
+                ;;
+        esac
+        case "${OP}" in
+            "+=") FIELD="${FIELD}-Add" ;;
+            "-=") FIELD="${FIELD}-Remove" ;;
+        esac
+        EXTRA_FIELDS+=("${FIELD}: ${VAL}")
+    done
+
+    printf 'Types: deb\n'
+    printf 'URIs: %s\n' "${REPO_URI}"
+    printf 'Suites: %s\n' "${REPO_SUITE}"
+    if [[ "${REPO_SUITE}" != */ ]] && [ -n "${REPO_COMPONENTS}" ]; then
+        printf 'Components: %s\n' "${REPO_COMPONENTS}"
+    fi
+    local EXTRA_LINE=""
+    for EXTRA_LINE in "${EXTRA_FIELDS[@]}"; do
+        printf '%s\n' "${EXTRA_LINE}"
+    done
+    if [ -n "${SIGNED_BY}" ]; then
+        printf 'Signed-By: %s\n' "${SIGNED_BY}"
+    fi
+}
+
+function write_apt_repo_files() {
+    local KEYRING_PATH="/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
+    local SOURCES_CONTENT=""
+    if ! SOURCES_CONTENT="$(format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "${KEYRING_PATH}")"; then
+        return 1
+    fi
+    if [ ! -d /usr/share/keyrings ]; then
+        ${ELEVATE} mkdir -p /usr/share/keyrings 2>/dev/null
+    fi
+    if [ ! -e "${KEYRING_PATH}" ]; then
+        if [ -n "${ASC_KEY_URL}" ]; then
+            ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring" "${ASC_KEY_URL}"
+            ${ELEVATE} gpg --yes --dearmor "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
+            ${ELEVATE} rm -f "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
+        elif [ -n "${GPG_KEY_ID}" ]; then
+            #Fetching from the keyserver will fail if root doesn't already have a .gnupg directory.
+            #This will create it if it doesn't already exist.
+            if ${ELEVATE} printenv GNUPGHOME > /dev/null && ${ELEVATE} [ ! -e "${GNUPGHOME}" ] || ${ELEVATE} [ ! -e "$(${ELEVATE} printenv HOME)/.gnupg" ] ; then
+               ${ELEVATE} gpg --list-keys
+            fi
+            ${ELEVATE} gpg --no-default-keyring --keyring /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg --keyserver keyserver.ubuntu.com --recv "${GPG_KEY_ID}"
+            ${ELEVATE} gpg --no-default-keyring --keyring /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg --yes --output "${KEYRING_PATH}" --export "${GPG_KEY_ID}"
+            ${ELEVATE} rm -f /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg
+        else #GPG_KEY_URL
+            ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${KEYRING_PATH}" "${GPG_KEY_URL}"
+        fi
+    fi
+
+    if ! ${ELEVATE} tee "/etc/apt/sources.list.d/${APT_LIST_NAME}.sources" <<<"${SOURCES_CONTENT}" >/dev/null; then
+        return 1
+    fi
+    if [ -e "/etc/apt/sources.list.d/${APT_LIST_NAME}.list" ]; then
+        ${ELEVATE} rm -f "/etc/apt/sources.list.d/${APT_LIST_NAME}.list"
     fi
 }
 
@@ -1576,7 +1834,7 @@ function add_apt_repo() {
         if [ -z "${count}" ]; then
             count=0
         fi
-        if [ "${count}" -eq 0 ] && [ -e "/etc/apt/sources.list.d/${APT_LIST_NAME}.list" ]; then
+        if [ "${count}" -eq 0 ] && { [ -e "/etc/apt/sources.list.d/${APT_LIST_NAME}.list" ] || [ -e "/etc/apt/sources.list.d/${APT_LIST_NAME}.sources" ]; }; then
             ((count++))
         fi
         ((count++))
@@ -1585,36 +1843,7 @@ function add_apt_repo() {
         fi
         ${ELEVATE} tee -a "${ETC_DIR}/aptrepos" <<<"${APT_LIST_NAME} ${count}" >/dev/null
     fi
-    if [ ! -d /usr/share/keyrings ]; then
-        ${ELEVATE} mkdir -p /usr/share/keyrings 2>/dev/null
-    fi
-    if [ ! -e "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" ]; then
-        if [ -n "${ASC_KEY_URL}" ]; then
-            ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring" "${ASC_KEY_URL}"
-            ${ELEVATE} gpg --yes --dearmor "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
-            ${ELEVATE} rm "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring"
-        elif [ -n "${GPG_KEY_ID}" ]; then
-            #Fetching from the keyserver will fail if root doesn't already have a .gnupg directory.
-            #This will create it if it doesn't already exist.
-            if ${ELEVATE} printenv GNUPGHOME > /dev/null && ${ELEVATE} [ ! -e "${GNUPGHOME}" ] || ${ELEVATE} [ ! -e "$(${ELEVATE} printenv HOME)/.gnupg" ] ; then
-               ${ELEVATE} gpg --list-keys
-            fi
-            ${ELEVATE} gpg --no-default-keyring --keyring /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg --keyserver keyserver.ubuntu.com --recv "${GPG_KEY_ID}"
-            ${ELEVATE} gpg --no-default-keyring --keyring /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg --yes --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" --export "${GPG_KEY_ID}"
-            ${ELEVATE} rm /usr/share/keyrings/"${APT_LIST_NAME}"-archive-keyring-temp.gpg
-        else #GPG_KEY_URL
-            ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" "${GPG_KEY_URL}"
-        fi
-    fi
-
-    local APT_LIST_LINE="deb [signed-by=/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg"
-
-    if [ -n "${APT_REPO_OPTIONS}" ]; then
-        APT_LIST_LINE="${APT_LIST_LINE} ${APT_REPO_OPTIONS}"
-    fi
-
-    APT_LIST_LINE="${APT_LIST_LINE}] ${APT_REPO_URL}"
-    ${ELEVATE} tee "/etc/apt/sources.list.d/${APT_LIST_NAME}.list" <<<"${APT_LIST_LINE}" >/dev/null
+    write_apt_repo_files
 }
 
 function ppa_to_apt() {

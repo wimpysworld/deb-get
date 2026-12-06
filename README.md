@@ -248,6 +248,20 @@ If packages are available via a 3rd party `apt` repository
 <img src=".github/launchpad.png" align="top" width="20" />, then those packages
 will be updated/upgraded when using `sudo apt-get update` and `sudo apt-get upgrade`.
 
+`deb-get` writes Deb822 `.sources` files under `/etc/apt/sources.list.d/` and
+removes matching legacy `.list` files automatically during install, reinstall,
+and `fix-installed` updates. Package definitions for `apt` and `ppa` sources can
+also enable per-package APT pinning (`APT_PIN="true"`). That writes
+`/etc/apt/preferences.d/99-deb-get-<app>.pref` at priority `1001`, giving a
+third-party `.deb` precedence over distribution packages such as Ubuntu
+transitional Snap packages. `deb-get` removes these pin files automatically on
+`deb-get remove` and `deb-get purge`.
+
+Packages that define a plain-text `POST_INSTALL_NOTE` display setup guidance
+once after `deb-get install` or `deb-get reinstall` succeeds. `deb-get` omits
+the note on other commands (such as `update`, `upgrade`, `list`, and `search`)
+and on up-to-date no-ops.
+
 #### GitHub Releases and direct downloads
 
 For `.deb` packages that are only available via GitHub Releases
