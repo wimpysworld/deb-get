@@ -75,7 +75,7 @@ The environment variables available to the package definition file are the follo
 The helper functions available to the package definition file are the following. All HTTP helpers use `curl` and send `User-Agent: deb-get/${VERSION}` (`DEBGET_USER_AGENT`) by default:
 
 * `unroll_url "<url>"`: Follows HTTP and HTML meta-refresh redirects with `curl` and returns the final URL.
-* `get_github_releases "<org/repo>" [endpoint] [--no-prerelease] [--no-filter]`: Sets `METHOD` to `github`, fetches release metadata from the GitHub API with `curl`, and validates the JSON with `jq`. Pass `"latest"` as `endpoint` to fetch `/releases/latest`, or omit `endpoint` to list `/releases`. Pass `--no-prerelease` to exclude `draft` and `prerelease` entries via `jq` when listing `/releases` (both `get_github_releases "org/repo" "" --no-prerelease` and `get_github_releases "org/repo" --no-prerelease` target `/releases`). By default, only `browser_download_url` lines matching `.deb` are written to `CACHE_FILE`. Pass `--no-filter` to write the full JSON to `CACHE_FILE` so the package definition can query it with `jq`.
+* `get_github_releases "<org/repo>" [endpoint] [--no-filter]`: Sets `METHOD` to `github`, fetches release metadata from the GitHub API with `curl`, and validates the JSON with `jq`. Pass `"latest"` as `endpoint` to fetch `/releases/latest`, or omit `endpoint` to list `/releases`. When listing `/releases`, `draft` entries are excluded and `prerelease` entries are excluded automatically whenever stable releases exist, falling back to non-draft releases only if upstream publishes no stable releases. By default, only `browser_download_url` lines matching `.deb` are written to `CACHE_FILE`. Pass `--no-filter` to write the full JSON to `CACHE_FILE` so the package definition can query it with `jq`.
 * `get_gitlab_releases "<project-or-url>" [release]`: Sets `METHOD` to `gitlab`, fetches release metadata from the GitLab API with `curl` (either `/releases/<release>/assets/links` when `release` is set, with `"latest"` mapped to `permalink/latest`, or `/releases` when omitted), and extracts `.deb` `direct_asset_url` entries via `jq` into `CACHE_FILE`. Invalid or non-array JSON responses are rejected without overwriting an existing `CACHE_FILE`.
 * `get_website "<url>" [curl-options...]`: Sets `METHOD` to `website` and saves the response body to `CACHE_FILE` using `curl`. Extra `curl` flags after the URL are forwarded to `curl`, for example `--user-agent "${USER_AGENT}"` when a website requires a browser user-agent, or `--ipv4`.
 
@@ -165,10 +165,10 @@ WEBSITE=""
 SUMMARY=""
 ```
 
-When upstream does not use `/releases/latest` or publishes prereleases alongside stable releases, list `/releases` with `--no-prerelease` to exclude drafts and prereleases:
+When upstream does not use `/releases/latest` or publishes prereleases alongside stable releases, omit the endpoint to list `/releases` (`deb-get` excludes drafts and prereleases automatically when stable releases exist):
 
 ```bash
-get_github_releases "<user-organization>/<repository>" --no-prerelease
+get_github_releases "<user-organization>/<repository>"
 ```
 
 When you want to parse the GitHub API JSON directly with `jq` instead of using `grep` and `cut`, pass `--no-filter` so `CACHE_FILE` retains the JSON payload:
