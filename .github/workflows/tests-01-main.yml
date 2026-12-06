@@ -402,6 +402,7 @@ jobs:
       - name: Generate summary
         if: always()
         env:
+          MATRIX: ${{ needs.detect-changes.outputs.matrix }}
           EXCLUDED_PACKAGES: ${{ needs.detect-changes.outputs.excluded_packages }}
           HAS_EXCLUDED: ${{ needs.detect-changes.outputs.has_excluded }}
           DEPRECATED_PACKAGES: ${{ needs.detect-changes.outputs.deprecated_packages }}
@@ -414,6 +415,7 @@ jobs:
           NOT_TESTED=0
           DEPRECATED=0
           RESULTS_FOUND=0
+          EXPECTED_RESULTS=$(jq 'length' <<< "${MATRIX}")
 
           echo "## Package Test Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -531,7 +533,7 @@ jobs:
             echo "::error::${FAILED} package(s) failed testing"
             exit 1
           fi
-          if [ "${RESULTS_FOUND}" -eq 0 ]; then
-            echo "::error::No valid package test results were collected"
+          if [ "${RESULTS_FOUND}" -ne "${EXPECTED_RESULTS}" ]; then
+            echo "::error::Collected ${RESULTS_FOUND} of ${EXPECTED_RESULTS} expected package test results"
             exit 1
           fi
