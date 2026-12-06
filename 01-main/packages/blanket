@@ -1,4 +1,5 @@
 DEFVER=1
+CODENAMES_SUPPORTED="jammy noble"
 PPA="ppa:apandada1/blanket"
 PRETTY_NAME="Blanket"
 WEBSITE="https://github.com/rafaelmardojai/blanket"

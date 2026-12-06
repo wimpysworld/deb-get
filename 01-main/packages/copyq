@@ -1,4 +1,5 @@
 DEFVER=1
+CODENAMES_SUPPORTED="jammy noble plucky"
 PPA="ppa:hluk/copyq"
 PRETTY_NAME="CopyQ"
 WEBSITE="https://hluk.github.io/CopyQ/"

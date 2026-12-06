@@ -1,5 +1,5 @@
 DEFVER=2
-CODENAMES_SUPPORTED="bullseye bookworm jammy noble"
+CODENAMES_SUPPORTED="bullseye bookworm trixie jammy noble resolute"
 # shellcheck disable=SC2168
 local THE_KEY
 # shellcheck disable=SC2168

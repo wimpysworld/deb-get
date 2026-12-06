@@ -1,4 +1,5 @@
 DEFVER=1
+CODENAMES_SUPPORTED="jammy noble"
 PPA="ppa:jonmagon/kdiskmark"
 PRETTY_NAME="KDiskMark"
 WEBSITE="https://github.com/JonMagon/KDiskMark"
