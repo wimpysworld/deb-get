@@ -27,7 +27,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://aptakube.com/) | `aptakube` | <i>Desktop client for Kubernetes cluster management.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://astermail.org/) | `aster-mail` | <i>End-to-end encrypted email with post-quantum protection, PGP, aliases and custom domains.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://asyar.org/) | `asyar` | <i>Open-source, extensible keyboard launcher in the style of Raycast and Alfred.</i> |
-| [<img src="../.github/debian.png" align="top" width="20" />](https://atom.io/) | `atom` | <i>A hackable text editor for the 21st Century.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://atomicwallet.io) | `atomic` | <i>Crypto Wallet for Buying, Staking & Exchanging.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://launchpad.net/~audio-recorder) | `audio-recorder` | <i>Audio recording app that allows for the recording from various sources such as microphones, a system's sound card, or a web browser, and save it to various possible formats.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Levminer/authme) | `authme` | <i>Simple cross-platform two-factor (2FA) authenticator app for desktop.</i> |
@@ -39,7 +38,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://hsbasu.github.io/battery-monitor/) | `battery-monitor` | <i>An X-platform utility tool developed on Python, notifies about charging, discharging, and critically low battery state of the battery on laptop.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.scootersoftware.com/) | `bcompare` | <i>Beyond Compare is a powerful time-saving utility for comparing files and folders.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.beekeeperstudio.io/) | `beekeeper-studio` | <i>A modern, easy to use, and good looking SQL client for MySQL, Postgres, SQLite, SQL</i> |
-| [<img src="../.github/direct.png" align="top" width="20" />](https://beersmith.com/) | `beersmith3` | <i>Home Brewing Software.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://beszel.dev/) | `beszel-agent` | <i>Lightweight server monitoring agent with historical data, docker stats, and alerts. </i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/phucvinh57/biopass) | `biopass` | <i>Face and fingerprint authentication for Linux through PAM, an alternative to Howdy.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://bitwarden.com/) | `bitwarden` | <i>Open Source Password Manager.</i> |
@@ -87,7 +85,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/deckcraft) | `deckcraft` | <i>Open-source native presentation and slide editor with PPTX, ODP, and PDF support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/bambanah/deemix) | `deemix` | <i>An electron app that wraps deemix-webui and lets you use the deemix-js library</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://delta.chat) | `deltachat-desktop` | <i>Email-based decentralized messenger.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://delta.chat) | `deltachat-tauri` | <i>Email-based decentralized messenger (Tauri desktop client).</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Freakoverse/DENOS) | `denos` | <i>Desktop Nostr signer, decentralized identity manager, and cryptocurrency wallet</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/NayamAmarshe/DeskCut) | `deskcut` | <i>An easy-to-use linux app that lets you create Desktop Shortcuts hassle-free</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/deskflow/deskflow) | `deskflow` | <i>Deskflow lets you share one mouse and keyboard between multiple computers on Windows, macOS and Linux.</i> |
@@ -137,7 +134,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://filen.io/) | `filen` | <i>Filen Desktop client including Syncing, Virtual Drive mounting, S3, WebDAV, File Browsing, Chats, Notes, Contacts and more</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/PapirusDevelopmentTeam/papirus-filezilla-themes) | `filezilla-theme-papirus` | <i>Papirus icons for filezilla</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/EutropicAI/Final2x) | `final2x` | <i>A cross-platform image super-resolution tool.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/DerLinke/FinDeb) | `findeb` | <i>The Universal Package Manager Wrapper</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://www.mozilla.org/firefox/) | `firefox` | <i>Firefox web browser (stable release).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/en-US/firefox/channel/desktop/#beta) | `firefox-beta` | <i>Firefox web browser (beta release).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.mozilla.org/en-US/firefox/channel/desktop/#developer) | `firefox-devedition` | <i>Firefox web browser (developer edition).</i> |
@@ -152,7 +148,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://freeshow.app/) | `freeshow` | <i>A free and open-source presenter</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/charmbracelet/freeze) | `freeze` | <i>Generate images of code and terminal output.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getfresh.dev/) | `fresh-editor` | <i>A terminal text editor you can just use</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://www.frostwire.com/) | `frostwire` | <i>An easy to use Cloud Downloader, BitTorrent Client and Media Player. Search, Download, Play, Share</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://cboxdoerfer.github.io/fsearch/) | `fsearch` | <i>Fast file search utility.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://junegunn.github.io/fzf/) | `fzf` | <i>🌸 A command-line fuzzy finder</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://g.equationzhao.space/) | `g` | <i>A feature-rich, customizable, and cross-platform ls alternative.</i> |
@@ -161,7 +156,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/git-ecosystem/git-credential-manager) | `gcm` | <i>Git Credential Manager (GCM) is a secure Git credential helper built on .NET that runs on Windows, macOS, and Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/getnf/getnf) | `getnf` | <i>Easily install Nerd Fonts from the terminal.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://cli.github.com/) | `gh` | <i>GitHub CLI brings GitHub to your terminal. Free and open source.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://gd.xychr.com/) | `ghost-downloader` | <i>A multi-threaded download manager with IDM-style chunking. Handles HTTP, magnet/BitTorrent, FTP, M3U8, MPEG-DASH and eD2k, and parses YouTube and Bilibili videos.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://gitbutler.com/) | `git-butler` | <i>GitButler is the Git-backed change management tool for modern, AI coding workflows.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/dandavison/delta) | `git-delta` | <i>A syntax-highlighting pager for 'git', 'diff', and 'grep' output.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://desktop.github.com/) | `github-desktop` | <i>Simple collaboration from your desktop.</i> |
@@ -264,7 +258,6 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://proton.me/lumo) | `lumo` | <i>Private AI with zero-access encryption and no server-side logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://lutris.net/) | `lutris` | <i>Open Gaming Platform.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getmailspring.com/) | `mailspring` | <i>Boost your productivity and send better email with the best mail client.</i> |
-| [<img src="../.github/debian.png" align="top" width="20" />](https://www.makedeb.org/) | `makedeb` | <i>A simple to use deb packaging tool and the mpr repository, a AUR-like sister project for debian and derivatives.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](http://www.theologeek.ch/manuskript) | `manuskript` | <i>A open-source tool for writers</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.marktext.cc/) | `marktext` | <i>A simple and elegant markdown editor</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://code-industry.net/free-pdf-editor/) | `master-pdf-editor-5` | <i>Edit PDF files in Linux. It enables you to create, edit, view and print interactive PDF documents.</i> |
@@ -355,7 +348,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/photocraft) | `photocraft` | <i>Open-source layer-based photo and PSD editor with GPU compositing.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Picocrypt-NG/Picocrypt-NG/) | `picocrypt-ng` | <i>A very small, very simple, yet very secure encryption tool.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pixieditor.net/) | `pixieditor` | <i>Universal 2D Graphics Editor</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ayman708-UX/PlayTorrio) | `playtorrio` | <i>PlayTorrio is an all-in-one media center application that brings together streaming, torrenting, and media management in a beautiful, easy-to-use interface.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.plex.tv/) | `plexmediaserver` | <i>Stream Movies and TV Shows.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/six-ddc/plow) | `plow` | <i>A high-performance HTTP benchmarking tool with real-time web UI and terminal displaying</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://polychromatic.app/) | `polychromatic` | <i>Frontend for OpenRazer that enables Razer devices to control lighting effects and more.</i> |
@@ -407,7 +399,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://simplex.chat/) | `simplex` | <i>Private messenger with no user identifiers, end-to-end encrypted chats, calls and file transfers.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://b3log.org/siyuan) | `siyuan` | <i>A privacy-first, self-hosted, fully open source personal knowledge management software, written in typescript and golang.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://basswaves.github.io/skrin/) | `skrin` | <i>Open-source local media library and video player (formerly Kinema).</i> |
-| [<img src="../.github/debian.png" align="top" width="20" />](https://www.skype.com/) | `skypeforlinux` | <i>Stay connected with free video calls worldwide.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://slack.com/) | `slack-desktop` | <i>One platform for your team and your work.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/rusq/slackdump/) | `slackdump` | <i>Save or export your private and public Slack messages, threads, files, and users locally without admin privileges.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ransome1/sleek) | `sleek` | <i>Todo manager based on the todo.txt syntax for Linux, free and open-source (FOSS).</i> |
