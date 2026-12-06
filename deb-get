@@ -705,6 +705,7 @@ function install_deb() {
             if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y install "${CACHE_DIR}/${FILE}"; then
                 return
             fi
+            RAN_INSTALL=1
         elif [ -z "${FILE}" ]; then
             fancy_message warn "${APP} update check failed, moving on to next package."
         else
