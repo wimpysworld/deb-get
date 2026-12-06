@@ -1,6 +1,6 @@
 DEFVER=1
 ARCHS_SUPPORTED="amd64 arm64"
-CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute"
+CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute stonking"
 GPG_KEY_URL="https://apt.wimpys.world/keys/wimpysworld.gpg"
 APT_LIST_NAME="wimpysworld"
 APT_REPO_URL="https://apt.wimpys.world stable main"
