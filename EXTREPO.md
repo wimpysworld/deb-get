@@ -41,7 +41,7 @@ The variables defined in the package definition file are the following:
 * `URL`: The URL to the `*.deb` file that will be downloaded. The name of the file must be the last thing at the end of it.
 * `VERSION_PUBLISHED`: The version of the package.
 * `EULA`: An End User License Agreement message for packages that have them.
-* `POST_INSTALL_NOTE`: Optional plain-text guidance printed once after `apt-get` finishes on `deb-get install` or `deb-get reinstall` (for `apt`, `ppa`, and direct `.deb` packages). It is declarative text, not an executable hook, so `deb-get` prints each non-empty line literally without shell evaluation. `deb-get` omits it on non-install commands (`list`, `search`, `update`, `upgrade`, `remove`, `purge`, `show`, `prettylist`, `csvlist`), up-to-date no-ops, and failed installs.
+* `POST_INSTALL_NOTE`: Optional plain-text guidance printed once after `apt-get` finishes on `deb-get install` or `deb-get reinstall` (for `apt`, `ppa`, and `.deb` downloads from `direct`, `github`, `gitlab`, or `website` packages). It is declarative text, not an executable hook, so `deb-get` prints each non-empty line literally without shell evaluation. `deb-get` omits it on non-install commands (`list`, `search`, `update`, `upgrade`, `remove`, `purge`, `show`, `prettylist`, `csvlist`), up-to-date no-ops, and failed installs.
 * `PRETTY_NAME`: The brand name of the software.
 * `WEBSITE`: A URL to the official website for the software.
 * `SUMMARY`: A brief description of what the software is and does.
