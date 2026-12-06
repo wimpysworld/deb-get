@@ -20,7 +20,7 @@ if [ "${ACTION}" != prettylist ]; then
                 ;;
         esac
         URL="$(grep -m 1 "browser_download_url.*${TARGET_CODENAME}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)"
-        if [ -z "${URL}" ]; then
+        if [ -z "${URL}" ] && [ -s "${CACHE_FILE}" ]; then
             fancy_message error "Failed to find a WineGUI .deb URL for codename ${UPSTREAM_CODENAME} in the cache file."
         fi
     fi
