@@ -58,7 +58,7 @@ jobs:
               r"\$(?:\{UPSTREAM_(?:CODENAME|RELEASE)\b|UPSTREAM_(?:CODENAME|RELEASE)\b)"
           )
           ASSIGN_RE = re.compile(
-              r"(?:^|[;&|]\s*)(?:export\s+|local\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?=(.*)$"
+              r"(?:^|[\s;&|)])(?:(?:export|local)\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?="
           )
           HTTP_STATUS_RE = re.compile(rb"^HTTP/\S+\s+(\d{3})\b", re.IGNORECASE)
           VALID_URL_RE = re.compile(r"^https?://\S+$")
@@ -126,16 +126,16 @@ jobs:
                           break
                       fi
                   done
-                  printf '%s\t%s\n' "${SUITE_PICK}" "${ARCH_PICK}"
+                  printf '%s|%s\n' "${SUITE_PICK}" "${ARCH_PICK}"
               )
           }
 
           eval_package() {
               local PKG_PATH="$1"
-              local SUITE_INFO ARCH_PICK
-              IFS=$'\t' read -r SUITE_INFO ARCH_PICK < <(select_suite_and_arch "${PKG_PATH}")
+              local SUITE_INFO="" ARCH_PICK=""
+              IFS='|' read -r SUITE_INFO ARCH_PICK < <(select_suite_and_arch "${PKG_PATH}")
 
-              if [ -z "${SUITE_INFO}" ]; then
+              if [ -z "${SUITE_INFO}" ] || [[ "${SUITE_INFO}" != ?*:?*:?* ]]; then
                   jq -n --arg err "No supported suite matched CODENAMES_SUPPORTED (checked ubuntu/noble, ubuntu/resolute, ubuntu/jammy, debian/trixie, debian/bookworm)" \
                       '{kind:"error",method:"",suite:"",arch:"amd64",eval_error:$err}'
                   return 0
@@ -290,8 +290,11 @@ jobs:
                       if ")" in stripped:
                           in_array_var = None
                       continue
-                  for m in ASSIGN_RE.finditer(stripped):
-                      var, rhs = m.group(1), m.group(2)
+                  matches = list(ASSIGN_RE.finditer(stripped))
+                  for i, m in enumerate(matches):
+                      var = m.group(1)
+                      rhs_end = matches[i + 1].start() if i + 1 < len(matches) else len(stripped)
+                      rhs = stripped[m.end():rhs_end]
                       if var == "CODENAMES_SUPPORTED":
                           if FLOOR_RE.search(rhs):
                               has_floor = True
@@ -325,8 +328,8 @@ jobs:
               with open(MANIFEST, encoding="utf-8") as fh:
                   manifest_lines = [line.rstrip("\r\n") for line in fh]
 
-              if not manifest_lines or not manifest_lines[0].strip():
-                  manifest_errors.append((MANIFEST, 1, "Manifest line 1 must contain the repository URL."))
+              if not manifest_lines or not VALID_URL_RE.match(manifest_lines[0]):
+                  manifest_errors.append((MANIFEST, 1, "Manifest line 1 must contain a valid HTTP(S) repository URL."))
 
               for lineno, line in enumerate(manifest_lines[1:], 2):
                   if not line.strip():

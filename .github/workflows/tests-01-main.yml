@@ -244,8 +244,9 @@ jobs:
               r"\$(?:\{UPSTREAM_(?:CODENAME|RELEASE)\b|UPSTREAM_(?:CODENAME|RELEASE)\b)"
           )
           ASSIGN_RE = re.compile(
-              r"(?:^|[;&|]\s*)(?:export\s+|local\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?=(.*)$"
+              r"(?:^|[\s;&|)])(?:(?:export|local)\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?="
           )
+          VALID_URL_RE = re.compile(r"^https?://\S+$")
 
           errors = 0
 
@@ -289,8 +290,11 @@ jobs:
                       if ")" in stripped:
                           in_array_var = None
                       continue
-                  for m in ASSIGN_RE.finditer(stripped):
-                      var, rhs = m.group(1), m.group(2)
+                  matches = list(ASSIGN_RE.finditer(stripped))
+                  for i, m in enumerate(matches):
+                      var = m.group(1)
+                      rhs_end = matches[i + 1].start() if i + 1 < len(matches) else len(stripped)
+                      rhs = stripped[m.end():rhs_end]
                       if var == "CODENAMES_SUPPORTED":
                           if FLOOR_RE.search(rhs):
                               has_floor = True
@@ -315,8 +319,8 @@ jobs:
           with open(MANIFEST, encoding="utf-8") as fh:
               manifest_lines = [line.rstrip("\r\n") for line in fh]
 
-          if not manifest_lines or not manifest_lines[0].strip():
-              report_error(f"file={MANIFEST},line=1", "Manifest line 1 must contain the repository URL.")
+          if not manifest_lines or not VALID_URL_RE.match(manifest_lines[0]):
+              report_error(f"file={MANIFEST},line=1", "Manifest line 1 must contain a valid HTTP(S) repository URL.")
 
           active = []
           active_set = set()
