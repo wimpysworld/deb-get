@@ -56,7 +56,7 @@ Read `wiki/Package-Definitions.md` before writing or editing a package recipe.
 - Edit `man/deb-get.1.md` and run `nix develop --command just man` rather than hand-editing `man/deb-get.1`.
 - Load the `tailor` skill instead of hand-editing Tailor `always`-managed files (`SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SUPPORT.md`, `.tailor.yml`, `.github/workflows/tailor-*.yml`).
 - Keep `nfpm.yaml` at the repository root, maintainer scripts in `packaging/scripts/{postinst,postrm}`, and shell completions in `completions/`.
-- Ensure `readonly VERSION=` in `deb-get` matches the Git release tag before tagging, as enforced by `.github/workflows/publish-release.yml`. Haberdasher publishes tagged releases to `apt.wimpys.world`.
+- Use `just release <x.y.z>` on `main` to bump `readonly VERSION=` in `deb-get` if needed and create a bare release tag matching `.github/workflows/publish-release.yml`. Haberdasher publishes tagged releases to `apt.wimpys.world`.
 
 ## Commit and PR conventions
 
