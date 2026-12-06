@@ -47,7 +47,7 @@ jobs:
           import threading
 
           sys.path.insert(0, ".github/scripts")
-          from lint_recipes import PKG_DIR, check_floor_interpolation, lint_manifest
+          from lint_recipes import PKG_DIR, VALID_URL_RE, check_floor_interpolation, lint_manifest
 
           DEB_MAGIC = b"!<arch>\n"
           MAX_WORKERS = 4
