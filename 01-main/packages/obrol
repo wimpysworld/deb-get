@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute stonking"
 get_github_releases "Katon17/obrol-wa" "latest"
 if [ "${ACTION}" != "prettylist" ]; then

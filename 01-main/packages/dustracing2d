@@ -1,5 +1,5 @@
 DEFVER=1
-CODENAMES_SUPPORTED="noble" # questing"
+CODENAMES_SUPPORTED="noble"
 get_github_releases "juzzlin/DustRacing2D" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 "browser_download_url.*-${UPSTREAM_ID^}-${UPSTREAM_RELEASE}_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)

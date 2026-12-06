@@ -171,9 +171,6 @@ nav a {
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
 }
-.octicon[hidden] {
-  display: none;
-}
 .github-icon {
   --icon: url("https://cdn.jsdelivr.net/npm/@primer/octicons@19.36.0/build/svg/mark-github-24.svg");
 }
@@ -306,85 +303,6 @@ h3 {
   font-size: 0.92rem;
   font-weight: 600;
 }
-.hero-note {
-  color: var(--mu-muted-color);
-  font-size: 0.875rem;
-  margin: 1.25rem 0 0;
-}
-.terminal {
-  overflow: hidden;
-  margin: 0;
-  border: 1px solid var(--mu-muted-border-color);
-  border-radius: 0.75rem;
-  background: var(--mu-code-background-color);
-  color: var(--mu-color);
-  box-shadow: var(--mu-card-box-shadow);
-}
-:root[data-theme="dark"] .terminal {
-  box-shadow: var(--mu-card-box-shadow), 0 14px 28px -8px rgba(0, 0, 0, 0.45);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .terminal {
-    box-shadow: var(--mu-card-box-shadow), 0 14px 28px -8px rgba(0, 0, 0, 0.45);
-  }
-}
-.terminal figcaption {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  border-bottom: 1px solid var(--mu-muted-border-color);
-  padding: 0.75rem 1.25rem;
-  color: var(--mu-muted-color);
-  font-size: 0.78rem;
-  font-weight: 500;
-}
-.terminal-dots {
-  display: flex;
-  gap: 0.35rem;
-}
-.terminal-dots i {
-  height: 0.55rem;
-  width: 0.55rem;
-  border-radius: 50%;
-  background: var(--mu-secondary);
-}
-.terminal-dots i:nth-child(1) {
-  background: var(--mu-error);
-}
-.terminal-dots i:nth-child(2) {
-  background: var(--mu-warning);
-}
-.terminal-dots i:nth-child(3) {
-  background: var(--mu-success);
-}
-.terminal pre {
-  background: transparent;
-  padding: 1.35rem 1.5rem;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  font-size: 0.85rem;
-  line-height: 1.75;
-}
-.terminal code {
-  color: var(--mu-color);
-  padding: 0;
-  background: transparent;
-}
-.terminal-comment {
-  color: var(--mu-muted-color);
-}
-.prompt {
-  color: var(--mu-muted-color);
-  user-select: none;
-}
-.terminal-command {
-  color: var(--mu-primary);
-  font-weight: 600;
-}
-.terminal-argument {
-  color: var(--mu-color);
-}
 .section-rule {
   border-top: 1px solid var(--mu-muted-border-color);
   padding-block: 4rem;
@@ -441,95 +359,6 @@ h3 {
   font-size: 0.96rem;
   line-height: 1.6;
 }
-.section-heading {
-  max-width: 44rem;
-}
-.section-heading > p:last-child {
-  color: var(--mu-muted-color);
-  margin-bottom: 0;
-}
-.steps {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-  padding: 0;
-  margin: 2rem 0 1.5rem;
-  list-style: none;
-  counter-reset: steps;
-}
-@media (min-width: 640px) {
-  .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1100px) {
-  .steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.steps li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin: 0;
-  padding: 1.25rem;
-  border: 1px solid var(--mu-muted-border-color);
-  border-radius: 0.75rem;
-  background: var(--mu-card-background-color);
-  box-shadow: var(--mu-card-box-shadow);
-  list-style: none;
-  counter-increment: steps;
-}
-.steps li:nth-child(1) {
-  --step-accent: var(--mu-primary);
-}
-.steps li:nth-child(2) {
-  --step-accent: var(--mu-info);
-}
-.steps li:nth-child(3) {
-  --step-accent: var(--mu-warning);
-}
-.steps li:nth-child(4) {
-  --step-accent: var(--mu-success);
-}
-.steps li::before {
-  content: "0" counter(steps);
-  display: block;
-  width: 100%;
-  color: var(--mu-muted-color);
-  font-family: var(--mu-font-family-monospace);
-  font-size: 0.78rem;
-  font-weight: 600;
-  border-top: 3px solid var(--step-accent);
-  padding-top: 0.75rem;
-  margin-bottom: 0.85rem;
-}
-.steps li > code,
-.steps .step-badge {
-  display: inline-block;
-  padding: 0.15rem 0.45rem;
-  border-radius: 0.25rem;
-  background: var(--mu-code-background-color);
-  color: var(--mu-code-color);
-  font-family: var(--mu-font-family-monospace);
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
-}
-.steps h3 {
-  margin-top: 0.75rem;
-  margin-bottom: 0.45rem;
-}
-.steps p,
-.workflow-note {
-  font-size: 0.92rem;
-  color: var(--mu-muted-color);
-}
-.steps p {
-  margin-bottom: 0;
-}
-.workflow-note {
-  margin-bottom: 0;
-}
 .install {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
@@ -541,10 +370,6 @@ h3 {
 }
 .install p {
   max-width: 30rem;
-}
-.muted {
-  color: var(--mu-muted-color);
-  font-size: 0.875rem;
 }
 .install-options {
   align-self: start;
@@ -573,20 +398,6 @@ h3 {
 .install-options details > :not(summary) {
   margin-inline: 1.15rem;
 }
-.install-options pre {
-  border: 1px solid var(--mu-muted-border-color);
-  padding: 0.85rem 1rem;
-  margin-bottom: 0.75rem;
-  font-size: 0.84rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.install-options pre:last-child {
-  margin-bottom: 0;
-}
-.install-options pre code {
-  padding: 0;
-}
 .install-options p {
   color: var(--mu-muted-color);
   font-size: 0.92rem;
@@ -605,143 +416,12 @@ h3 {
   margin-top: 1.25rem;
 }
 .site-hero > *,
-.install > *,
-.steps > li {
+.install > * {
   min-width: 0;
 }
 .install-options details > summary:focus-visible {
   outline: 3px solid var(--mu-primary);
   outline-offset: -3px;
-}
-/* Simple Icons 16.30.0, with the current theme's text colour. */
-.distro-icon {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  margin-right: 0.25rem;
-  vertical-align: -0.2em;
-  background-color: currentColor;
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
-}
-.debian-icon {
-  --icon: url("https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/debian.svg");
-}
-.ubuntu-icon {
-  --icon: url("https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/ubuntu.svg");
-}
-.fedora-icon {
-  --icon: url("https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/fedora.svg");
-}
-.opensuse-icon {
-  --icon: url("https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/opensuse.svg");
-}
-.alpine-icon {
-  --icon: url("https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/alpinelinux.svg");
-}
-.arch-icon {
-  --icon: url("https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/archlinux.svg");
-}
-.carousel {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  border-radius: var(--mu-border-radius);
-}
-.carousel-slide {
-  flex: 0 0 100%;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  scroll-snap-align: start;
-  background: var(--slide-background);
-  color: var(--slide-color);
-  font-size: clamp(4rem, 15vw, 10rem);
-  font-weight: 750;
-}
-.carousel-slide:nth-child(1) {
-  --slide-background: var(--mu-contrast);
-  --slide-color: var(--mu-contrast-inverse);
-}
-.carousel-slide:nth-child(2) {
-  --slide-background: var(--mu-info);
-  --slide-color: var(--mu-info-inverse);
-}
-.carousel-slide:nth-child(3) {
-  --slide-background: var(--mu-warning);
-  --slide-color: var(--mu-warning-inverse);
-}
-.carousel-slide:focus-visible {
-  outline: 3px solid var(--slide-color);
-  outline-offset: -6px;
-}
-.carousel-controls {
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-.carousel-controls a {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--mu-muted-border-color);
-  border-radius: var(--mu-border-radius);
-}
-.screenshot {
-  margin: 0;
-}
-.screenshot-placeholder {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  padding: 1rem;
-  border: 1px solid var(--mu-muted-border-color);
-  border-radius: var(--mu-border-radius);
-  background: var(--mu-card-background-color);
-  color: var(--mu-color);
-  font-size: clamp(1.25rem, 4vw, 2rem);
-}
-.screenshot img {
-  width: 100%;
-  height: auto;
-  border-radius: var(--mu-border-radius);
-}
-.video-player {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: var(--mu-border-radius);
-  margin-bottom: 1rem;
-}
-.store-badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1rem;
-}
-.store-badges img {
-  display: block;
-  width: auto;
-  height: 48px;
-  max-width: 100%;
-  object-fit: contain;
-}
-.store-badges .google-play-badge {
-  height: 72px;
-}
-.steam-badge {
-  display: inline-flex;
-  padding: 12px 20px;
-  border-radius: 0.4rem;
-  background: #171a21;
-}
-.steam-badge img {
-  height: 36px;
 }
 .site-footer {
   border-top: 1px solid var(--mu-muted-border-color);
@@ -909,9 +589,6 @@ h3 {
   .lead {
     max-width: 36rem;
   }
-  .terminal {
-    width: 100%;
-  }
   .section-rule {
     padding-block: 2.75rem;
   }
@@ -928,14 +605,6 @@ h3 {
   .site-hero-actions {
     align-items: flex-start;
     gap: 1rem;
-  }
-  .terminal pre {
-    padding: 1rem;
-    font-size: 0.75rem;
-  }
-  .install-options pre {
-    padding: 0.8rem;
-    font-size: 0.75rem;
   }
   .footer-links {
     grid-template-columns: repeat(2, 1fr);

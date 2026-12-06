@@ -435,7 +435,6 @@ function fancy_message() {
 
     case "${MESSAGE_TYPE}" in
       (info) printf "  [${GREEN}+${RESET}] %s\n" "${MESSAGE}";;
-      (progress) printf "  [${GREEN}+${RESET}] %s" "${MESSAGE}";;
       (recommend) printf "  [${MAGENTA}!${RESET}] %s\n" "${MESSAGE}";;
       (warn) printf "  [${YELLOW}*${RESET}] WARNING! %s\n" "${MESSAGE}";;
       (error|fatal)
@@ -583,13 +582,7 @@ function remove_apt_pin() {
 function install_apt() {
     local RAN_INSTALL=0
     ((PACKAGE_INSTALLATION_TRIES++))
-    if ! add_apt_repo; then
-        if [ "${ACTION}" != "reinstall" ]; then
-            remove_repo --remove-repo --quiet
-        fi
-        return
-    fi
-    if ! update_only_repo; then
+    if ! add_apt_repo || ! update_only_repo; then
         if [ "${ACTION}" != "reinstall" ]; then
             remove_repo --remove-repo --quiet
         fi
@@ -660,16 +653,10 @@ function install_apt() {
     fi
 }
 
-function install_ppa() {
-    ppa_to_apt
-    install_apt
-}
-
 function install_deb() {
     local URL="${1}"
     local FILE="${FILE:-${URL##*/}}"
 
-    local STATUS=""
     local RAN_INSTALL=0
     ((PACKAGE_INSTALLATION_TRIES++))
 
@@ -749,13 +736,6 @@ function remove_deb() {
             remove_repo "${3}";;
     esac
 
-}
-
-function version_deb() {
-    if package_is_installed "${APP}"; then
-        dpkg-query -Wf '${Version}' "${APP}" 2> /dev/null
-        # else empty output
-    fi
 }
 
 function info_deb() {
@@ -862,7 +842,9 @@ function validate_deb() {
             printf >&2 '%s\n' "DEFVER=${DEFVER}" "PRETTY_NAME=${PRETTY_NAME}" "SUMMARY=${SUMMARY}" "WEBSITE=${WEBSITE}"
             return 1
         fi
-        VERSION_INSTALLED=$(version_deb)
+        if package_is_installed "${APP}"; then
+            VERSION_INSTALLED=$(dpkg-query -Wf '${Version}' "${APP}" 2> /dev/null)
+        fi
         if [ -n "${APT_REPO_URL}" ]; then
             METHOD="apt"
             if [ "${ACTION}" != "prettylist" ]; then
@@ -871,17 +853,9 @@ function validate_deb() {
                     printf >&2 '%s\n' "ASC_KEY_URL=${ASC_KEY_URL}" "GPG_KEY_URL=${GPG_KEY_URL}" "GPG_KEY_ID=${GPG_KEY_ID}"
                     return 1
                 fi
-                if [ -n "${ASC_KEY_URL}" ] && [ -n "${GPG_KEY_URL}" ]; then
-                    fancy_message error "Conflicting repository key types for apt package ${APP}:"
-                    printf >&2 '%s\n' "ASC_KEY_URL=${ASC_KEY_URL}" "GPG_KEY_URL=${GPG_KEY_URL}" "GPG_KEY_ID=${GPG_KEY_ID}"
-                    return 1
-                fi
-                if [ -n "${GPG_KEY_URL}" ] && [ -n "${GPG_KEY_ID}" ]; then
-                    fancy_message error "Conflicting repository key types for apt package ${APP}:"
-                    printf >&2 '%s\n' "ASC_KEY_URL=${ASC_KEY_URL}" "GPG_KEY_URL=${GPG_KEY_URL}" "GPG_KEY_ID=${GPG_KEY_ID}"
-                    return 1
-                fi
-                if [ -n "${ASC_KEY_URL}" ] && [ -n "${GPG_KEY_ID}" ]; then
+                if { [ -n "${ASC_KEY_URL}" ] && [ -n "${GPG_KEY_URL}" ]; } ||
+                   { [ -n "${GPG_KEY_URL}" ] && [ -n "${GPG_KEY_ID}" ]; } ||
+                   { [ -n "${ASC_KEY_URL}" ] && [ -n "${GPG_KEY_ID}" ]; }; then
                     fancy_message error "Conflicting repository key types for apt package ${APP}:"
                     printf >&2 '%s\n' "ASC_KEY_URL=${ASC_KEY_URL}" "GPG_KEY_URL=${GPG_KEY_URL}" "GPG_KEY_ID=${GPG_KEY_ID}"
                     return 1
@@ -930,7 +904,7 @@ function validate_deb() {
         if { { [[ ' github website gitlab ' =~ " ${METHOD} " ]] && [ -s "${CACHE_FILE}" ]; } || [ "${METHOD}" == direct ]; } &&
            ! [[ ' prettylist remove purge ' =~ " ${ACTION} " ]] &&
            { [ -z "${URL}" ] || [ -z "${VERSION_PUBLISHED}" ]; } &&
-           { [ -z "${ARCHS_SUPPORTED}" ] || [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]]; } &&
+           [ -z "${ARCHS_SUPPORTED}" ] &&
            codename_is_supported; then
             fancy_message error "Missing required information of ${METHOD} package ${APP}:"
             printf >&2 '%s\n' "URL=${URL}" "VERSION_PUBLISHED=${VERSION_PUBLISHED}"
@@ -990,8 +964,6 @@ function list_debs() {
                 ;;
             esac
         else
-            #elevate_privs
-            # because we need to update the cache files this one slow time
             for FULL_APP in "${APPS[@]}"; do
                 if validate_deb "${FULL_APP}"; then
                     if [[ " ${ARCHS_SUPPORTED} " =~ (" ${HOST_ARCH} "|" all ") ]] && codename_is_supported && { [ "${METHOD}" != ppa ] || [ "${UPSTREAM_ID}" == ubuntu ]; }; then
@@ -1142,7 +1114,6 @@ function update_repos() {
     fi
 
     for REPO in $(find "${ETC_DIR}" -maxdepth 1 -name "*.repo" ! -name 00-builtin.repo ! -name 99-local.repo -type f -printf "%f\n" | sed "s/.repo$//"); do
-        # export REPO ETC_DIR ELEVATE  # no longer needed, `| bash -` replaced with `eval`
         if [ -z ${QUIET} ]; then
             fancy_message info "Updating ${ETC_DIR}/${REPO}"
         fi
@@ -1163,8 +1134,6 @@ function update_repos() {
             ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
         fi
 
-        # ${ELEVATE} rm "${ETC_DIR}/${REPO}.d/* # we currently leave old litter : either <- this or maybe rm older ones
-        # although so long as manifest is good we are OK
         # Faster by some margin if we are hitting github
         # Otherwise revert to old-style for a bespoke hosted repo
 
@@ -1293,298 +1262,57 @@ function print_deprecated() {
 }
 
 function fix_old_apps() {
-    local OLD_METHOD=""
-    local OLD_APT_LIST_NAME=""
-    local OLD_PPA=""
     case "${APP}" in
-        1password)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="1password"
-        ;;
-        anydesk)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="anydesk-stable"
-        ;;
-        appimagelauncher)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:appimagelauncher-team/stable"
-        ;;
-        atom)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="atom"
-        ;;
-        audio-recorder)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:audio-recorder/ppa"
-        ;;
-        azure-cli)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="azure-cli"
-        ;;
-        blanket)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:apandada1/blanket"
-        ;;
-        brave-browser)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="brave-browser-release"
-        ;;
-        cawbird)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="home:IBBoard:cawbird"
-        ;;
-        chronograf)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="influxdata"
-        ;;
-        code)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="vscode"
-        ;;
-        copyq)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:hluk/copyq"
-        ;;
-        cryptomator)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:sebastian-stenzel/cryptomator"
-        ;;
-        docker-ce)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="docker"
-        ;;
-        enpass)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="enpass"
-        ;;
-        firefox-esr)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:mozillateam/ppa"
-        ;;
-        foliate)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:apandada1/foliate"
-        ;;
-        fsearch)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:christian-boxdoerfer/fsearch-stable"
-        ;;
-        google-chrome-stable)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="google-chrome"
-        ;;
-        google-earth-pro-stable)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="google-earth-pro"
-        ;;
-        gpu-viewer)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:arunsivaraman/gpuviewer"
-        ;;
-        influxdb)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="influxdata"
-        ;;
-        influxdb2)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="influxdata"
-        ;;
-        influxdb2-cli)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="influxdata"
-        ;;
-        insync)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="insync"
-        ;;
-        jellyfin)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="jellyfin"
-        ;;
-        kapacitor)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="influxdata"
-        ;;
-        kdiskmark)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:jonmagon/kdiskmark"
-        ;;
-        keepassxc)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:phoerious/keepassxc"
-        ;;
-        keybase)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="keybase"
-        ;;
-        kopia-ui)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="kopia"
-        ;;
-        lutris)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:lutris-team/lutris"
-        ;;
-        microsoft-edge-stable)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="microsoft-edge"
-        ;;
-        neo4j)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="neo4j"
-        ;;
-        nextcloud-desktop)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:nextcloud-devs/client"
-        ;;
-        nomad)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="nomad"
-        ;;
-        obs-studio)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:flexiondotorg/obs-fully-loaded"
-        ;;
-        openrazer-meta)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:openrazer/stable"
-        ;;
-        opera-stable)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="opera-stable"
-        ;;
-        papirus-icon-theme)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:papirus/papirus"
-        ;;
-        plexmediaserver)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="plexmediaserver"
-        ;;
-        polychromatic)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:polychromatic/stable"
-        ;;
-        protonvpn)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="protonvpn-stable"
-        ;;
-        qownnotes)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:pbek/qownnotes"
-        ;;
-        quickemu)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:flexiondotorg/quickemu"
-        ;;
-        quickgui)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:yannick-mauray/quickgui"
-        ;;
-        resilio-sync)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="resilio-sync"
-        ;;
-        retroarch)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:libretro/stable"
-        ;;
-        signal-desktop)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="signal-xenial.list"
-        ;;
-        skypeforlinux)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="skype-stable"
-        ;;
-        slack-desktop)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="slack"
-        ;;
-        softmaker-office-2021)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="softmaker"
-        ;;
-        strawberry)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:jonaski/strawberry"
-        ;;
-        sublime-merge)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="sublime-text"
-        ;;
-        sublime-text)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="sublime-text"
-        ;;
-        syncthing)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="syncthing"
-        ;;
-        teams)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="teams"
-        ;;
-        telegraf)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="influxdata"
-        ;;
-        terraform)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="terraform"
-        ;;
-        texworks)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:texworks/stable"
-        ;;
-        typora)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="typora"
-        ;;
-        ubuntu-make)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:lyzardking/ubuntu-make"
-        ;;
-        ulauncher)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:agornostal/ulauncher"
-        ;;
-        virtualbox-6.1)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="virtualbox-6.1"
-        ;;
-        vivaldi-stable)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="vivaldi"
-        ;;
-        wavebox)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="wavebox-stable"
-        ;;
-        weechat)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="weechat"
-        ;;
-        wire-desktop)
-            OLD_METHOD="apt"
-            OLD_APT_LIST_NAME="wire-desktop"
-        ;;
-        xemu)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:mborgerson/xemu"
-        ;;
-        yq)
-            OLD_METHOD="ppa"
-            OLD_PPA="ppa:rmescandon/yq"
-        ;;
+        1password|atom|azure-cli|enpass|insync|jellyfin|keybase|neo4j|nomad|opera-stable|plexmediaserver|resilio-sync|syncthing|teams|terraform|typora|virtualbox-6.1|weechat|wire-desktop)
+            remove_old_apt_repo "${APP}" ;;
+        chronograf|influxdb|influxdb2|influxdb2-cli|kapacitor|telegraf)
+            remove_old_apt_repo "influxdata" ;;
+        sublime-merge|sublime-text)
+            remove_old_apt_repo "sublime-text" ;;
+        anydesk) remove_old_apt_repo "anydesk-stable" ;;
+        brave-browser) remove_old_apt_repo "brave-browser-release" ;;
+        cawbird) remove_old_apt_repo "home:IBBoard:cawbird" ;;
+        code) remove_old_apt_repo "vscode" ;;
+        docker-ce) remove_old_apt_repo "docker" ;;
+        google-chrome-stable) remove_old_apt_repo "google-chrome" ;;
+        google-earth-pro-stable) remove_old_apt_repo "google-earth-pro" ;;
+        kopia-ui) remove_old_apt_repo "kopia" ;;
+        microsoft-edge-stable) remove_old_apt_repo "microsoft-edge" ;;
+        protonvpn) remove_old_apt_repo "protonvpn-stable" ;;
+        signal-desktop) remove_old_apt_repo "signal-xenial.list" ;;
+        skypeforlinux) remove_old_apt_repo "skype-stable" ;;
+        slack-desktop) remove_old_apt_repo "slack" ;;
+        softmaker-office-2021) remove_old_apt_repo "softmaker" ;;
+        vivaldi-stable) remove_old_apt_repo "vivaldi" ;;
+        wavebox) remove_old_apt_repo "wavebox-stable" ;;
+        appimagelauncher) remove_old_ppa_repo "ppa:appimagelauncher-team/stable" ;;
+        audio-recorder) remove_old_ppa_repo "ppa:audio-recorder/ppa" ;;
+        blanket) remove_old_ppa_repo "ppa:apandada1/blanket" ;;
+        copyq) remove_old_ppa_repo "ppa:hluk/copyq" ;;
+        cryptomator) remove_old_ppa_repo "ppa:sebastian-stenzel/cryptomator" ;;
+        firefox-esr) remove_old_ppa_repo "ppa:mozillateam/ppa" ;;
+        foliate) remove_old_ppa_repo "ppa:apandada1/foliate" ;;
+        fsearch) remove_old_ppa_repo "ppa:christian-boxdoerfer/fsearch-stable" ;;
+        gpu-viewer) remove_old_ppa_repo "ppa:arunsivaraman/gpuviewer" ;;
+        kdiskmark) remove_old_ppa_repo "ppa:jonmagon/kdiskmark" ;;
+        keepassxc) remove_old_ppa_repo "ppa:phoerious/keepassxc" ;;
+        lutris) remove_old_ppa_repo "ppa:lutris-team/lutris" ;;
+        nextcloud-desktop) remove_old_ppa_repo "ppa:nextcloud-devs/client" ;;
+        obs-studio) remove_old_ppa_repo "ppa:flexiondotorg/obs-fully-loaded" ;;
+        openrazer-meta) remove_old_ppa_repo "ppa:openrazer/stable" ;;
+        papirus-icon-theme) remove_old_ppa_repo "ppa:papirus/papirus" ;;
+        polychromatic) remove_old_ppa_repo "ppa:polychromatic/stable" ;;
+        qownnotes) remove_old_ppa_repo "ppa:pbek/qownnotes" ;;
+        quickemu) remove_old_ppa_repo "ppa:flexiondotorg/quickemu" ;;
+        quickgui) remove_old_ppa_repo "ppa:yannick-mauray/quickgui" ;;
+        retroarch) remove_old_ppa_repo "ppa:libretro/stable" ;;
+        strawberry) remove_old_ppa_repo "ppa:jonaski/strawberry" ;;
+        texworks) remove_old_ppa_repo "ppa:texworks/stable" ;;
+        ubuntu-make) remove_old_ppa_repo "ppa:lyzardking/ubuntu-make" ;;
+        ulauncher) remove_old_ppa_repo "ppa:agornostal/ulauncher" ;;
+        xemu) remove_old_ppa_repo "ppa:mborgerson/xemu" ;;
+        yq) remove_old_ppa_repo "ppa:rmescandon/yq" ;;
     esac
-    if [ -n "${OLD_METHOD}" ]; then
-        if [ "${OLD_METHOD}" = apt ]; then
-            remove_old_apt_repo "${OLD_APT_LIST_NAME}"
-        else # ppa
-            remove_old_ppa_repo "${OLD_PPA}"
-        fi
-    fi
     if [ "${METHOD}" = apt ]; then
         add_apt_repo
     elif [ "${METHOD}" = ppa ]; then
@@ -1859,14 +1587,14 @@ function maint_supported_cache() {
     if [ -f "${CACHE_DIR}/supported.list" ]; then
         case "${ACTION}" in
             remove|purge)
-                ${ELEVATE} sed -i "/^${APP} /d" "${CACHE_DIR}/supported.list"
+                ${ELEVATE} sed -i "/^${APP//./[.]} /d" "${CACHE_DIR}/supported.list"
                 cat "${CACHE_DIR}/supported.list" - <<<"${APP}" | ${ELEVATE} sort -t " " -k 1 -u -o "${CACHE_DIR}/supported.list"
                 ;;
             reinstall|install)
                 local PAD='                              '
                 local cache_line=$(printf "%s %s [ installed ]\n" "${APP}" "${PAD:${#APP}}")
-                # # First remove the bare entry
-                ${ELEVATE} sed -i -e '/^${APP}$/d' "${CACHE_DIR}/supported.list"
+                # First remove the bare entry
+                ${ELEVATE} sed -i -e "/^${APP//./[.]}$/d" "${CACHE_DIR}/supported.list"
                 # Replace it with a flagged one
                 cat "${CACHE_DIR}/supported.list" - <<<"${cache_line}" | ${ELEVATE} sort -t " " -k 1 -u -o "${CACHE_DIR}/supported.list"
                 # should be there but safest to be sure
@@ -2239,17 +1967,33 @@ function dg_action_clean() {
         ${ELEVATE} rm -fv "${CACHE_DIR}"/*.txt
 
 }
+function unsupported_app_error() {
+    fancy_message error "${1} is not a supported application."
+    ACTION="list"
+    list_debs "" --raw >&2
+    exit 1
+}
+
+function fix_installed_apps() {
+    populate_deprecated_apps
+    for APP in "${INSTALLED_APPS[@]}"; do
+        FULL_APP=${APPNAME2FULL[$APP]}
+        if [ -n "${FULL_APP}" ]; then
+            if validate_deb "${FULL_APP}"; then
+                fix_installed
+            fi
+        elif ! [[ " ${DEPRECATED_INSTALLED[*]} " =~ " ${APP} " ]]; then
+            remove_installed "${APP}"
+        fi
+    done
+}
+
 function dg_action_show() {
         elevate_privs
         create_cache_dir
         for APP in "${@,,}"; do
             FULL_APP=${APPNAME2FULL[$APP]}
-            if [ -z "${FULL_APP}" ]; then
-                fancy_message error "${APP} is not a supported application."
-                ACTION="list"
-                list_debs "" --raw >&2
-                exit 1
-            fi
+            [ -z "${FULL_APP}" ] && unsupported_app_error "${APP}"
             if validate_deb "${FULL_APP}"; then
                 info_deb
             else
@@ -2264,12 +2008,7 @@ function dg_action_install() {
         create_etc_dir
         for APP in "${@,,}"; do
             FULL_APP=${APPNAME2FULL[$APP]}
-            if [ -z "${FULL_APP}" ]; then
-                fancy_message error "${APP} is not a supported application."
-                ACTION="list"
-                list_debs "" --raw >&2
-                exit 1
-            fi
+            [ -z "${FULL_APP}" ] && unsupported_app_error "${APP}"
             if validate_deb "${FULL_APP}"; then
                 if [[ " ${ARCHS_SUPPORTED} " != *" ${HOST_ARCH} "* && " ${ARCHS_SUPPORTED} " != *" all "* ]]; then
                     fancy_message fatal "${APP} is not supported on ${HOST_ARCH}."
@@ -2286,7 +2025,7 @@ function dg_action_install() {
                 case "${METHOD}" in
                     direct|github|gitlab|website) install_deb "${URL}";;
                     apt) install_apt;;
-                    ppa) install_ppa;;
+                    ppa) ppa_to_apt; install_apt;;
                 esac
             else
                 exit 1
@@ -2316,29 +2055,7 @@ function dg_action_csvlist() {
         ACTION="prettylist"
         csvlist_debs "${1}"
 }
-function dg_action_purge() {
-        elevate_privs
-        opt_remove_repo=""
-        if [ "${1}" == --remove-repo ]; then
-            opt_remove_repo=--remove-repo
-            shift
-        fi
-        for APP in "${@,,}"; do
-            FULL_APP=${APPNAME2FULL[$APP]}
-            if [ -z "${FULL_APP}" ]; then
-                FULL_APP="$(printf '%s\n' "${DEPRECATED_APPS[@]}" | grep -m 1 "/${APP}$")"
-            fi
-            if [ -z "${FULL_APP}" ]; then
-                fancy_message error "${APP} is not a supported application."
-                ACTION="list"
-                list_debs "" --raw >&2
-                exit 1
-            fi
-            if validate_deb "${FULL_APP}"; then
-                remove_deb "${APP}" purge "${opt_remove_repo}"
-            fi
-        done
-}
+function dg_action_purge() { dg_action_remove "$@"; }
 function dg_action_remove() {
         elevate_privs
         opt_remove_repo=""
@@ -2351,14 +2068,9 @@ function dg_action_remove() {
             if [ -z "${FULL_APP}" ]; then
                 FULL_APP="$(printf '%s\n' "${DEPRECATED_APPS[@]}" | grep -m 1 "/${APP}$")"
             fi
-            if [ -z "${FULL_APP}" ]; then
-                fancy_message error "${APP} is not a supported application."
-                ACTION="list"
-                list_debs "" --raw >&2
-                exit 1
-            fi
+            [ -z "${FULL_APP}" ] && unsupported_app_error "${APP}"
             if validate_deb "${FULL_APP}"; then
-                remove_deb "${APP}" "" "${opt_remove_repo}"
+                remove_deb "${APP}" "${ACTION}" "${opt_remove_repo}"
             fi
         done
 }
@@ -2393,18 +2105,7 @@ function dg_action_update() {
         init_repos
         update_repos "$@"
         if [[ " $* " != *' --repos-only '* ]] ; then
-            populate_apps
-            populate_deprecated_apps
-            for APP in "${INSTALLED_APPS[@]}"; do
-                FULL_APP=${APPNAME2FULL[$APP]}
-                if [ -n "${FULL_APP}" ]; then
-                    if validate_deb "${FULL_APP}"; then
-                        fix_installed
-                    fi
-                elif ! [[ " ${DEPRECATED_INSTALLED[*]} " =~ " ${APP} " ]]; then
-                    remove_installed "${APP}"
-                fi
-            done
+            fix_installed_apps
             if [ -s "${ETC_DIR}/installed" ]; then
                 mapfile -t INSTALLED_APPS <"${ETC_DIR}/installed"
                 INSTALLED_APPS=("${INSTALLED_APPS[@]%% *}")
@@ -2431,17 +2132,7 @@ function dg_action_fix-installed() {
                 fi
             done
         else
-            populate_deprecated_apps
-            for APP in "${INSTALLED_APPS[@]}"; do
-                FULL_APP="$(printf '%s\n' "${APPS[@]}" | grep -m 1 "/${APP}$")"
-                if [ -n "${FULL_APP}" ]; then
-                    if validate_deb "${FULL_APP}"; then
-                        fix_installed
-                    fi
-                elif ! [[ " ${DEPRECATED_INSTALLED[*]} " =~ " ${APP} " ]]; then
-                    remove_installed "${APP}"
-                fi
-            done
+            fix_installed_apps
         fi
 }
 function dg_action_version() { echo "${VERSION}"; }
@@ -2463,8 +2154,6 @@ readonly ETC_DIR="/etc/deb-get"
 readonly DEBGET_USER_AGENT="deb-get/${VERSION}"
 readonly MAIN_REPO_URL="https://raw.githubusercontent.com/wimpysworld/deb-get/main/01-main"
 readonly DISTRO_INFO_DIR="/usr/share/distro-info"
-
-readonly DEBGET_BIN=$(basename $0)
 
 parse_machine
 

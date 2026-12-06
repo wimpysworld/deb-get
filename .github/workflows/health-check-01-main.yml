@@ -46,22 +46,13 @@ jobs:
           import tempfile
           import threading
 
-          MANIFEST = "01-main/manifest"
-          PKG_DIR = "01-main/packages"
-          IGNORED_SUFFIXES = (".html", ".json")
-          IGNORED_NAMES = {"timestamp"}
+          sys.path.insert(0, ".github/scripts")
+          from lint_recipes import PKG_DIR, VALID_URL_RE, check_floor_interpolation, lint_manifest
+
           DEB_MAGIC = b"!<arch>\n"
           MAX_WORKERS = 4
 
-          FLOOR_RE = re.compile(r"(?:ubuntu|debian)>=[0-9]+(?:\.[0-9]+)*", re.IGNORECASE)
-          INTERP_RE = re.compile(
-              r"\$(?:\{UPSTREAM_(?:CODENAME|RELEASE)\b|UPSTREAM_(?:CODENAME|RELEASE)\b)"
-          )
-          ASSIGN_RE = re.compile(
-              r"(?:^|[\s;&|)])(?:(?:export|local)\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?="
-          )
           HTTP_STATUS_RE = re.compile(rb"^HTTP/\S+\s+(\d{3})\b", re.IGNORECASE)
-          VALID_URL_RE = re.compile(r"^https?://\S+$")
 
           EVAL_PKG_SCRIPT = r'''#!/usr/bin/env bash
           set +e
@@ -164,10 +155,8 @@ jobs:
               GITHUB_FETCH_FAILED=0
               unset -f post_download 2>/dev/null
 
-              local ERR_LOG
-              ERR_LOG="$(mktemp)"
               # shellcheck source=/dev/null
-              . "${PKG_PATH}" >/dev/null 2>"${ERR_LOG}"
+              . "${PKG_PATH}" >/dev/null 2>/dev/null
               local SOURCE_RC=$?
 
               local EVAL_ERR=""
@@ -198,16 +187,16 @@ jobs:
                           EVAL_ERR="Missing signing key (ASC_KEY_URL, GPG_KEY_URL, or GPG_KEY_ID)"
                       elif [ "${KEY_COUNT}" -gt 1 ]; then
                           EVAL_ERR="Conflicting signing key variables configured"
-                      elif ! format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" >/dev/null 2>>"${ERR_LOG}"; then
+                      elif ! format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" >/dev/null 2>/dev/null; then
                           EVAL_ERR="format_deb822_source rejected APT_REPO_URL or APT_REPO_OPTIONS"
                       fi
                   elif [ -n "${PPA}" ]; then
                       KIND="ppa"
                       METHOD="ppa"
-                      ppa_to_apt >/dev/null 2>>"${ERR_LOG}"
+                      ppa_to_apt >/dev/null 2>/dev/null
                       if ! [[ "${ASC_KEY_URL}" =~ search=0x[0-9A-Fa-f]{16,} ]]; then
                           EVAL_ERR="Launchpad API did not return a signing_key_fingerprint for ${PPA}"
-                      elif ! format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" >/dev/null 2>>"${ERR_LOG}"; then
+                      elif ! format_deb822_source "${APT_REPO_URL}" "${APT_REPO_OPTIONS}" "/usr/share/keyrings/${APT_LIST_NAME}-archive-keyring.gpg" >/dev/null 2>/dev/null; then
                           EVAL_ERR="format_deb822_source rejected PPA repository entry"
                       fi
                   else
@@ -218,7 +207,6 @@ jobs:
                   fi
               fi
 
-              rm -f "${ERR_LOG}"
               jq -n \
                   --arg kind "${KIND}" \
                   --arg method "${METHOD}" \
@@ -232,7 +220,6 @@ jobs:
                   --arg asc_key_url "${ASC_KEY_URL}" \
                   --arg gpg_key_url "${GPG_KEY_URL}" \
                   --arg gpg_key_id "${GPG_KEY_ID}" \
-                  --arg ppa "${PPA}" \
                   --arg eval_error "${EVAL_ERR}" \
                   '{
                       kind: $kind,
@@ -247,140 +234,12 @@ jobs:
                       asc_key_url: $asc_key_url,
                       gpg_key_url: $gpg_key_url,
                       gpg_key_id: $gpg_key_id,
-                      ppa: $ppa,
                       eval_error: $eval_error
                   }'
           }
 
           eval_package "${PKG_FILE}"
           '''
-
-          def check_floor_interpolation(path):
-              with open(path, encoding="utf-8", errors="replace") as fh:
-                  raw_lines = fh.readlines()
-
-              logical_lines = []
-              buf = ""
-              start_no = 1
-              for idx, raw in enumerate(raw_lines, 1):
-                  line = raw.rstrip("\r\n")
-                  if not buf:
-                      if line.lstrip().startswith("#"):
-                          continue
-                      start_no = idx
-                  if line.endswith("\\"):
-                      buf += line[:-1] + " "
-                  else:
-                      logical_lines.append((start_no, buf + line))
-                      buf = ""
-              if buf:
-                  logical_lines.append((start_no, buf))
-
-              has_floor = False
-              interpolations = []
-              in_array_var = None
-
-              for lineno, text in logical_lines:
-                  stripped = text.strip()
-                  if not stripped or stripped.startswith("#"):
-                      continue
-                  if in_array_var is not None:
-                      if in_array_var == "CODENAMES_SUPPORTED" and FLOOR_RE.search(stripped):
-                          has_floor = True
-                      if ")" in stripped:
-                          in_array_var = None
-                      continue
-                  matches = list(ASSIGN_RE.finditer(stripped))
-                  for i, m in enumerate(matches):
-                      var = m.group(1)
-                      rhs_end = matches[i + 1].start() if i + 1 < len(matches) else len(stripped)
-                      rhs = stripped[m.end():rhs_end]
-                      if var == "CODENAMES_SUPPORTED":
-                          if FLOOR_RE.search(rhs):
-                              has_floor = True
-                          if rhs.lstrip().startswith("(") and ")" not in rhs:
-                              in_array_var = var
-                      elif INTERP_RE.search(rhs):
-                          interpolations.append((lineno, var))
-
-              if has_floor and interpolations:
-                  return [
-                      (
-                          lineno,
-                          f"Combines numeric release floor in CODENAMES_SUPPORTED with "
-                          f"UPSTREAM_CODENAME/UPSTREAM_RELEASE interpolation in {var}",
-                      )
-                      for lineno, var in interpolations
-                  ]
-              return []
-
-          def lint_manifest():
-              manifest_errors = []
-              active = []
-              active_set = set()
-              seen = {}
-              prev_name = None
-
-              if not os.path.isfile(MANIFEST):
-                  manifest_errors.append((MANIFEST, None, "Manifest file is missing."))
-                  return active, manifest_errors
-
-              with open(MANIFEST, encoding="utf-8") as fh:
-                  manifest_lines = [line.rstrip("\r\n") for line in fh]
-
-              if not manifest_lines or not VALID_URL_RE.match(manifest_lines[0]):
-                  manifest_errors.append((MANIFEST, 1, "Manifest line 1 must contain a valid HTTP(S) repository URL."))
-
-              for lineno, line in enumerate(manifest_lines[1:], 2):
-                  if not line.strip():
-                      continue
-                  if line.startswith("#"):
-                      name = line[1:].strip()
-                      is_active = False
-                  else:
-                      name = line.strip()
-                      is_active = True
-                      if line != name:
-                          manifest_errors.append(
-                              (MANIFEST, lineno, f"Active manifest entry '{name}' has leading or trailing whitespace.")
-                          )
-                  if not name:
-                      continue
-
-                  if name in seen:
-                      manifest_errors.append(
-                          (MANIFEST, lineno, f"Duplicate manifest entry '{name}' (first seen on line {seen[name]}).")
-                      )
-                  else:
-                      seen[name] = lineno
-
-                  if prev_name is not None and name.encode("utf-8") < prev_name.encode("utf-8"):
-                      manifest_errors.append(
-                          (MANIFEST, lineno, f"Manifest is not sorted under LC_ALL=C ('{name}' appears after '{prev_name}').")
-                      )
-                  prev_name = name
-
-                  if is_active:
-                      active.append(name)
-                      active_set.add(name)
-                      pkg_path = os.path.join(PKG_DIR, name)
-                      if not os.path.isfile(pkg_path):
-                          manifest_errors.append(
-                              (MANIFEST, lineno, f"Active manifest entry '{name}' has no matching file {pkg_path}.")
-                          )
-
-              for entry in sorted(os.listdir(PKG_DIR)):
-                  full_path = os.path.join(PKG_DIR, entry)
-                  if not os.path.isfile(full_path):
-                      continue
-                  if entry in IGNORED_NAMES or entry.endswith(IGNORED_SUFFIXES):
-                      continue
-                  if entry not in active_set:
-                      manifest_errors.append(
-                          (full_path, None, f"Orphaned package file '{full_path}' is not an active entry in {MANIFEST}.")
-                      )
-
-              return active, manifest_errors
 
           def extract_last_http_status(header_bytes):
               status = None

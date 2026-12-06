@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 get_website "https://static.heygen.ai/hyperframes-oss/desktop/latest.json"
 if [ "${ACTION}" != "prettylist" ] && [ -e "${CACHE_FILE}" ]; then
     URL=$(tr -d '\n\r' < "${CACHE_FILE}" | grep -oP -m 1 '"deb"\s*:\s*\{[^}]*"url"\s*:\s*"\K[^"]+')

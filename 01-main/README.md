@@ -6,7 +6,7 @@ The software below can be installed, updated and removed using `deb-get`'s main 
 import subprocess
 import cog
 
-pretty_list = subprocess.check_output(["../deb-get", "prettylist", "01-main", "--include-unsupported" ], encoding="utf-8")
+pretty_list = subprocess.check_output(["../deb-get", "prettylist", "01-main"], encoding="utf-8")
 cog.out(pretty_list)
 ]]] -->
 | Source   | Package Name   | Description   |
@@ -107,6 +107,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/muesli/duf) | `duf` | <i>Disk Usage/Free Utility - a better 'df' alternative.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://duplicati.com/) | `duplicati` | <i>Store securely encrypted backups in the cloud!</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://juzzlin.github.io/DustRacing2D/index.html) | `dustracing2d` | <i>Dust Racing 2D is a traditional top-down car racing game including a level editor.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/c4mandry/duxdm) | `duxdm` | <i>A simple, fast TUI display manager for the Linux console.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://eaglemode.sourceforge.net/) | `eaglemode` | <i>A zoomable user interface (ZUI) with file manager, file viewers, games, and more.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Consolonia/Edit.NET) | `edit.net` | <i>A terminal text editor inspired by Microsoft Edit, with syntax highlighting and themes</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://edrawmax.wondershare.com/) | `edrawmax` | <i>All-in-one diagramming software for flowcharts, floor plans, org charts, and technical diagrams.</i> |

@@ -21,7 +21,6 @@ case ${UPSTREAM_ID} in
         APT_REPO_OPTIONS="arch=${HOST_ARCH}"
         ;;
 esac
-APT_LIST_NAME=qownnotes
 PRETTY_NAME="QOwnNotes"
 WEBSITE="https://www.qownnotes.org"
 SUMMARY="Free open source plain-text file markdown note-taking with Nextcloud / ownCloud integration."

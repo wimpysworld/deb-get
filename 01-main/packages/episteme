@@ -1,7 +1,6 @@
 DEFVER=1
-# ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="trixie forky sid noble resolute"
-get_github_releases "Aryan-Raj3112/episteme" # "latest"
+get_github_releases "Aryan-Raj3112/episteme"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 "browser_download_url.*episteme-standard.*${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
     VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//desktop-v/}")

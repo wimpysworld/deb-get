@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute"
 MINIMUM_DEB_GET_VERSION="0.4.7"
 # required for post_download

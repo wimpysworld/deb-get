@@ -4,7 +4,6 @@ ARCH=${HOST_ARCH}
 case "${ARCH}" in
     amd64) ARCH=-linux ;;
     arm64) ARCH=-linux-arm64 ;;
-    *) ;;
 esac
 get_github_releases "siyuan-note/siyuan" "latest"
 if [ "${ACTION}" != "prettylist" ]; then

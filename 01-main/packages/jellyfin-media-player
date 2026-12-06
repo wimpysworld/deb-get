@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="bookworm trixie jammy noble oracular"
 get_github_releases "jellyfin/jellyfin-media-player" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
