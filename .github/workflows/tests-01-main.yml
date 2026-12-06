@@ -18,7 +18,9 @@ permissions: {}
 
 jobs:
   detect-changes:
+    needs: [lint-recipes]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
@@ -36,6 +38,8 @@ jobs:
 
       - name: Detect changed packages
         id: detect
+        env:
+          INPUT_PACKAGES: ${{ inputs.packages }}
         run: |
           MAX_JOBS=256
 
@@ -53,7 +57,6 @@ jobs:
             CHANGED_FILES=$(git diff --name-only --diff-filter=ACMRT "origin/${BASE_REF}" "${{ github.sha }}" | grep "^01-main/packages/" | sed "s|^01-main/packages/||" || true)
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # workflow_dispatch: use specified packages or read all from manifest
-            INPUT_PACKAGES="${{ github.event.inputs.packages }}"
             if [ -n "${INPUT_PACKAGES}" ]; then
               CHANGED_FILES="${INPUT_PACKAGES}"
             else
@@ -121,26 +124,7 @@ jobs:
             local PKG_FILE="01-main/packages/${PKG}"
             local CODENAMES_RAW=""
             if [ -f "${PKG_FILE}" ]; then
-              CODENAMES_RAW=$(
-                set +e
-                CODENAMES_SUPPORTED=""
-                export ARCHS_SUPPORTED="amd64" HOST_ARCH="amd64" HOST_CPU="x86_64"
-                export UPSTREAM_ID="ubuntu" UPSTREAM_CODENAME="${LATEST_CODENAME}" UPSTREAM_RELEASE="${LATEST_RELEASE}"
-                export ACTION="prettylist"
-                # shellcheck disable=SC2329 # stub helpers invoked by sourced package definitions
-                get_github_releases() { :; }
-                # shellcheck disable=SC2329
-                get_gitlab_releases() { :; }
-                # shellcheck disable=SC2329
-                get_website() { :; }
-                # shellcheck disable=SC2329
-                unroll_url() { :; }
-                # shellcheck disable=SC2329
-                fancy_message() { :; }
-                # shellcheck source=/dev/null
-                . "${PKG_FILE}" 2>/dev/null
-                printf '%s' "${CODENAMES_SUPPORTED[*]}"
-              )
+              CODENAMES_RAW=$(python3 .github/scripts/lint_recipes.py --codenames "${PKG_FILE}")
             fi
             if [ -z "${CODENAMES_RAW}" ]; then
               printf '%s' "ubuntu-latest"
@@ -214,6 +198,7 @@ jobs:
 
   lint-recipes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -226,6 +211,7 @@ jobs:
     needs: [detect-changes, lint-recipes]
     if: needs.detect-changes.outputs.has_packages == 'true'
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     permissions:
       contents: read
     strategy:
@@ -388,6 +374,7 @@ jobs:
     needs: [detect-changes, lint-recipes, test-package]
     if: always() && needs.lint-recipes.result == 'success' && needs.detect-changes.outputs.has_packages == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Download all results

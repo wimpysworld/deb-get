@@ -1129,6 +1129,13 @@ function update_repos() {
 
         ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
         if ${ELEVATE} curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${ETC_DIR}/${REPO}.repo.tmp" "${REPO_URL}/manifest" && [ -s "${ETC_DIR}/${REPO}.repo.tmp" ]; then
+            local MANIFEST_URL=""
+            MANIFEST_URL="$(head -n 1 "${ETC_DIR}/${REPO}.repo.tmp")"
+            if [[ ! "${MANIFEST_URL}" =~ ^https://[^[:space:]]+$ ]] || tail -n +2 "${ETC_DIR}/${REPO}.repo.tmp" | grep -q -v -E '^(#?[A-Za-z0-9][A-Za-z0-9._+-]*|)$'; then
+                fancy_message warn "Skipping ${REPO}: downloaded manifest failed validation"
+                ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
+                continue
+            fi
             ${ELEVATE} mv -f "${ETC_DIR}/${REPO}.repo.tmp" "${ETC_DIR}/${REPO}.repo"
         else
             ${ELEVATE} rm -f "${ETC_DIR}/${REPO}.repo.tmp"
@@ -1138,7 +1145,7 @@ function update_repos() {
         # Otherwise revert to old-style for a bespoke hosted repo
 
         if pushd "${ETC_DIR}/${REPO}.d" >/dev/null; then
-            if [[ "${REPO_URL}" == *github* ]]; then
+            if [[ "${REPO_URL}" =~ ^https://(raw\.githubusercontent\.com|github\.com)/ ]]; then
                 # fetching github repo
                 # Parse owner/repo/branch from the URL path without eval.
                 # Layout: https://host/<owner>/<repo>/<branch>[/...]
@@ -1155,15 +1162,7 @@ function update_repos() {
                 fi
             else
                 # fetching non-github repo
-                tail -n +2 "${ETC_DIR}/${REPO}.repo" | sed "s/^#//" | ${ELEVATE} sort -u -o "${ETC_DIR}/${REPO}.repo.tmp"
-                # Drop anything other than plain single-segment package filenames
-                # from the manifest body. Rejecting absolute URLs, protocol-relative
-                # URLs (//host/path), leading-slash paths, and traversal segments
-                # keeps fetches inside the https packages directory.
-                if grep -q -v -E '^[A-Za-z0-9][A-Za-z0-9._+-]*$' "${ETC_DIR}/${REPO}.repo.tmp"; then
-                    fancy_message warn "Ignoring invalid entries in ${REPO} manifest body; only plain package filenames are allowed"
-                    ${ELEVATE} sed -i -E '/^[A-Za-z0-9][A-Za-z0-9._+-]*$/!d' "${ETC_DIR}/${REPO}.repo.tmp"
-                fi
+                tail -n +2 "${ETC_DIR}/${REPO}.repo" | sed "s/^#//" | grep -E '^[A-Za-z0-9][A-Za-z0-9._+-]*$' | ${ELEVATE} sort -u -o "${ETC_DIR}/${REPO}.repo.tmp"
                 local PKG TMP_PKG HTTP_CODE CURL_EXIT
                 local -a TIME_COND_ARGS=()
                 while IFS= read -r PKG || [ -n "${PKG}" ]; do
@@ -1214,7 +1213,7 @@ function populate_deprecated_apps() {
         done
         )
         if [ "${#DEPRECATED_APPS[@]}" -gt 0 ]; then
-            mapfile -t DEPRECATED_INSTALLED < <(dpkg-query 2>/dev/null -Wf '${db:Status-abbrev}${Package}\n' "${DEPRECATED_APPS[@]##*/}" | sed -n -e 's/^.i //p')
+            mapfile -t DEPRECATED_INSTALLED < <(dpkg-query 2>/dev/null -Wf '${db:Status-abbrev}${Package}\n' -- "${DEPRECATED_APPS[@]##*/}" | sed -n -e 's/^.i //p')
         fi
     fi
 }
