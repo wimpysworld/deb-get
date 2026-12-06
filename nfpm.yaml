@@ -18,7 +18,7 @@ contents:
     dst: /usr/bin/deb-get
     file_info:
       mode: 0755
-  - src: ./docs/deb-get.1
+  - src: ./man/deb-get.1
     dst: /usr/share/man/man1/deb-get.1
     file_info:
       mode: 0644

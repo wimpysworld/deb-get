@@ -53,7 +53,9 @@
               [
                 actionlint
                 gh
+                groff
                 just
+                pandoc
               ]
               ++ import ./nix/loader.nix { inherit pkgs; };
           };
