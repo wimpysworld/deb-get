@@ -38,6 +38,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://hsbasu.github.io/battery-monitor/) | `battery-monitor` | <i>An X-platform utility tool developed on Python, notifies about charging, discharging, and critically low battery state of the battery on laptop.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.scootersoftware.com/) | `bcompare` | <i>Beyond Compare is a powerful time-saving utility for comparing files and folders.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.beekeeperstudio.io/) | `beekeeper-studio` | <i>A modern, easy to use, and good looking SQL client for MySQL, Postgres, SQLite, SQL</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/labi-le/belphegor) | `belphegor` | <i>Clipboard sync between machines over an encrypted peer-to-peer link.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://beszel.dev/) | `beszel-agent` | <i>Lightweight server monitoring agent with historical data, docker stats, and alerts. </i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/phucvinh57/biopass) | `biopass` | <i>Face and fingerprint authentication for Linux through PAM, an alternative to Howdy.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://bitwarden.com/) | `bitwarden` | <i>Open Source Password Manager.</i> |
@@ -71,6 +72,7 @@ cog.out(pretty_list)
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://hluk.github.io/CopyQ/) | `copyq` | <i>An advanced clipboard manager with editing and scripting features.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sigstore/cosign) | `cosign` | <i>Container Signing, Verification and Storage in an OCI registry.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.rastersoft.com/programas/cronopete.html) | `cronopete` | <i>A backup utility for Linux, modeled after Apple's Time Machine.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://alper-han.github.io/CrossMacro/) | `crossmacro` | <i>Desktop automation app with macro recording, playback, scheduling and text expansion, aware of Wayland and X11.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.codeweavers.com/crossover) | `crossover` | <i>Run your Windows apps on Linux! CrossOver is a Microsoft Windows compatibility layer based on Wine.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://cryptomator.org/) | `cryptomator` | <i>Multi-platform transparent client-side encryption of your files in the cloud.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://cudatext.github.io/) | `cudatext` | <i>Text/code editor with lite UI. Syntax highlighting for 300+ languages. Config system in JSON files. Multi-carets and multi-selections. Search and replace with RegEx. Extendable by Python plugins and themes.</i> |
@@ -239,6 +241,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.koodoreader.com) | `koodo-reader` | <i>A modern ebook manager and reader with sync and backup capacities for Windows, macOS, Linux, Android, iOS and Web</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://kopia.io/) | `kopia-ui` | <i>Cross-platform backup tool for Windows, macOS & Linux with fast, incremental backups, client-side end-to-end encryption, compression and data deduplication.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://koreader.rocks/) | `koreader` | <i>KOReader is a document viewer for E Ink devices. </i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/QuantumKish16/Kotatsu-Desktop) | `kotatsu-desktop` | <i>Desktop manga reader port of Kotatsu-Redo built with Kotlin and Compose Multiplatform.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://keystore-explorer.org/) | `kse` | <i>GUI app to manage SSL certificates and keys.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ksnip/ksnip) | `ksnip` | <i>Cross-platform screenshot and annotation tool.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.waterfox.net/) | `kwaterfoxhelper` | <i>Waterfox gives you a sane way to browse the web. Built with you, the user, in mind.</i> |
@@ -322,6 +325,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://numbat.dev/) | `numbat` | <i>A statically typed programming language for scientific computations with first class support for physical dimensions and units</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://nyala.wimpys.world/) | `nyala` | <i>A browser for the terminal 🦌</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://nym.com/) | `nym-vpn-app` | <i>Privacy-focused VPN application.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Katon17/obrol-wa) | `obrol` | <i>Native GTK3 WhatsApp desktop client powered by whatsmeow.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/muesli/obs-cli) | `obs-cli` | <i>OBS-cli is a command-line remote control for OBS.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://obsproject.com/) | `obs-studio` | <i>Free and open source software for video recording and live streaming.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://obsidian.md/) | `obsidian` | <i>A powerful knowledge base on top of a local folder of plain text Markdown files.</i> |
@@ -446,6 +450,8 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.tarsnap.com/) | `tarsnap` | <i>Online backups for the truly paranoid. Tarsnap is a secure, efficient online backup service</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://tmog.org) | `taskmanagerog` | <i>Native Qt 6 system monitor and task manager.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://anuzsystems.vercel.app/apps/linux-taskmanager/) | `taskmonitor` | <i>Task manager for Linux with processes, performance graphs, services, startup apps and users.</i> |
+| [<img src="../.github/direct.png" align="top" width="20" />](https://tblock.me/) | `tblock` | <i>Free and open-source system-wide ad-blocker using the hosts file.</i> |
+| [<img src="../.github/launchpad.png" align="top" width="20" />](https://codeberg.org/tblock/tblock-gui) | `tblock-gui` | <i>Graphical user interface for the TBlock system-wide ad-blocker.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/IsmaelMartinez/teams-for-linux) | `teams-for-linux` | <i>unofficial Microsoft Teams for LInux</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.teamviewer.com/) | `teamviewer` | <i>The Remote Desktop Software.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/greymd/teip) | `teip` | <i>Masking tape to help commands "do one thing well"</i> |
