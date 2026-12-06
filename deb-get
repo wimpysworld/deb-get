@@ -1587,14 +1587,14 @@ function maint_supported_cache() {
     if [ -f "${CACHE_DIR}/supported.list" ]; then
         case "${ACTION}" in
             remove|purge)
-                ${ELEVATE} sed -i "/^${APP} /d" "${CACHE_DIR}/supported.list"
+                ${ELEVATE} sed -i "/^${APP//./[.]} /d" "${CACHE_DIR}/supported.list"
                 cat "${CACHE_DIR}/supported.list" - <<<"${APP}" | ${ELEVATE} sort -t " " -k 1 -u -o "${CACHE_DIR}/supported.list"
                 ;;
             reinstall|install)
                 local PAD='                              '
                 local cache_line=$(printf "%s %s [ installed ]\n" "${APP}" "${PAD:${#APP}}")
                 # First remove the bare entry
-                ${ELEVATE} sed -i -e "/^${APP}$/d" "${CACHE_DIR}/supported.list"
+                ${ELEVATE} sed -i -e "/^${APP//./[.]}$/d" "${CACHE_DIR}/supported.list"
                 # Replace it with a flagged one
                 cat "${CACHE_DIR}/supported.list" - <<<"${cache_line}" | ${ELEVATE} sort -t " " -k 1 -u -o "${CACHE_DIR}/supported.list"
                 # should be there but safest to be sure
