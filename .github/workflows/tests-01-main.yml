@@ -6,9 +6,7 @@ on:
     paths:
       - "01-main/packages/*"
       - "01-main/manifest"
-      - "!01-main/packages/*.html"
-      - "!01-main/packages/*.json"
-      - "!01-main/packages/timestamp"
+      - ".github/scripts/lint_recipes.py"
   workflow_dispatch:
     inputs:
       packages:
@@ -24,7 +22,6 @@ jobs:
     permissions:
       contents: read
     outputs:
-      packages: ${{ steps.detect.outputs.packages }}
       matrix: ${{ steps.detect.outputs.matrix }}
       has_packages: ${{ steps.detect.outputs.has_packages }}
       excluded_packages: ${{ steps.detect.outputs.excluded_packages }}
@@ -68,12 +65,12 @@ jobs:
             CHANGED_FILES=""
           fi
 
-          # Filter out non-package files (html, json, timestamp), commented entries, and deprecated packages
+          # Filter out commented entries and deprecated packages
           PACKAGES=""
           SKIPPED_DEPRECATED=""
           for FILE in ${CHANGED_FILES}; do
             case "${FILE}" in
-              \#*|*.html|*.json|timestamp) continue ;;
+              \#*) continue ;;
               *)
                 # Check if package is deprecated
                 if echo " ${DEPRECATED} " | grep -q -F " ${FILE} "; then
@@ -178,7 +175,6 @@ jobs:
 
           # Convert to JSON arrays and set outputs
           if [ -n "${PACKAGES}" ]; then
-            JSON_ARRAY=$(echo "${PACKAGES}" | tr ' ' '\n' | jq -R -s -c 'split("\n") | map(select(length > 0))')
             MATRIX_ITEMS=""
             for PKG in ${PACKAGES}; do
               RUNNER=$(select_runner_for_package "${PKG}")
@@ -187,13 +183,10 @@ jobs:
               MATRIX_ITEMS="${MATRIX_ITEMS}${ITEM}"$'\n'
             done
             MATRIX_JSON=$(printf '%s' "${MATRIX_ITEMS}" | jq -s -c '.')
-            echo "packages=${JSON_ARRAY}" >> $GITHUB_OUTPUT
             echo "matrix=${MATRIX_JSON}" >> $GITHUB_OUTPUT
             echo "has_packages=true" >> $GITHUB_OUTPUT
-            echo "Detected packages: ${JSON_ARRAY}"
             echo "Package test matrix: ${MATRIX_JSON}"
           else
-            echo "packages=[]" >> $GITHUB_OUTPUT
             echo "matrix=[]" >> $GITHUB_OUTPUT
             echo "has_packages=false" >> $GITHUB_OUTPUT
             echo "No packages to test"
@@ -227,175 +220,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Lint manifest and package recipes
-        run: |
-          python3 - <<'PY'
-          import os
-          import re
-          import subprocess
-          import sys
-
-          MANIFEST = "01-main/manifest"
-          PKG_DIR = "01-main/packages"
-          IGNORED_SUFFIXES = (".html", ".json")
-          IGNORED_NAMES = {"timestamp"}
-
-          FLOOR_RE = re.compile(r"(?:ubuntu|debian)>=[0-9]+(?:\.[0-9]+)*", re.IGNORECASE)
-          INTERP_RE = re.compile(
-              r"\$(?:\{UPSTREAM_(?:CODENAME|RELEASE)\b|UPSTREAM_(?:CODENAME|RELEASE)\b)"
-          )
-          ASSIGN_RE = re.compile(
-              r"(?:^|[\s;&|)])(?:(?:export|local)\s+)?(CODENAMES_SUPPORTED|APT_REPO_URL|URL)\+?="
-          )
-          VALID_URL_RE = re.compile(r"^https?://\S+$")
-
-          errors = 0
-
-          def report_error(location, message):
-              global errors
-              errors += 1
-              print(f"::error {location}::{message}")
-
-          def check_floor_interpolation(path):
-              with open(path, encoding="utf-8", errors="replace") as fh:
-                  raw_lines = fh.readlines()
-
-              logical_lines = []
-              buf = ""
-              start_no = 1
-              for idx, raw in enumerate(raw_lines, 1):
-                  line = raw.rstrip("\r\n")
-                  if not buf:
-                      if line.lstrip().startswith("#"):
-                          continue
-                      start_no = idx
-                  if line.endswith("\\"):
-                      buf += line[:-1] + " "
-                  else:
-                      logical_lines.append((start_no, buf + line))
-                      buf = ""
-              if buf:
-                  logical_lines.append((start_no, buf))
-
-              has_floor = False
-              interpolations = []
-              in_array_var = None
-
-              for lineno, text in logical_lines:
-                  stripped = text.strip()
-                  if not stripped or stripped.startswith("#"):
-                      continue
-                  if in_array_var is not None:
-                      if in_array_var == "CODENAMES_SUPPORTED" and FLOOR_RE.search(stripped):
-                          has_floor = True
-                      if ")" in stripped:
-                          in_array_var = None
-                      continue
-                  matches = list(ASSIGN_RE.finditer(stripped))
-                  for i, m in enumerate(matches):
-                      var = m.group(1)
-                      rhs_end = matches[i + 1].start() if i + 1 < len(matches) else len(stripped)
-                      rhs = stripped[m.end():rhs_end]
-                      if var == "CODENAMES_SUPPORTED":
-                          if FLOOR_RE.search(rhs):
-                              has_floor = True
-                          if rhs.lstrip().startswith("(") and ")" not in rhs:
-                              in_array_var = var
-                      elif INTERP_RE.search(rhs):
-                          interpolations.append((lineno, var))
-
-              if has_floor and interpolations:
-                  for lineno, var in interpolations:
-                      report_error(
-                          f"file={path},line={lineno}",
-                          f"Combines numeric release floor in CODENAMES_SUPPORTED with "
-                          f"UPSTREAM_CODENAME/UPSTREAM_RELEASE interpolation in {var}; "
-                          f"use explicit codenames instead.",
-                      )
-
-          if not os.path.isfile(MANIFEST):
-              report_error(f"file={MANIFEST}", "Manifest file is missing.")
-              sys.exit(1)
-
-          with open(MANIFEST, encoding="utf-8") as fh:
-              manifest_lines = [line.rstrip("\r\n") for line in fh]
-
-          if not manifest_lines or not VALID_URL_RE.match(manifest_lines[0]):
-              report_error(f"file={MANIFEST},line=1", "Manifest line 1 must contain a valid HTTP(S) repository URL.")
-
-          active = []
-          active_set = set()
-          seen = {}
-          prev_name = None
-
-          for lineno, line in enumerate(manifest_lines[1:], 2):
-              if not line.strip():
-                  continue
-              if line.startswith("#"):
-                  name = line[1:].strip()
-                  is_active = False
-              else:
-                  name = line.strip()
-                  is_active = True
-                  if line != name:
-                      report_error(
-                          f"file={MANIFEST},line={lineno}",
-                          f"Active manifest entry '{name}' has leading or trailing whitespace.",
-                      )
-              if not name:
-                  continue
-
-              if name in seen:
-                  report_error(
-                      f"file={MANIFEST},line={lineno}",
-                      f"Duplicate manifest entry '{name}' (first seen on line {seen[name]}).",
-                  )
-              else:
-                  seen[name] = lineno
-
-              if prev_name is not None and name.encode("utf-8") < prev_name.encode("utf-8"):
-                  report_error(
-                      f"file={MANIFEST},line={lineno}",
-                      f"Manifest is not sorted under LC_ALL=C ('{name}' appears after '{prev_name}').",
-                  )
-              prev_name = name
-
-              if is_active:
-                  active.append(name)
-                  active_set.add(name)
-                  pkg_path = os.path.join(PKG_DIR, name)
-                  if not os.path.isfile(pkg_path):
-                      report_error(
-                          f"file={MANIFEST},line={lineno}",
-                          f"Active manifest entry '{name}' has no matching file {pkg_path}.",
-                      )
-
-          for entry in sorted(os.listdir(PKG_DIR)):
-              full_path = os.path.join(PKG_DIR, entry)
-              if not os.path.isfile(full_path):
-                  continue
-              if entry in IGNORED_NAMES or entry.endswith(IGNORED_SUFFIXES):
-                  continue
-              if entry not in active_set:
-                  report_error(
-                      f"file={full_path}",
-                      f"Orphaned package file '{full_path}' is not an active entry in {MANIFEST}.",
-                  )
-
-          for pkg in active:
-              pkg_path = os.path.join(PKG_DIR, pkg)
-              if not os.path.isfile(pkg_path):
-                  continue
-              res = subprocess.run(["bash", "-n", pkg_path], capture_output=True, text=True)
-              if res.returncode != 0:
-                  detail = (res.stderr or res.stdout).strip().replace("\n", " | ")
-                  report_error(f"file={pkg_path}", f"Bash syntax error: {detail}")
-              check_floor_interpolation(pkg_path)
-
-          if errors:
-              print(f"Recipe lint failed with {errors} error(s) across {len(active)} active package(s).")
-              sys.exit(1)
-          print(f"Recipe lint passed: {len(active)} active package(s) verified.")
-          PY
+        run: python3 .github/scripts/lint_recipes.py
 
   test-package:
     needs: [detect-changes, lint-recipes]
@@ -419,7 +244,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install apt apt-transport-https bash coreutils curl dpkg gpg grep jq libc-bin lsb-release sed software-properties-common sudo desktop-file-utils -y
+          sudo apt-get install apt bash coreutils curl distro-info-data dpkg gpg grep jq libc-bin sed sudo desktop-file-utils -y
 
       - name: Initialize /etc/deb-get
         run: |
@@ -524,7 +349,6 @@ jobs:
 
           echo "status=${STATUS}" >> $GITHUB_OUTPUT
           echo "duration=${DURATION}" >> $GITHUB_OUTPUT
-          echo "error_msg=${ERROR_MSG}" >> $GITHUB_OUTPUT
           echo "glibc_notice=${GLIBC_NOTICE}" >> $GITHUB_OUTPUT
 
           # Fail the step if test failed
@@ -540,7 +364,6 @@ jobs:
           RUNNER: ${{ matrix.runner }}
           STATUS: ${{ steps.test.outputs.status || 'fail' }}
           DURATION: ${{ steps.test.outputs.duration || '0' }}
-          ERROR_MSG: ${{ steps.test.outputs.error_msg || 'Unknown error' }}
           GLIBC_NOTICE: ${{ steps.test.outputs.glibc_notice || '' }}
         run: |
           mkdir -p results
@@ -549,9 +372,8 @@ jobs:
             --arg runner "${RUNNER}" \
             --arg status "${STATUS}" \
             --argjson duration "${DURATION}" \
-            --arg error "${ERROR_MSG}" \
             --arg glibc_notice "${GLIBC_NOTICE}" \
-            '{package: $package, runner: $runner, status: $status, duration: $duration, error: $error, glibc_notice: $glibc_notice}' \
+            '{package: $package, runner: $runner, status: $status, duration: $duration, glibc_notice: $glibc_notice}' \
             > "results/${PKG}.json"
 
       - name: Upload result
@@ -704,8 +526,12 @@ jobs:
           fi
           echo "- **Total:** $((PASSED + FAILED + SKIPPED + DEPRECATED + NOT_TESTED))" >> $GITHUB_STEP_SUMMARY
 
-          # Exit with failure if any package failed
+          # Exit with failure if any package failed or no results were collected
           if [ "${FAILED}" -gt 0 ]; then
             echo "::error::${FAILED} package(s) failed testing"
+            exit 1
+          fi
+          if [ "${RESULTS_FOUND}" -eq 0 ]; then
+            echo "::error::No valid package test results were collected"
             exit 1
           fi
