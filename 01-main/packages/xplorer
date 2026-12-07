@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "kimlimjustin/xplorer"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/Xplorer_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="Xplorer"
+WEBSITE="https://github.com/kimlimjustin/xplorer"
+SUMMARY="Customisable modern cross-platform desktop file manager."
