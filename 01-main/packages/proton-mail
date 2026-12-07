@@ -1,0 +1,9 @@
+DEFVER=1
+get_website "https://proton.me/download/mail/linux/version.json"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(jq -r '[.Releases[] | select(.CategoryName == "Stable") | .File[] | select(.Url | endswith(".deb")) | .Url][0] // empty' "${CACHE_FILE}")
+    VERSION_PUBLISHED=$(jq -r '[.Releases[] | select(.CategoryName == "Stable") | .Version][0] // empty' "${CACHE_FILE}")
+fi
+PRETTY_NAME="Proton Mail"
+WEBSITE="https://proton.me/mail"
+SUMMARY="End-to-end encrypted email desktop client by Proton."

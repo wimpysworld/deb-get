@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "git-town/git-town" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) ARCH="intel_64" ;;
+        arm64) ARCH="arm_64" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*_linux_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed 's/^v//')
+fi
+PRETTY_NAME="Git Town"
+WEBSITE="https://www.git-town.com/"
+SUMMARY="High-level Git workflow automation for branches and pull requests."

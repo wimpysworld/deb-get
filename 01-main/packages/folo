@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "RSSNext/Folo"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*-linux-x64\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '-' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Folo"
+WEBSITE="https://follow.is/"
+SUMMARY="Next-generation RSS reader and information browser."
