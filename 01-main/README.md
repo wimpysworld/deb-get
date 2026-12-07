@@ -215,6 +215,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://flowkeeper.org/) | `flowkeeper` | <i>Flowkeeper is a free Pomodoro Technique desktop timer for power users.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://fluentbit.io/) | `fluent-bit` | <i>Fast and lightweight log, metric, and trace processor and forwarder.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/spieglt/FlyingCarpet) | `flying-carpet` | <i>Send and receive files wirelessly over ad-hoc Wi-Fi without shared infrastructure.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://folia-site.cielaniska.top/) | `folia-major` | <i>Cross-platform desktop music player for local libraries, Navidrome, and streaming with animated lyrics.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://follow.is/) | `folo` | <i>Next-generation RSS reader and information browser.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://fooyin.org/) | `fooyin` | <i>A customisable music player</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://fortio.org/) | `fortio` | <i>Lightweight HTTP, gRPC, and TCP load-testing CLI with latency histograms.</i> |
@@ -827,7 +828,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://yank-note.com/) | `yank.note` | <i>Extensible local Markdown editor with embedded diagrams and mind maps.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/akosbalasko/yarle) | `yarle-evernote-to-md` | <i>Desktop converter from Evernote ENEX exports to Markdown.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://yazi-rs.github.io/) | `yazi` | <i>💥 Blazing fast terminal file manager written in Rust, based on async I/O.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/qier222/YesPlayMusic) | `yesplaymusic` | <i>Refined cross-platform open-source desktop music player.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/pear-devs/pear-desktop) | `youtube-music` | <i>Open-source, cross-platform YouTube Music desktop app (formerly YouTube Music) with built-in plugins.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://ytmdesktop.app/) | `youtube-music-desktop-app` | <i>Dedicated desktop client for YouTube Music with MPRIS media controls.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://ytdn.netlify.app/) | `ytdownloader` | <i>A modern GUI App for downloading Videos and Audios from hundreds of sites</i> |
