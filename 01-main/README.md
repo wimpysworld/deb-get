@@ -17,6 +17,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://affine.pro/) | `affine` | <i>Open-source knowledge base combining documents, whiteboards, and databases.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://agena.sourceforge.net/) | `agena` | <i>Agena is an easy-to-learn procedural programming language designed to be used in science, scripting, and many other applications</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://albertlauncher.github.io/) | `albert` | <i>Fast, flexible C++/Qt plugin-based keyboard launcher.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/nakabonne/ali) | `ali` | <i>HTTP load-testing TUI that renders real-time latency graphs in the terminal.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/geoffreybennett/alsa-scarlett-gui) | `alsa-scarlett-gui` | <i>alsa-scarlett-gui is a Gtk4 GUI for the ALSA controls presented by the Linux kernel Focusrite Scarlett2 Mixer Driver</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://altairgraphql.dev/) | `altair` | <i>Feature-rich GraphQL client IDE for debugging APIs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Umio-Yasuno/amdgpu_top) | `amdgpu-top` | <i>A tool to display AMD GPU usage.</i> |
@@ -29,13 +30,16 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/TheAssassin/AppImageLauncher) | `appimagelauncher` | <i>A free and open source MIT licensed app that makes your Linux desktop AppImage ready. Integrate AppImages to your application launcher with one click, and manage, update and remove them from there.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://aptakube.com/) | `aptakube` | <i>Desktop client for Kubernetes cluster management.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://arduino.github.io/arduino-cli/) | `arduino-cli` | <i>All-in-one command-line tool for Arduino development.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/darksworm/argonaut) | `argonaut` | <i>Interactive terminal user interface for inspecting and syncing Argo CD applications.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://astermail.org/) | `aster-mail` | <i>End-to-end encrypted email with post-quantum protection, PGP, aliases and custom domains.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://asyar.org/) | `asyar` | <i>Open-source, extensible keyboard launcher in the style of Raycast and Alfred.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://atmos.tools/) | `atmos` | <i>Workflow automation CLI for composing Terraform, OpenTofu, and Helmfile stacks.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://atomicwallet.io) | `atomic` | <i>Crypto Wallet for Buying, Staking & Exchanging.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://launchpad.net/~audio-recorder) | `audio-recorder` | <i>Audio recording app that allows for the recording from various sources such as microphones, a system's sound card, or a web browser, and save it to various possible formats.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.authelia.com/) | `authelia` | <i>Open-source Single Sign-On multi-factor authentication server.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Levminer/authme) | `authme` | <i>Simple cross-platform two-factor (2FA) authenticator app for desktop.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/denizsafak/AutoSubSync) | `autosubsync` | <i>Automatic subtitle synchronization tool for videos and audio files.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://synfinatic.github.io/aws-sso-cli/latest/) | `aws-sso-cli` | <i>Secure AWS IAM Identity Center credential manager for the command line.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli) | `azure-cli` | <i>Command-line interface used to create and manage Azure resources.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.microsoft.com/en-us/sql/azure-data-studio/) | `azuredatastudio` | <i>Data management tool for working with SQL Server, Azure SQL DB and SQL DW.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.balena.io/etcher/) | `balena-etcher` | <i>Flash OS images to SD cards & USB drives, safely and easily.</i> |
@@ -50,6 +54,8 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/phucvinh57/biopass) | `biopass` | <i>Face and fingerprint authentication for Linux through PAM, an alternative to Howdy.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://bitwarden.com/) | `bitwarden` | <i>Open Source Password Manager.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.bitwig.com/) | `bitwig-studio` | <i>Modern music production and performance.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/buildkite/cli) | `bk` | <i>Official command-line interface for triggering and inspecting Buildkite CI builds.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/avivsinai/bitbucket-cli) | `bkt` | <i>Command-line interface for Bitbucket Data Center and Bitbucket Cloud.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/rafaelmardojai/blanket) | `blanket` | <i>Improve focus and increase your productivity by listening to different sounds. Or allows you to fall asleep in a noisy environment.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.bleachbit.org/) | `bleachbit` | <i>Delete unnecessary files to free valuable disk space and maintain privacy.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.blockbench.net/) | `blockbench` | <i>A low-poly 3D model editor</i> |
@@ -63,13 +69,17 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/magillos/Cable) | `cable` | <i>PyQT application to dynamically modify Pipewire and Wireplumber settings at runtime.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/caddyserver/caddy) | `caddy` | <i>Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://sindresorhus.com/caprine) | `caprine` | <i>Elegant Facebook Messenger desktop app.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://carapace.sh/) | `carapace-bin` | <i>Multi-shell argument completion engine covering hundreds of command-line tools.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://chainner.app/) | `chainner` | <i>Node-based image processing and AI upscaling GUI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://changie.dev/) | `changie` | <i>Fragment-based automated changelog manager avoiding merge conflicts.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://developers.openai.com/codex/app) | `chatgpt` | <i>Desktop app for ChatGPT and Codex, OpenAI's AI coding partner.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://cherry-ai.com/) | `cherrystudio` | <i>AI productivity studio with chat, agents, and multi-model support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.chezmoi.io/) | `chezmoi` | <i>Manage your dotfiles across multiple diverse machines, securely.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.influxdata.com/time-series-platform/chronograf/) | `chronograf` | <i>Open source monitoring and visualization UI for the TICK stack.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.chunker.app/) | `chunker-electron` | <i>Open-source Minecraft world converter for Java and Bedrock editions.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://cinny.in/) | `cinny` | <i>Open-source Matrix client for desktop built with Tauri.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://cli.circleci.com/) | `circleci` | <i>Official CLI for validating configs, publishing orbs, and running CircleCI jobs locally.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/civo/cli) | `civo` | <i>Official command-line interface for Civo cloud and managed Kubernetes.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.clamav.net/) | `clamav` | <i>Open source anti-virus toolkit</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://clickhouse.com/) | `clickhouse-client` | <i>Command-line SQL client for the ClickHouse column-oriented database.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://clockify.me/) | `clockify` | <i>Free time tracking app for teams to track work hours across projects.</i> |
@@ -79,6 +89,8 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://coder.com/docs/code-server) | `code-server` | <i>Run Visual Studio Code on any machine and access it in the browser.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://vscodium.com/) | `codium` | <i>Community-driven, freely-licensed binary distribution of Microsoft's Code editor.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://compresso.codeforreal.com/) | `compress-o` | <i>Open-source desktop application to compress videos, images, and audio files offline.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://conan.io/) | `conan` | <i>Decentralised C and C++ package and build manager CLI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://conftest.dev/) | `conftest` | <i>Test structured configuration files against Open Policy Agent Rego policies.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.consul.io/) | `consul` | <i>Service networking solution for service discovery, mesh, and configuration.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://docs.coolercontrol.org/) | `coolercontrol` | <i>Monitor system sensors and apply custom fan and pump cooling profiles.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://hluk.github.io/CopyQ/) | `copyq` | <i>An advanced clipboard manager with editing and scripting features.</i> |
@@ -100,6 +112,7 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://deadbeef.sourceforge.io/) | `deadbeef-static` | <i>The ultimate music player</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/wimpysworld/deb-get) | `deb-get` | <i>'apt-get' functionality for .debs published in 3rd party repositories or via direct download package.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Ruraam/debup) | `debup` | <i>Yay-like hybrid package manager bridging native APT and GitHub Releases.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://docs.konghq.com/deck/overview) | `deck` | <i>Official declarative configuration, diff, and sync CLI for Kong API Gateway.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/deckcraft) | `deckcraft` | <i>Open-source native presentation and slide editor with PPTX, ODP, and PDF support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/bambanah/deemix) | `deemix` | <i>An electron app that wraps deemix-webui and lets you use the deemix-js library</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://delta.chat) | `deltachat-desktop` | <i>Email-based decentralized messenger.</i> |
@@ -108,11 +121,16 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/deskflow/deskflow) | `deskflow` | <i>Deskflow lets you share one mouse and keyboard between multiple computers on Windows, macOS and Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://deskreen.com) | `deskreen-ce` | <i>Deskreen turns any device with a web browser into a secondary screen for your computer.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/horsicq/DIE-engine) | `detectiteasy` | <i>die-engine - binary type detection</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://szhekpisov.github.io/diffyml) | `diffyml` | <i>Structural YAML diff CLI for comparing Kubernetes manifests and configuration files.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://discord.com/) | `discord` | <i>A place that makes it easy to talk every day and hang out more often.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/diskus) | `diskus` | <i>Minimal, parallelised Rust alternative to du -sh for rapid disk-usage measurement.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/wagoodman/dive/) | `dive` | <i>A tool for exploring each layer in a docker image.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://dnscontrol.org/) | `dnscontrol` | <i>Opinionated DNS-as-code CLI for testing and synchronising DNS zones across providers.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.docker.com/) | `docker-ce` | <i>Open source containerization technology for building and containerizing your applications.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.docker.com/products/docker-desktop/) | `docker-desktop` | <i>The fastest way to containerize applications.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/scottchiefbaker/dool) | `dool` | <i>Python 3 successor to dstat for live CPU, disk, memory, and network resource tables.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/digimezzo/dopamine) | `dopamine` | <i>Music player for organizing and listening to music</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://docs.doppler.com/) | `doppler` | <i>Official secrets management CLI for injecting environment secrets securely.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://spikehd.github.io/projects/dorion/) | `dorion` | <i>Tiny alternative Discord client with a smaller footprint.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://doublecmd.sourceforge.io/) | `doublecmd-gtk` | <i>Doublecmd is a cross-platform open source file manager with two panels side by side. It is inspired by Total Commander and features new ideas.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://doublecmd.sourceforge.io/) | `doublecmd-qt` | <i>Doublecmd is a cross-platform open source file manager with two panels side by side. It is inspired by Total Commander and features new ideas.</i> |
@@ -125,12 +143,15 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://juzzlin.github.io/DustRacing2D/index.html) | `dustracing2d` | <i>Dust Racing 2D is a traditional top-down car racing game including a level editor.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/c4mandry/duxdm) | `duxdm` | <i>A simple, fast TUI display manager for the Linux console.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://eaglemode.sourceforge.net/) | `eaglemode` | <i>A zoomable user interface (ZUI) with file manager, file viewers, games, and more.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://earthly.dev/) | `earthly` | <i>Containerised, reproducible build automation CLI combining Makefiles and Dockerfiles.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Consolonia/Edit.NET) | `edit.net` | <i>A terminal text editor inspired by Microsoft Edit, with syntax highlighting and themes</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://editorconfig-checker.github.io/) | `editorconfig-checker` | <i>Fast static linter verifying project files comply with .editorconfig rules.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://edrawmax.wondershare.com/) | `edrawmax` | <i>All-in-one diagramming software for flowcharts, floor plans, org charts, and technical diagrams.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.edrlab.org/software/reading-system-thorium/) | `edrlab.thoriumreader` | <i>Cross-platform EPUB, PDF, DAISY, and audiobook reader.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.eduvpn.org/) | `eduvpn-client` | <i>Access your institute's network or the Internet using an encrypted connection</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/piec/elecwhat) | `elecwhat` | <i>Simple desktop WhatsApp client for Linux</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://element.io/) | `element-desktop` | <i>Secure and independent communication, connected via Matrix.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://elio-fm.github.io/) | `elio` | <i>Fast, batteries-included Rust terminal file manager with image previews.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/MediaBrowser/Emby.Releases) | `emby-server` | <i> Emby Server is a personal media server with apps on just about every device.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://daid.github.io/EmptyEpsilon/) | `emptyepsilon` | <i>A spaceship bridge simulator game</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://encroissant.org/) | `en-croissant` | <i>Open-source chess GUI with engine analysis and game databases.</i> |
@@ -145,8 +166,10 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://eversticky.joeeey.com/) | `eversticky` | <i>Open-source sticky note client that syncs to Evernote.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/szTheory/exifcleaner) | `exifcleaner` | <i> Cross-platform desktop GUI app to clean image metadata</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://eza.rocks/) | `eza` | <i>Modern, maintained replacement for the ls command.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://f2.freshman.tech/) | `f2` | <i>Safe, dry-run-first command-line tool for batch renaming files and directories.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/fail2ban/fail2ban) | `fail2ban` | <i> Daemon to ban hosts that cause multiple authentication errors </i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/fastfetch-cli/fastfetch) | `fastfetch` | <i>Fastfetch is a neofetch-like tool for fetching system information and displaying them in a pretty way. It is written in pure c, with performance and customizability in mind.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://fastly.dev/reference/cli/) | `fastly` | <i>Official command-line interface for managing Fastly CDN and Compute services.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Faugus/faugus-launcher) | `faugus-launcher` | <i>Lightweight Linux game launcher powered by UMU-Launcher and Proton.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/fd) | `fd` | <i>A simple, fast and user-friendly alternative to 'find'.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://fedistar.net/) | `fedistar` | <i>Multi-column Fediverse client application for desktop</i> |
@@ -170,6 +193,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/spieglt/FlyingCarpet) | `flying-carpet` | <i>Send and receive files wirelessly over ad-hoc Wi-Fi without shared infrastructure.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://follow.is/) | `folo` | <i>Next-generation RSS reader and information browser.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://fooyin.org/) | `fooyin` | <i>A customisable music player</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://fortio.org/) | `fortio` | <i>Lightweight HTTP, gRPC, and TCP load-testing CLI with latency histograms.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://meetfranz.com/) | `franz` | <i>A messaging app for WhatsApp, Facebook Messenger, Slack, Telegram and many many more.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.freeplane.org/) | `freeplane` | <i>Free and open source mind mapping and information management software. Alternative to Xmind and Mindmeister. Written in Java.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://freeshow.app/) | `freeshow` | <i>A free and open-source presenter</i> |
@@ -184,14 +208,17 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/git-ecosystem/git-credential-manager) | `gcm` | <i>Git Credential Manager (GCM) is a secure Git credential helper built on .NET that runs on Windows, macOS, and Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/getnf/getnf) | `getnf` | <i>Easily install Nerd Fonts from the terminal.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://cli.github.com/) | `gh` | <i>GitHub CLI brings GitHub to your terminal. Free and open source.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/git-bug/git-bug) | `git-bug` | <i>Distributed, offline-first bug tracker stored directly in Git objects with a TUI.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://gitbutler.com/) | `git-butler` | <i>GitButler is the Git-backed change management tool for modern, AI coding workflows.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://git-cliff.org/) | `git-cliff` | <i>Highly customisable changelog generator based on Conventional Commits.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/dandavison/delta) | `git-delta` | <i>A syntax-highlighting pager for 'git', 'diff', and 'grep' output.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://git-lfs.com/) | `git-lfs` | <i>Git extension for versioning large binary files efficiently.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://abhinav.github.io/git-spice/) | `git-spice` | <i>CLI for creating, restacking, and submitting stacked Git branches and pull requests.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.git-town.com/) | `git-town` | <i>High-level Git workflow automation for branches and pull requests.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://desktop.github.com/) | `github-desktop` | <i>Simple collaboration from your desktop.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.gitkraken.com/git-client) | `gitkraken` | <i>Intuitive Git GUI & powerful Git CLI.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://docs.gitlab.com/runner/) | `gitlab-runner` | <i>Official runner for executing GitLab CI/CD pipeline jobs.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sigstore/gitsign) | `gitsign` | <i>Keyless OIDC Git commit and tag signing CLI powered by Sigstore.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.gitkraken.com/) | `gk` | <i>gk is GitKraken on the command line. It makes working across multiple repos easier with Workspaces, provides access to pull requests and issues from multiple services (GitHub, GitLab, Bitbucket, etc.), and seamlessly connects with GitKraken Client and GitLens in VS Code to visualize git information when you need it.</i> |
 | [<img src="../.github/gitlab.png" align="top" width="20" />](https://gitlab.com/gitlab-org/cli) | `glab` | <i>A GitLab CLI tool bringing GitLab to your command line</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/yuezk/GlobalProtect-openconnect) | `globalprotect-openconnect` | <i>GlobalProtect VPN desktop client powered by OpenConnect with SAML support.</i> |
@@ -211,6 +238,8 @@ cog.out(pretty_list)
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/arunsivaramanneo/GPU-Viewer) | `gpu-viewer` | <i>A front-end to glxinfo, vulkaninfo, clinfo and es2_info.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://grafana.com/) | `grafana` | <i>Open-source analytics, monitoring, and interactive visualisation platform.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://gram.liten.app/) | `gram` | <i>Code editor based on a community fork of Zed.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/anchore/grant) | `grant` | <i>Open-source licence compliance scanner for containers, filesystems, and SBOMs.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://granted.dev/) | `granted` | <i>CLI for assuming and switching between multiple cloud IAM roles easily.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/unknownskl/greenlight) | `greenlight-desktop` | <i>Open-source desktop client for Xbox Cloud Gaming and Xbox remote play.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://gridcoin.us/) | `gridcoinresearch-qt` | <i>An open source cryptocurrency that rewards volunteer computing through BOINC.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/gridcraft) | `gridcraft` | <i>Open-source native spreadsheet application in Rust.</i> |
@@ -220,20 +249,26 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/charmbracelet/gum) | `gum` | <i>Tool for building interactive, styled shell scripts.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://haguichi.net/) | `haguichi` | <i>Haguichi provides a user friendly GUI to control the Hamachi client on Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://handy.computer/) | `handy` | <i>A free, open source, and extensible speech-to-text application that works completely offline.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/hetznercloud/cli) | `hcloud-cli` | <i>Official command-line interface for managing Hetzner Cloud infrastructure.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://headlamp.dev/) | `headlamp` | <i>Extensible Kubernetes web and desktop user interface.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://headscale.net/) | `headscale` | <i>Open-source, self-hosted implementation of the Tailscale control server.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://headsetapp.co/) | `headset` | <i>A desktop music player powered by YouTube and Reddit.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://helio.fm/) | `helio-workstation` | <i>libre music composition software</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://helix-editor.com/) | `helix` | <i>Post-modern modal text editor with built-in Tree-sitter and LSP support.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://helm.sh/) | `helm` | <i>Package manager for defining, installing, and upgrading Kubernetes applications.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/norwoodj/helm-docs) | `helm-docs` | <i>Generates Markdown documentation automatically from Helm chart metadata.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.helmwave.app/) | `helmwave` | <i>Helmwave is helm3-native tool for deploying your Helm Charts.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://hermesone.org) | `hermes-desktop` | <i>Desktop Companion for Hermes Agent</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://heroicgameslauncher.com/) | `heroic` | <i>An Open Source GOG and Epic games launcher.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/hexyl) | `hexyl` | <i>Command-line hex viewer with coloured output for different byte categories.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/rhysd/hgrep) | `hgrep` | <i>Human-friendly code search CLI displaying syntax-highlighted match context.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://hoppscotch.io/) | `hoppscotch` | <i>Open-source API development ecosystem desktop client.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://html-to-markdown.com/) | `html2markdown` | <i>Command-line tool for converting HTML documents into clean Markdown.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/kimono-koans/httm) | `httm` | <i>Interactive CLI and TUI snapshot explorer for ZFS, Btrfs, NILFS2, and Restic.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://httptoolkit.com/) | `httptoolkit` | <i>Intercept, inspect and rewrite HTTP(S) traffic for debugging, testing and development.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://hue-jackman.wimpys.world/) | `hue-jackman` | <i>Razer Wolverine V2 Chroma RGB control for Linux. Hijack the hues, bub 🎮</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://gohugo.io/) | `hugo` | <i>Open-source static site generator.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/blacknon/hwatch) | `hwatch` | <i>Modern Rust alternative to watch with a scrollable TUI, diff mode, and history.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://hydralauncher.gg/) | `hydralauncher` | <i>Hydra is a game launcher that allows you to download, play, track your stats and manage your games all in one place.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://hyper.is/) | `hyper` | <i>A terminal built on web technologies.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/hyperfine) | `hyperfine` | <i>A command-line benchmarking tool</i> |
@@ -243,8 +278,10 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/mkrueger/icy_tools/blob/master/crates/icy_draw/README.md) | `icy-draw` | <i>An ANSI/ASCII art editor with support for multiple character sets and file formats.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/mkrueger/icy_tools/blob/master/crates/icy_term/README.md) | `icy-term` | <i>A BBS terminal that supports Telnet, SSH, ANSI, Avatar, PETSCII and more.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/mkrueger/icy_tools/blob/master/crates/icy_view/README.md) | `icy-view` | <i>A viewer for ANSI, ASCII, and other BBS-era art file formats.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://www.inspektor-gadget.io/) | `ig` | <i>CNCF eBPF CLI for debugging and tracing Linux containers and Kubernetes.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/igdmapps/igdm) | `igdm` | <i>Continue your Instagram direct messages from your phone to your desktop.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://imhex.werwolv.net/) | `imhex` | <i>A Hex Editor for Reverse Engineers, Programmers and people who value their retinas when working at 3 AM.</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://linuxcontainers.org/incus/) | `incus-client` | <i>Command-line client for managing remote Incus system containers and virtual machines.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://yktoo.com/en/software/sound-switcher-indicator) | `indicator-sound-switcher` | <i>Sound input/output selector indicator for Linux.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://infisical.com/) | `infisical` | <i>Command-line interface for the Infisical open-source secret management platform.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.influxdata.com/products/influxdb-overview/) | `influxdb` | <i>Scalable datastore for metrics, events, and real-time analytics.</i> |
@@ -265,6 +302,7 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://jami.net/) | `jami` | <i>Share, freely and privately.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.jan.ai/) | `jan` | <i>An open source alternative to ChatGPT that runs 100% offline on your computer</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/kellyjonbrazil/jc) | `jc` | <i>JSON CLI output utility</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/kellyjonbrazil/jello) | `jello` | <i>CLI filter for JSON and JSON Lines using standard Python expression syntax.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://jellyfin.org/) | `jellyfin` | <i>The Free Software Media System.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://jellyfin.org) | `jellyfin-media-player` | <i>Jellyfin Media Player is a desktop client using jellyfin-web with embedded MPV player for the Jellyfin Media Server.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/hvdwolf/jExifToolGUI) | `jexiftoolgui` | <i>jExifToolGUI is a multi-platform java/Swing graphical frontend for the excellent command-line ExifTool application by Phil Harvey</i> |
@@ -273,10 +311,14 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://linuxmatters.sh/jive/visualiser/) | `jive-visualiser` | <i>Spin your podcast .wav into a groovy MP4 visualiser with spring-driven real-time audio frequencies ✨</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://linuxmatters.sh/jive/vocals/) | `jive-vocals` | <i>Raw microphone recordings into broadcast-ready audio in one command. No configuration, and no surprises 🗣️</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/laurent22/joplin) | `joplin` | <i>Privacy-focused note taking app with sync capabilities for Windows, macOS, Linux, Android and iOS.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/hedhyw/json-log-viewer) | `json-log-viewer` | <i>Interactive TUI for browsing, filtering, and inspecting structured JSON logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/open-cli-collective/atlassian-cli) | `jtk` | <i>Command-line interface for Jira Cloud issues, sprints, boards, and dashboards.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/gsamokovarov/jump) | `jump` | <i>Frecency-based directory jumper with fuzzy matching for Bash, Zsh, and Fish.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/jupyterlab/jupyterlab-desktop) | `jupyterlab-desktop` | <i>JupyterLab desktop application, based on Electron</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://k6.io/) | `k6` | <i>Modern load testing tool for engineering teams.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://k8sgpt.ai/) | `k8sgpt` | <i>Kubernetes cluster diagnostic and triage scanner CLI.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://k9scli.io/) | `k9s` | <i>K9s is a terminal based UI to interact with your Kubernetes clusters.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://deviceinsight.github.io/kafkactl/) | `kafkactl` | <i>Feature-rich CLI for managing Apache Kafka topics, consumer groups, and ACLs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://kando.menu/) | `kando` | <i>Cross-platform pie menu launcher for fast desktop actions.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.kanriapp.com/) | `kanri` | <i>Modern offline-first Kanban board desktop application.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/influxdata/kapacitor) | `kapacitor` | <i>Open source framework for processing, monitoring, and alerting on time series data.</i> |
@@ -290,13 +332,19 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://kopia.io/) | `kopia-ui` | <i>Cross-platform backup tool for Windows, macOS & Linux with fast, incremental backups, client-side end-to-end encryption, compression and data deduplication.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://koreader.rocks/) | `koreader` | <i>KOReader is a document viewer for E Ink devices. </i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/QuantumKish16/Kotatsu-Desktop) | `kotatsu-desktop` | <i>Desktop manga reader port of Kotatsu-Redo built with Kotlin and Compose Multiplatform.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://kpt.dev/) | `kpt` | <i>Package-centric toolchain CLI for customising and applying Kubernetes configurations.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://keystore-explorer.org/) | `kse` | <i>GUI app to manage SSL certificates and keys.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ksnip/ksnip) | `ksnip` | <i>Cross-platform screenshot and annotation tool.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/jonas-grgt/ktea) | `ktea` | <i>Interactive TUI client for inspecting and managing Apache Kafka clusters.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/aquasecurity/kube-bench) | `kube-bench` | <i>Checks whether Kubernetes clusters are deployed securely against the CIS Benchmark.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://kubecolor.github.io/) | `kubecolor` | <i>Drop-in kubectl wrapper that colourises Kubernetes command output.</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://kubernetes.io/docs/reference/kubectl/) | `kubectl` | <i>Official command-line tool for controlling Kubernetes clusters.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://kubescape.io/) | `kubescape` | <i>Open-source Kubernetes security platform for risk analysis and compliance.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.waterfox.net/) | `kwaterfoxhelper` | <i>Waterfox gives you a sane way to browse the web. Built with you, the user, in mind.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/snoack/labelprinter-vc500w) | `labelprinter-vc500w` | <i>Command-line driver for Brother VC-500W label printers</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ilya-zlobintsev/LACT) | `lact` | <i>Linux GPU Configuration And Monitoring Tool</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pkg.go.dev/github.com/Lifailon/lazyjournal) | `lazyjournal` | <i>Terminal user interface for viewing logs from system and containers with support for log highlighting and several filtering modes.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/rshelekhov/lazymake) | `lazymake` | <i>Interactive TUI for browsing, previewing, and running Makefile targets.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://evilmartians.github.io/lefthook/) | `lefthook` | <i>Fast and powerful polyglot Git hooks manager.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://legcord.app/) | `legcord` | <i>Custom Discord client designed to enhance performance, privacy, and themes.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://dheerajshenoy.github.io/lektra) | `lektra` | <i>High-performance document and image viewer that prioritizes screen space and control.</i> |
@@ -310,19 +358,24 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.linux-assistant.org/) | `linux-assistant` | <i>A daily linux helper with powerful integrated search, routines checks and administrative tasks.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://codeberg.org/psygreg/linuxtoys) | `linuxtoys` | <i>A collection of tools for Linux in a user-friendly way.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://butterfly.linwood.dev/) | `linwood-butterfly` | <i>Open-source cross-platform vector note-taking and drawing application.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://litestream.io/) | `litestream` | <i>Streaming SQLite backup and replication CLI targeting S3-compatible storage.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://obdev.at/products/littlesnitch-linux) | `littlesnitch` | <i>Little Snitch for Linux monitors outgoing network connections and lets you decide which applications are allowed to connect to the internet.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/chaqchase/lla) | `lla` | <i>High-performance modern ls replacement with tree, table, and plugin views.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/localsend/localsend) | `localsend` | <i>An open source cross-platform alternative to AirDrop</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://grafana.com/oss/loki) | `logcli` | <i>Official command-line client for querying and tailing Grafana Loki logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/gavindi/lookout) | `lookout` | <i>A native GNOME client for mail, calendars, contacts, and tasks.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Chaos-Tic/Lorenz) | `lorenz` | <i>Drag a file and pick a radial wheel to convert, edit or act on it, all locally.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Peltoche/lsd) | `lsd` | <i>The next gen 'ls' command.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://ludo.libretro.com/) | `ludo` | <i>A minimalist frontend for emulators.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://proton.me/lumo) | `lumo` | <i>Private AI with zero-access encryption and no server-side logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://lutris.net/) | `lutris` | <i>Open Gaming Platform.</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://cisofy.com/lynis/) | `lynis` | <i>Security auditing, system hardening, and compliance scanner CLI for Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getmailspring.com/) | `mailspring` | <i>Boost your productivity and send better email with the best mail client.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](http://www.theologeek.ch/manuskript) | `manuskript` | <i>A open-source tool for writers</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.marktext.cc/) | `marktext` | <i>A simple and elegant markdown editor</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://code-industry.net/free-pdf-editor/) | `master-pdf-editor-5` | <i>Edit PDF files in Linux. It enables you to create, edit, view and print interactive PDF documents.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://mattermost.com/) | `mattermost-desktop` | <i>Open Source platform for developer collaboration.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/benjajaja/mdfried) | `mdfried` | <i>Terminal Markdown viewer rendering inline graphics and scalable headings.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/mapitman/mdview) | `mdview` | <i>A command line utility to format markdown and launch the resulting HTML file in the default web browser.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/mhogomchungu/media-downloader) | `media-downloader` | <i>A Qt/C++ based GUI frontend to multiple CLI based tools that deal with downloading online media. yt-dlp CLI tool is the default supported tool and other tools can be added.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://mediaarea.net/en/MediaInfo) | `mediainfo` | <i>Displays technical and tag metadata for video and audio files.</i> |
@@ -341,6 +394,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://minikube.sigs.k8s.io/) | `minikube` | <i>minikube quickly sets up a local Kubernetes cluster on macOS, Linux, and Windows.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://mise.jdx.dev/) | `mise` | <i>mise is a development environment setup tool.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://misterdownloadmanager.com/) | `misterdownloadmanager` | <i>Open-source download manager written in Rust, with browser extensions and a CLI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://mitos.computer/) | `mitos` | <i>Modal terminal text editor with built-in Tree-sitter and LSP support.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://mkvtoolnix.download/) | `mkvtoolnix` | <i>Tools to create, alter, inspect, and remux Matroska (MKV) files.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://modrinth.com/app) | `modrinth-app` | <i>Open-source Minecraft launcher and modpack manager.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.mongodb.com/products/tools/compass) | `mongodb-compass` | <i>Interactive graphical user interface for querying, aggregating, and analysing MongoDB data.</i> |
@@ -348,11 +402,13 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://motrix.app/) | `motrix` | <i>A full-featured download manager.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/SoongNoonien/mpdevil) | `mpdevil` | <i>A simple music browser for MPD.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ChrisLauinger77/mpris-miniplayer) | `mpris-miniplayer` | <i>A compact GTK4/libadwaita controller for MPRIS-compatible Linux media players.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/EdJoPaTo/mqttui) | `mqttui` | <i>Fast Rust TUI and CLI for subscribing to and publishing MQTT broker topics.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/emqx/MQTTX/) | `mqttx` | <i>A Powerful and All-in-One MQTT 5.0 client toolbox for Desktop, CLI and WebSocket.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://agam778.github.io/MS-365-Electron/) | `ms-365-electron` | <i>An Unofficial Microsoft Office 365 Desktop Client made with Electron.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.mucommander.com/) | `mucommander` | <i>a lightweight, cross-platform file manager</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://mullvad.net/en/browser) | `mullvad-browser` | <i>TOR-based browser designed to minimize tracking and fingerprints.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://mullvad.net/) | `mullvad-vpn` | <i>VPN Service based in Sweden that does not collect user data.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/lindell/multi-gitter) | `multi-gitter` | <i>Run scripted updates and open pull requests across multiple Git repositories at once.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://multimc.org/) | `multimc` | <i>A custom launcher for Minecraft that allows you to easily manage multiple installations of Minecraft at once.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://museeks.io/) | `museeks` | <i>A simple, clean and cross-platform music player</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://musicplayerplus.dev) | `musicplayerplus` | <i>Music server, player, and services management system.</i> |
@@ -360,6 +416,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/snoack/mypass) | `mypass` | <i>A secure password manager that can be used conveniently from the command line.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://gitlab.com/volian/nala) | `nala` | <i>Commandline frontend for the APT package manager for Ubuntu 22.04 / Debian Sid and newer.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.naps2.com/) | `naps2` | <i>Simple and powerful document scanning application</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/nats-io/natscli) | `natscli` | <i>Official command-line interface for NATS messaging and JetStream streams.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.navidrome.org) | `navidrome` | <i>Your personal streaming service</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/thtbee/nectarlink) | `nectarlink` | <i>Notifications, messages, calls, clipboard, files, and screen mirroring between Android and Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://matsuridayo.github.io/) | `nekoray` | <i>Qt based cross-platform GUI proxy configuration manager (backend: v2ray / sing-box)</i> |
@@ -384,14 +441,17 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/binwiederhier/ntfy/) | `ntfy` | <i>ntfy lets you send push notifications to your phone or desktop via scripts from any computer, using simple HTTP PUT or POST requests</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://nuclearplayer.com/) | `nuclear` | <i>Streaming music player that finds free music for you.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://numbat.dev/) | `numbat` | <i>A statically typed programming language for scientific computations with first class support for physical dimensions and units</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://www.nushell.sh/) | `nushell` | <i>Structured-data shell that treats command pipelines as typed tables.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://nyala.wimpys.world/) | `nyala` | <i>A browser for the terminal 🦌</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://nym.com/) | `nym-vpn-app` | <i>Privacy-focused VPN application.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://www.oasdiff.com/) | `oasdiff` | <i>OpenAPI specification diff and breaking-change detection CLI.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Katon17/obrol-wa) | `obrol` | <i>Native GTK3 WhatsApp desktop client powered by whatsmeow.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/muesli/obs-cli) | `obs-cli` | <i>OBS-cli is a command-line remote control for OBS.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://obsproject.com/) | `obs-studio` | <i>Free and open source software for video recording and live streaming.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://obsidian.md/) | `obsidian` | <i>A powerful knowledge base on top of a local folder of plain text Markdown files.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.ocenaudio.com/) | `ocenaudio` | <i>Easy, fast and powerful audio editor.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/woelper/oculante) | `oculante` | <i>A fast and simple image viewer / editor for many operating systems</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ivankovic/omnidiff) | `omnidiff` | <i>Fast structural diff CLI for comparing files and structured data.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://abraunegg.github.io/) | `onedrive` | <i>A free Microsoft OneDrive Client that seamlessly supports OneDrive Personal, OneDrive for Business, OneDrive for Office365, and SharePoint Libraries.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/jstaf/onedriver) | `onedriver` | <i>A native Linux filesystem for Microsoft Onedrive.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/o2sh/onefetch) | `onefetch` | <i>A command-line Git information tool written in Rust that displays project information and code statistics for a local Git repository directly to your terminal working entirely offline.</i> |
@@ -411,6 +471,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://osquery.io/) | `osquery` | <i>SQL-powered operating system instrumentation, monitoring, and analytics framework.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://noborus.github.io/ov) | `ov` | <i>ov is a feature rich terminal pager.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/oxipng/oxipng) | `oxipng` | <i>Multithreaded lossless PNG image optimiser written in Rust.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/mrjackwills/oxker) | `oxker` | <i>Lightweight Rust TUI for viewing and managing Docker containers and logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.corifeus.com/onenote) | `p3x-onenote` | <i>A Linux compatible version of OneNote.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.packer.io/) | `packer` | <i>Builds automated machine images from a single source configuration.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pandoc.org/) | `pandoc` | <i>A universal document converter.</i> |
@@ -418,6 +479,7 @@ cog.out(pretty_list)
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) | `papirus-icon-theme` | <i>A free and open source SVG icon theme for Linux. Papirus weaves a beautiful visual cohesiveness over an ever-growing coverage of icons.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://paseo.sh/) | `paseo` | <i>Orchestrate multiple coding agents from desktop and mobile.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/pastel) | `pastel` | <i>Command-line tool to generate, analyse, convert, and manipulate colours.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://codeberg.org/iff/pay-respects) | `pay-respects` | <i>Fast Rust command-correction and command-not-found helper for the shell.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/pdfcraft) | `pdfcraft` | <i>Read, comment, fill and sign, organize, combine, split, redact and protect PDFs in a fast native app.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pdfsam.org/) | `pdfsam-basic` | <i>PDFsam (PDF Split And Merge) Basic is a free and open source, multi-platform software designed to extract pages, split, merge, mix and rotate PDF files.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pdfsam.org/) | `pdfsam-visual` | <i>PDFsam Visual is a powerful tool to visually combine PDF files, rearrange pages, compress, extract or delete pages, split, merge, rotate, encrypt, decrypt, repair, resize pages, extract text, convert to grayscale, crop PDF files.</i> |
@@ -425,15 +487,19 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://pencil.evolus.vn/) | `pencil` | <i>Open-source GUI prototyping and diagramming tool.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://edelmarschneider.github.io/permark/) | `per-mark` | <i>A Markdown app to read and review what your AI agents write</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/knqyf263/pet) | `pet` | <i>A Simple Command-line Snippet Manager</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/lesovsky/pgcenter) | `pgcenter` | <i>Top-like terminal monitor and CLI for real-time PostgreSQL troubleshooting.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/pgplex/pgschema) | `pgschema` | <i>Declarative PostgreSQL schema diff and migration CLI.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/photocraft) | `photocraft` | <i>Open-source layer-based photo and PSD editor with GPU compositing.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://molunerfinn.com/PicGo/) | `picgo` | <i>Desktop utility for uploading images to cloud storage and copying links.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Picocrypt-NG/Picocrypt-NG/) | `picocrypt-ng` | <i>A very small, very simple, yet very secure encryption tool.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pixieditor.net/) | `pixieditor` | <i>Universal 2D Graphics Editor</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://plakar.io/) | `plakar` | <i>Modern encrypted, deduplicated, snapshot-based backup CLI in Go.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.plex.tv/) | `plexmediaserver` | <i>Stream Movies and TV Shows.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/six-ddc/plow) | `plow` | <i>A high-performance HTTP benchmarking tool with real-time web UI and terminal displaying</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://polychromatic.app/) | `polychromatic` | <i>Frontend for OpenRazer that enables Razer devices to control lighting effects and more.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://roldanjr.github.io/pomatez/) | `pomatez` | <i>A pomodoro timer</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://concentre.org) | `pomodorolm` | <i>A simple yet powerful focus and pomodoro timer (formerly Pomodorolm).</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/charmbracelet/pop) | `pop` | <i>Terminal email composer and sender TUI and CLI from Charmbracelet.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://popamp.app/) | `popamp` | <i>Winamp-style desktop music player written in Rust with vector and .wsz skin support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://safing.io/portmaster/) | `portmaster` | <i>Portmaster is a free and open-source application that puts you back in charge over all your computer's network connections.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.microsoft.com/powershell/) | `powershell` | <i>Cross-platform automation and configuration tool/framework and optimized for dealing with structured data.</i> |
@@ -444,19 +510,26 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://proton.me/pass) | `proton-pass` | <i>Free password manager with identity protection.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://protonvpn.com/) | `proton-vpn-gnome-desktop` | <i>High-speed Swiss VPN that safeguards your privacy.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://proton.me/mail/bridge) | `protonmail-bridge` | <i>Proton Mail Bridge adds end-to-end encryption to popular email apps, including Outlook, Thunderbird, and Apple Mail.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://planetscale.com/cli) | `pscale` | <i>Official CLI for PlanetScale database branching, deploy requests, and shell access.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://getpublii.com/) | `publii` | <i>A free and open-source publishing platform that makes creating static websites fast and hassle-free, even for beginners.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pulsar-edit.dev/) | `pulsar` | <i>A Community-led Hyper-Hackable Text Editor</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://maplemedia.io/apps/) | `pulse-sms` | <i>A desktop client for Pulse SMS</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/natesales/q) | `q` | <i>Compact DNS diagnostic CLI supporting UDP, TCP, DoT, DoH, DoQ, and DNSSEC.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.qownnotes.org) | `qownnotes` | <i>Free open source plain-text file markdown note-taking with Nextcloud / ownCloud integration.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://qrcp.sh/) | `qrcp` | <i>Transfer files over local Wi-Fi from the terminal by scanning a QR code.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://quarto.org/) | `quarto` | <i>Quarto - an open-source scientific and technical publishing system built on Pandoc</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://quickemu.wimpys.world/) | `quickemu` | <i>Quickly create and run optimised Windows, macOS and Linux virtual machines.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/quickemu-project/quickgui) | `quickgui` | <i>A Flutter frontend for Quickemu.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Zarestia-Dev/rclone-manager) | `r-clone-manager` | <i>A cross-platform GUI for managing rclone remotes.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Martichou/rquickshare) | `r-quick-share` | <i>Rust implementation of NearbyShare/QuickShare from Android for Linux and macOS.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ebkr/r2modmanPlus) | `r2modman` | <i>Simple and easy-to-use mod manager for games using Thunderstore.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://www.rabbitmq.com/docs/management-cli) | `rabbitmqadmin` | <i>Official Rust CLI for managing RabbitMQ queues, exchanges, and vhosts over HTTP.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://age-encryption.org/v1) | `rage` | <i>Modern Rust implementation of the age file-encryption CLI specification.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://railway.com/) | `railwayapp` | <i>Official command-line interface for deploying and managing Railway services.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://raindrop.io/) | `raindrop.io` | <i>All-in-one bookmark manager desktop application.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rambox.app/) | `rambox` | <i>Workspace simplifier.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/CyberTimon/RapidRAW) | `rapid-raw` | <i>A beautiful, non-destructive, and GPU-accelerated RAW image editor built with performance in mind.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://rat-commander.com/) | `rat-commander` | <i>Dual-pane TUI file manager inspired by Midnight Commander.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rclone.org/) | `rclone` | <i>Syncs your files to cloud storage.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rcloneui.com/) | `rclone-ui` | <i>The cross-platform desktop GUI for rclone & S3.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://rcloneview.com/) | `rcloneview` | <i>The ultimate GUI for cloud data sync and file management.</i> |
@@ -465,6 +538,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://rescuezilla.com/) | `rescuezilla` | <i>Easy-to-use disk imaging and backup GUI compatible with Clonezilla.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.resilio.com/) | `resilio-sync` | <i>Fast, reliable, and simple file sync and share solution, powered by P2P technology</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://www.retroarch.com/) | `retroarch` | <i>RetroArch is a frontend for emulators, game engines and media players.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://revdiff.com/) | `revdiff` | <i>Terminal UI for reviewing Git diffs and files with inline review comments.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/akivajp/rigtop) | `rigtop` | <i>System monitor for workstations, laptops and NAS with a terminal UI and a native GUI.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rioterm.com/) | `rioterm` | <i>Hardware-accelerated GPU terminal emulator written in Rust.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/BurntSushi/ripgrep) | `ripgrep` | <i>ripgrep recursively searches directories for a regex pattern while respecting your gitignore</i> |
@@ -474,10 +548,14 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co) | `rstudio-server` | <i>Professional software for data science teams.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/totoshko88/RustConn) | `rustconn` | <i>A modern connection manager for SSH, RDP, VNC, SPICE, and other remote connection protocols.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rustdesk.com/) | `rustdesk` | <i>Open source virtual / remote desktop infrastructure for everyone!</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/domcyrus/rustnet) | `rustnet-monitor` | <i>Real-time Rust terminal network monitor TUI with per-connection bandwidth and DPI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ms-jpq/sad) | `sad` | <i>Interactive batch search-and-replace CLI pairing regex edits with live diff previews.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://slgobinath.github.io/SafeEyes/) | `safeeyes` | <i>Protects your eyes from strain with configurable break reminders.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://cli.scaleway.com/) | `scaleway-cli` | <i>Official command-line interface for managing Scaleway cloud resources.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://schildi.chat/) | `schildichat-desktop` | <i>SchildiChat is a feature-rich messenger for Matrix based on Element with some extras and tweaks.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.sejda.com/) | `sejda-desktop` | <i>Easy, pleasant and productive PDF editor.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ubuntuegor/sendworm) | `sendworm` | <i>Cross-platform desktop app to share files using Magic Wormhole.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/joshmedeski/sesh) | `sesh` | <i>Smart tmux session manager integrating zoxide directories and Git worktrees.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getsession.org/) | `session-desktop` | <i>Session is an end-to-end encrypted messenger that minimises sensitive metadata.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.shutterencoder.com/) | `shutter-encoder` | <i>Professional video, audio and image conversion and encoding tool.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://sidra.wimpys.world) | `sidra` | <i>An elegant Apple Music desktop client for Linux, macOS and Windows. No frippery, just quality 🍎</i> |
@@ -486,6 +564,9 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://simplenote.com/) | `simplenote` | <i>The simplest way to keep notes.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://simplex.chat/) | `simplex` | <i>Private messenger with no user identifiers, end-to-end encrypted chats, calls and file transfers.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://b3log.org/siyuan) | `siyuan` | <i>A privacy-first, self-hosted, fully open source personal knowledge management software, written in typescript and golang.</i> |
+| [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/charmbracelet/skate) | `skate` | <i>Personal encrypted key-value store CLI from Charmbracelet.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/skeema/skeema) | `skeema` | <i>Declarative schema management and migration CLI for MySQL and MariaDB.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/skim-rs/skim) | `skim` | <i>General-purpose interactive fuzzy finder written in Rust.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://basswaves.github.io/skrin/) | `skrin` | <i>Open-source local media library and video player (formerly Kinema).</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://slack.com/) | `slack-desktop` | <i>One platform for your team and your work.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/rusq/slackdump/) | `slackdump` | <i>Save or export your private and public Slack messages, threads, files, and users locally without admin privileges.</i> |
@@ -493,12 +574,14 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/popey/slomore) | `slomore` | <i>A custom pager that outputs lines with a delay, allowing control over pacing.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.syntevo.com/) | `smartgit` | <i>A graphical Git client with support for pull requests for GitHub and Bitbucket.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/GyulyVGC/sniffnet) | `sniffnet` | <i>Application to comfortably monitor your network traffic.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/karol-broda/snitch) | `snitch` | <i>Interactive TUI and clean CLI alternative to ss and netstat for inspecting sockets.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.softmaker.com/en/softmaker-office) | `softmaker-office-2021` | <i>Create impressive documents with ease.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/marin-m/SongRec) | `songrec` | <i>This app is used to recognise songs and audios around us.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getsops.io/) | `sops` | <i>Simple and flexible editor for encrypted configuration files.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.speedtest.net/) | `speedtest` | <i>Official Linux-native Speedtest application backed by Ookla</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.spotify.com/) | `spotify-client` | <i>Millions of songs and podcasts.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://spotube.krtirtho.dev/) | `spotube` | <i>An Open Source Spotify Client for every platform</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://sq.io/) | `sq` | <i>Unified CLI to inspect, query, diff, and convert SQL databases, CSV, JSON, and Excel.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/mfat/sshpilot) | `sshpilot` | <i>User-friendly, cross-platform SSH connection manager</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://standardnotes.com) | `standard-notes` | <i>Standard Notes is an end-to-end encrypted note-taking app for digitalists and professionals. Capture your notes, files, and life’s work all in one secure place.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://ilius.github.io/starcal/) | `starcal3` | <i>A full-featured international calendar written in Python.</i> |
@@ -506,25 +589,31 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://steamgriddb.github.io/steam-rom-manager/) | `steam-rom-manager` | <i>Adds non-Steam games and ROMs with artwork directly into Steam.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://steampipe.io/) | `steampipe` | <i>Zero-ETL, infinite possibilities. Live query APIs, code & more with SQL. No DB required.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://smallstep.com/cli/) | `step-cli` | <i>Zero trust swiss army knife for X.509 certificates, OAuth, OIDC, and JWTs.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://stacked-git.github.io/) | `stgit` | <i>Manage mutable patch stacks cleanly on top of Git commits.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://stirlingpdf.com/) | `stirling-pdf` | <i>Locally-hosted web application that allows you to perform various operations on PDF files</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://www.strawberrymusicplayer.org/) | `strawberry` | <i>Music player and music collection organizer aimed at music collectors and audiophiles.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ChrisLauinger77/stream-gui-rs) | `stream-gui-rs` | <i>A native desktop application for browsing Twitch and watching live streams through Streamlink.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://stream-sprout.wimpys.world/) | `stream-sprout` | <i>Restream a video source to multiple destinations such as Twitch, YouTube, Owncast and Peertube 📡</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://hovancik.net/stretchly/) | `stretchly` | <i>Cross-platform break time reminder application for healthy work habits.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.stripe.com/stripe-cli) | `stripe` | <i>Official command-line tool to build, test, and manage Stripe integrations.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/abhimanyu003/sttr) | `sttr` | <i>Interactive CLI for string encoding, hashing, case conversion, and JSON or YAML formatting.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.sublimemerge.com/) | `sublime-merge` | <i>Git Client, done Sublime.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.sublimetext.com/) | `sublime-text` | <i>Text Editing, Done Right.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://docs.lizardbyte.dev/projects/sunshine/) | `sunshine` | <i>Sunshine is a Gamestream host for Moonlight.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://supabase.com/docs/reference/cli/about) | `supabase` | <i>Official CLI for local Supabase development, migrations, and edge functions.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://super-productivity.com/) | `superproductivity` | <i>An advanced todo list app with timeboxing and time tracking capabilities that supports importing tasks from your calendar, Jira, GitHub and others</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://surfshark.com/) | `surfshark` | <i>Award-winning VPN service.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Suwayomi/Suwayomi-Server) | `suwayomi-server` | <i>A free and open source manga reader server that runs extensions built for Tachiyomi.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/caarlos0/svu) | `svu` | <i>Semantic Version Utility CLI for computing the next SemVer tag from Git commits.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/anchore/syft) | `syft` | <i>CLI tool and library for generating a Software Bill of Materials from container images and filesystems.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://syncthing.net/) | `syncthing` | <i>Continuous file synchronization program.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.synology.com/dsm/feature/drive) | `synology-drive` | <i>Desktop sync client for Synology Drive on Synology NAS</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/hakandundar34coding/system-monitoring-center) | `system-monitoring-center` | <i>Multi-featured system monitor.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/rgwood/systemctl-tui) | `systemctl-tui` | <i>Fast Rust TUI for inspecting systemd services, unit files, and journal logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/matheus-git/systemd-manager-tui) | `systemd-manager-tui` | <i>A program for managing systemd services through a TUI (Terminal User Interfaces).</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://t3.codes/) | `t3code` | <i>Open-source desktop GUI for coding agents.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://tabby.sh/) | `tabby-terminal` | <i>A terminal for the modern age</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/shshemi/tabiew) | `tabiew` | <i>Fast Rust TUI for viewing and SQL-querying CSV, Parquet, JSON, Excel, and SQLite files.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://tableplus.com/) | `tableplus` | <i>Modern, native graphical client for relational and NoSQL databases.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.tagspaces.org/) | `tagspaces` | <i>Offline-first file manager, note organiser, and personal knowledge manager.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://tailscale.com/tailcat) | `tailcat` | <i>Like netcat, but over Tailscale's data plane, without Tailscale's control plane.</i> |
@@ -537,14 +626,20 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://anuzsystems.vercel.app/apps/linux-taskmanager/) | `taskmonitor` | <i>Task manager for Linux with processes, performance graphs, services, startup apps and users.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://tblock.me/) | `tblock` | <i>Free and open-source system-wide ad-blocker using the hosts file.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://codeberg.org/tblock/tblock-gui) | `tblock-gui` | <i>Graphical user interface for the TBlock system-wide ad-blocker.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/k1LoW/tbls) | `tbls` | <i>CI-friendly CLI that documents relational database schemas as Markdown and ER diagrams.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/pouriyajamshidi/tcping) | `tcping` | <i>Focused TCP ping CLI for checking port reachability and RTT latency statistics.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/IsmaelMartinez/teams-for-linux) | `teams-for-linux` | <i>unofficial Microsoft Teams for LInux</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.teamviewer.com/) | `teamviewer` | <i>The Remote Desktop Software.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/greymd/teip) | `teip` | <i>Masking tape to help commands "do one thing well"</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/influxdata/telegraf) | `telegraf` | <i>The plugin-driven server agent for collecting & reporting metrics.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/alexpasmantier/television) | `television` | <i>A cross-platform, fast and extensible general purpose fuzzy finder TUI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://tofuutils.github.io/tenv/) | `tenv` | <i>Version manager CLI for OpenTofu, Terraform, Terragrunt, and Atmos.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://termide.github.io/) | `termide` | <i>Single-binary terminal workspace combining an LSP code editor, file manager, and Git client.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://termius.com/) | `termius-app` | <i>SSH, SFTP, MOSH, telnet and serial client. Connect with one click from any mobile and desktop device. No re-entering IP addresses, ports, and passwords.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://termix.site/) | `termix` | <i>Open-source self-hosted all-in-one server management platform.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://termscp.rs/) | `termscp` | <i>Feature-rich TUI file transfer client supporting SFTP, SCP, FTP, S3, SMB, and WebDAV.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.terraform.io/) | `terraform` | <i>Automate Infrastructure on Any Cloud.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://terramate.io/) | `terramate` | <i>Stack orchestration and code generation CLI for Terraform and OpenTofu.</i> |
 | [<img src="../.github/gitlab.png" align="top" width="20" />](https://terratactician-expandoria.codeberg.page/) | `terratactician-expandoria` | <i>A hexgon build up game. It is your time to shine. Can you meet the ever-growing resource requirements and expand your hexagon world?</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/surakin/tesseract) | `tesseract-matrix` | <i>Matrix client built on the Matrix Rust SDK.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://tug.org/texworks/) | `texworks` | <i>Lowering the entry barrier to the TeX world.</i> |
@@ -553,6 +648,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://thorium.rocks/) | `thorium-browser` | <i>Faster Chromium browser.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://ticktick.com/home) | `ticktick` | <i>TickTick is a powerful to-do & task management app with seamless cloud synchronization across all your devices.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Mastermindzh/tidal-hifi) | `tidal-hifi` | <i>Web version of listen.tidal.com running in Wlectron with hifi support thanks to widevine.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/alexhallam/tv) | `tidy-viewer` | <i>Fast Rust CLI CSV pretty-printer with column alignment and type-aware colouring.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://tinygo.org/) | `tinygo` | <i>A Go Compiler For Small Places.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.tixati.com/) | `tixati` | <i>A New and Powerful P2P System.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/tldr-pages/tlrc) | `tlrc` | <i>A tldr client written in Rust with interactive mode and shell completions.</i> |
@@ -571,6 +667,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://aquasecurity.github.io/trivy/) | `trivy` | <i>A simple and comprehensive vulnerability/misconfiguration/secret scanner for containers and other artifacts.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://turaai.net/) | `tura-gui` | <i>An open-source, local-first AI coding agent that works with existing AI subscriptions and coding tools.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/cyanide-burnout/TurboJedi) | `turbojedi` | <i>Turbo Vision viewer of the systemd journal</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://rliebz.github.io/tusk/) | `tusk` | <i>YAML-configured CLI task runner supporting typed flags and subcommands.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/benapetr/TuxManager) | `tux-manager` | <i>Linux system monitor inspired by Windows Task Manager</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/helge17/tuxguitar) | `tuxguitar` | <i>Multitrack guitar tablature editor and player.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.twingate.com/) | `twingate` | <i>Zero Trust network access client for connecting to private resources.</i> |
@@ -593,6 +690,7 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.virtualbox.org/) | `virtualbox-7.1` | <i>VirtualBox 7.1 is a general-purpose full virtualizer for x86 hardware, targeted at server, desktop and embedded use.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.virtualbox.org/) | `virtualbox-7.2` | <i>VirtualBox 7.2 is a general-purpose full virtualizer for x86 hardware, targeted at server, desktop and embedded use.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://vivaldi.com/) | `vivaldi-stable` | <i>The most feature-packaged, customisable browser.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/vivid) | `vivid` | <i>Themeable LS_COLORS generator with a comprehensive file-type database.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://voxtype.io) | `voxtype` | <i>Voice-to-text for Linux (Whisper, Parakeet)</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://www.hamrick.com/) | `vuescan` | <i>Scanner Software that supports over 6500 scanners.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://axel10.github.io/vynody_site/) | `vynody` | <i>Cross-platform local music player with synced lyrics and audio tag editor.</i> |
@@ -622,6 +720,8 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://wonkey.wimpys.world/) | `wonkey` | <i>Macropad configuration tool for Linux. One key, to rule them all 1️⃣</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/wordcraft) | `wordcraft` | <i>Open-source native word processor with DOCX, ODT, RTF, Markdown, and PDF export support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://workflowy.com/) | `workflowy` | <i>Minimalist infinite nested list outliner for notes and projects.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/satococoa/wtp) | `wtp` | <i>Fast CLI for creating, switching, and cleaning up Git worktrees.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/caddyserver/xcaddy) | `xcaddy` | <i>Official build tool for compiling custom Caddy server binaries with modules.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://xtremedownloadmanager.com/) | `xdm-app` | <i>A download accelerator and video downloader with browser integration and resumable transfers.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://xemu.app/) | `xemu` | <i>A free and open-source application that emulates the original Microsoft Xbox game console, enabling people to play their original Xbox games on Windows, macOS, and Linux systems.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://xmind.app/) | `xmind-vana` | <i>Full-featured mind mapping and brainstorming desktop application.</i> |
