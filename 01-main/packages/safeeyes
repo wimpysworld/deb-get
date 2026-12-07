@@ -1,5 +1,6 @@
 DEFVER=1
 ARCHS_SUPPORTED="all"
+CODENAMES_SUPPORTED="bookworm trixie forky sid noble resolute"
 get_github_releases "slgobinath/safeeyes" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 "browser_download_url.*_all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
