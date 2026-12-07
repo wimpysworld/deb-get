@@ -137,7 +137,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/deskflow/deskflow) | `deskflow` | <i>Deskflow lets you share one mouse and keyboard between multiple computers on Windows, macOS and Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://deskreen.com) | `deskreen-ce` | <i>Deskreen turns any device with a web browser into a secondary screen for your computer.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/horsicq/DIE-engine) | `detectiteasy` | <i>die-engine - binary type detection</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://devtoys.app/) | `devtoys` | <i>Offline desktop Swiss Army knife for developers.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://szhekpisov.github.io/diffyml) | `diffyml` | <i>Structural YAML diff CLI for comparing Kubernetes manifests and configuration files.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://discord.com/) | `discord` | <i>A place that makes it easy to talk every day and hang out more often.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/sharkdp/diskus) | `diskus` | <i>Minimal, parallelised Rust alternative to du -sh for rapid disk-usage measurement.</i> |
@@ -618,6 +617,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/raspberrypi/rpi-imager) | `rpi-imager` | <i>Raspberry Pi Imaging Utility.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co/) | `rstudio` | <i>Professional software for data science teams.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co) | `rstudio-server` | <i>Professional software for data science teams.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://rubickcenter.github.io/docs) | `rubick` | <i>Open-source desktop plugin toolbox and launcher for developer utilities.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/totoshko88/RustConn) | `rustconn` | <i>A modern connection manager for SSH, RDP, VNC, SPICE, and other remote connection protocols.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rustdesk.com/) | `rustdesk` | <i>Open source virtual / remote desktop infrastructure for everyone!</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/domcyrus/rustnet) | `rustnet-monitor` | <i>Real-time Rust terminal network monitor TUI with per-connection bandwidth and DPI.</i> |
