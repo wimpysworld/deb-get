@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "altair-graphql/altair" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_${HOST_ARCH}_linux\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Altair GraphQL Client"
+WEBSITE="https://altairgraphql.dev/"
+SUMMARY="Feature-rich GraphQL client IDE for debugging APIs."
