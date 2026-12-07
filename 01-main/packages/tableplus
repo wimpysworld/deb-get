@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+ASC_KEY_URL="https://deb.tableplus.com/apt.tableplus.com.gpg.key"
+APT_REPO_URL="https://deb.tableplus.com/debian/24 tableplus main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="TablePlus"
+WEBSITE="https://tableplus.com/"
+SUMMARY="Modern, native graphical client for relational and NoSQL databases."
