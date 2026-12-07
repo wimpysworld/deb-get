@@ -20,6 +20,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/nakabonne/ali) | `ali` | <i>HTTP load-testing TUI that renders real-time latency graphs in the terminal.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/geoffreybennett/alsa-scarlett-gui) | `alsa-scarlett-gui` | <i>alsa-scarlett-gui is a Gtk4 GUI for the ALSA controls presented by the Linux kernel Focusrite Scarlett2 Mixer Driver</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://altairgraphql.dev/) | `altair` | <i>Feature-rich GraphQL client IDE for debugging APIs.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://alto.hunterwittenborn.com) | `alto` | <i>Cross-platform desktop application for synchronising multiple cloud storage providers.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Umio-Yasuno/amdgpu_top) | `amdgpu-top` | <i>A tool to display AMD GPU usage.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/OrangeDrangon/android-messages-desktop/) | `android-messages-desktop` | <i>Run Android Messages as a desktop app.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://angkorgit.app/) | `ang-kor-git` | <i>A modern, fast, beautiful open-source Git client.</i> |
@@ -377,7 +378,6 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.waterfox.net/) | `kwaterfoxhelper` | <i>Waterfox gives you a sane way to browse the web. Built with you, the user, in mind.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/snoack/labelprinter-vc500w) | `labelprinter-vc500w` | <i>Command-line driver for Brother VC-500W label printers</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ilya-zlobintsev/LACT) | `lact` | <i>Linux GPU Configuration And Monitoring Tool</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/feschber/lan-mouse) | `lan-mouse` | <i>Software KVM for sharing mouse and keyboard across desktops over LAN.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/julyx10/lap) | `lap` | <i>Offline-first desktop photo manager built for large local image libraries.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://pkg.go.dev/github.com/Lifailon/lazyjournal) | `lazyjournal` | <i>Terminal user interface for viewing logs from system and containers with support for log highlighting and several filtering modes.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/rshelekhov/lazymake) | `lazymake` | <i>Interactive TUI for browsing, previewing, and running Makefile targets.</i> |
