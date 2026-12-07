@@ -52,7 +52,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://bazel.build/) | `bazel` | <i>Fast, scalable, multi-language build and test system.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/bazelbuild/bazelisk) | `bazelisk` | <i>User-friendly launcher that automatically selects the right Bazel version.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.scootersoftware.com/) | `bcompare` | <i>Beyond Compare is a powerful time-saving utility for comparing files and folders.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://beavernotes.com/) | `beaver-notes` | <i>Local-first Markdown workspace for notes, projects, and meetings.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.beekeeperstudio.io/) | `beekeeper-studio` | <i>A modern, easy to use, and good looking SQL client for MySQL, Postgres, SQLite, SQL</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/labi-le/belphegor) | `belphegor` | <i>Clipboard sync between machines over an encrypted peer-to-peer link.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://beszel.dev/) | `beszel-agent` | <i>Lightweight server monitoring agent with historical data, docker stats, and alerts. </i> |
@@ -251,6 +250,7 @@ cog.out(pretty_list)
 | [<img src="../.github/gitlab.png" align="top" width="20" />](https://gitlab.com/gitlab-org/cli) | `glab` | <i>A GitLab CLI tool bringing GitLab to your command line</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/yuezk/GlobalProtect-openconnect) | `globalprotect-openconnect` | <i>GlobalProtect VPN desktop client powered by OpenConnect with SAML support.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://github.com/charmbracelet/glow) | `glow` | <i>Glow is a terminal based markdown reader designed from the ground up to bring out the beauty—and power—of the CLI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/joshuar/go-hass-agent) | `go-hass-agent` | <i>Native Home Assistant desktop companion reporting sensors and notifications.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://golangci-lint.run/) | `golangci-lint` | <i>Fast, parallel meta-linter runner for Go projects.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ankurk91/google-chat-electron) | `google-chat-electron` | <i>An unofficial desktop app for Google Chat.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.google.com/chrome/beta/) | `google-chrome-beta` | <i>Fast, Secure Browser from Google (Beta Release).</i> |
