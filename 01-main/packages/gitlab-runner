@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf i386"
+CODENAMES_SUPPORTED="bookworm trixie jammy noble resolute"
+ASC_KEY_URL="https://packages.gitlab.com/runner/gitlab-runner/gpgkey"
+APT_REPO_URL="https://packages.gitlab.com/runner/gitlab-runner/${UPSTREAM_ID} ${UPSTREAM_CODENAME} main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="GitLab Runner"
+WEBSITE="https://docs.gitlab.com/runner/"
+SUMMARY="Official runner for executing GitLab CI/CD pipeline jobs."
