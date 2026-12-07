@@ -1,7 +1,7 @@
 DEFVER=1
 get_github_releases "chaterm/Chaterm" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*/chaterm-.*-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    URL=$(grep -m 1 "browser_download_url.*/chaterm-[0-9][0-9.]*-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
     VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
 fi
 PRETTY_NAME="Chaterm"
