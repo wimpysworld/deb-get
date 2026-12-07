@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+get_github_releases "slgobinath/safeeyes" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Safe Eyes"
+WEBSITE="https://slgobinath.github.io/SafeEyes/"
+SUMMARY="Protects your eyes from strain with configurable break reminders."
