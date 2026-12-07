@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+get_github_releases "scottchiefbaker/dool"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/dool.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Dool"
+WEBSITE="https://github.com/scottchiefbaker/dool"
+SUMMARY="Python 3 successor to dstat for live CPU, disk, memory, and network resource tables."
