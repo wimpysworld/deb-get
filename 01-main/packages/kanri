@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "kanriapp/kanri" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Kanri"
+WEBSITE="https://www.kanriapp.com/"
+SUMMARY="Modern offline-first Kanban board desktop application."
