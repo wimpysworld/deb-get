@@ -1,5 +1,5 @@
 DEFVER=1
-CODENAMES_SUPPORTED="trixie forky sid noble resolute"
+CODENAMES_SUPPORTED="trixie forky sid jammy noble resolute"
 ASC_KEY_URL="https://ppa.floorp.app/KEY.gpg"
 APT_REPO_URL="https://ppa.floorp.app/amd64/ ./"
 APT_REPO_OPTIONS="arch=${HOST_ARCH}"
