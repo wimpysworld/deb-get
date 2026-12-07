@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "mitos-editor/mitos" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/mitos_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="Mitos"
+WEBSITE="https://mitos.computer/"
+SUMMARY="Modal terminal text editor with built-in Tree-sitter and LSP support."

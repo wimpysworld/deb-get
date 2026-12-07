@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+ASC_KEY_URL="https://packages.cisofy.com/keys/cisofy-software-public.key"
+APT_LIST_NAME="cisofy-lynis"
+APT_REPO_URL="https://packages.cisofy.com/community/lynis/deb/ stable main"
+PRETTY_NAME="Lynis"
+WEBSITE="https://cisofy.com/lynis/"
+SUMMARY="Security auditing, system hardening, and compliance scanner CLI for Linux."

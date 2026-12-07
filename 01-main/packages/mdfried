@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "benjajaja/mdfried" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/mdfried_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="mdfried"
+WEBSITE="https://github.com/benjajaja/mdfried"
+SUMMARY="Terminal Markdown viewer rendering inline graphics and scalable headings."

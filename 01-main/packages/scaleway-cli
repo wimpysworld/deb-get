@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 i386"
+get_github_releases "scaleway/scaleway-cli" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        i386) ARCH="386" ;;
+        *) ARCH="${HOST_ARCH}" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/scaleway-cli_.*_linux_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Scaleway CLI"
+WEBSITE="https://cli.scaleway.com/"
+SUMMARY="Official command-line interface for managing Scaleway cloud resources."
