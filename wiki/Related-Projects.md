@@ -10,7 +10,7 @@
 - [makedeb](https://www.makedeb.org/): packaging tool for Debian archives.
 - [MakeResolveDeb](https://www.danieltufvesson.com/makeresolvedeb): install DaVinci Resolve or DaVinci Resolve Studio on Debian.
 - [pacstall](https://pacstall.dev/): AUR-style package manager for Ubuntu.
-- [TopGrade](https://github.com/topgrade-rs/topgrade): upgrade all package managers in one command.
+- [Topgrade](https://github.com/topgrade-rs/topgrade): upgrade all package managers in one command.
 - [Ubuntu Make](https://github.com/ubuntu/ubuntu-make): developer tool setup for Ubuntu.
 - [unsnap](https://github.com/popey/unsnap): migrate from Snap packages to Flatpaks.
 - [Upkeep](https://github.com/lcestou/upkeep): update manager for Linux apps outside the distribution package manager.
