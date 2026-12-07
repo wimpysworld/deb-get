@@ -75,6 +75,7 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://developers.openai.com/codex/app) | `chatgpt` | <i>Desktop app for ChatGPT and Codex, OpenAI's AI coding partner.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://cherry-ai.com/) | `cherrystudio` | <i>AI productivity studio with chat, agents, and multi-model support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.chezmoi.io/) | `chezmoi` | <i>Manage your dotfiles across multiple diverse machines, securely.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/jpillora/chisel) | `chisel` | <i>Fast TCP and UDP tunnel transported over HTTP and secured via SSH.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.influxdata.com/time-series-platform/chronograf/) | `chronograf` | <i>Open source monitoring and visualization UI for the TICK stack.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.chunker.app/) | `chunker-electron` | <i>Open-source Minecraft world converter for Java and Bedrock editions.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://cinny.in/) | `cinny` | <i>Open-source Matrix client for desktop built with Tauri.</i> |
@@ -336,7 +337,6 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://keystore-explorer.org/) | `kse` | <i>GUI app to manage SSL certificates and keys.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ksnip/ksnip) | `ksnip` | <i>Cross-platform screenshot and annotation tool.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/jonas-grgt/ktea) | `ktea` | <i>Interactive TUI client for inspecting and managing Apache Kafka clusters.</i> |
-| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/aquasecurity/kube-bench) | `kube-bench` | <i>Checks whether Kubernetes clusters are deployed securely against the CIS Benchmark.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://kubecolor.github.io/) | `kubecolor` | <i>Drop-in kubectl wrapper that colourises Kubernetes command output.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://kubernetes.io/docs/reference/kubectl/) | `kubectl` | <i>Official command-line tool for controlling Kubernetes clusters.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://kubescape.io/) | `kubescape` | <i>Open-source Kubernetes security platform for risk analysis and compliance.</i> |
