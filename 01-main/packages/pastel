@@ -2,7 +2,11 @@ DEFVER=1
 ARCHS_SUPPORTED="amd64 arm64 armhf i386"
 get_github_releases "sharkdp/pastel" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*/pastel_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    case "${HOST_ARCH}" in
+        i386) ARCH="i686" ;;
+        *) ARCH="${HOST_ARCH}" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/pastel_.*_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
     VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
 fi
 PRETTY_NAME="pastel"
