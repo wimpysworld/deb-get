@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "helge17/tuxguitar" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*-linux-swt-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed 's/^v//')-linux-swt
+fi
+PRETTY_NAME="TuxGuitar"
+WEBSITE="https://github.com/helge17/tuxguitar"
+SUMMARY="Multitrack guitar tablature editor and player."
