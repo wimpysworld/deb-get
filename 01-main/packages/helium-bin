@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="trixie forky sid noble resolute"
+get_github_releases "imputnet/helium-linux" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/helium-bin_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="Helium Browser"
+WEBSITE="https://github.com/imputnet/helium-linux"
+SUMMARY="Privacy-focused Chromium-based desktop web browser for Linux."

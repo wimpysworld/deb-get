@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "zhuzhuyule/HexoEditor"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/HexoEditor_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="HexoEditor"
+WEBSITE="https://github.com/zhuzhuyule/HexoEditor"
+SUMMARY="Dedicated desktop editor for Hexo static blogs."

@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "AfalpHy/sylvakru" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/sylvakru-.*-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Sylvakru"
+WEBSITE="https://github.com/AfalpHy/sylvakru"
+SUMMARY="Cross-platform desktop music player for local and self-hosted libraries."
