@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+get_github_releases "rescuezilla/rescuezilla" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Rescuezilla"
+WEBSITE="https://rescuezilla.com/"
+SUMMARY="Easy-to-use disk imaging and backup GUI compatible with Clonezilla."
