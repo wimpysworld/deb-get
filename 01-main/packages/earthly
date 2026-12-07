@@ -1,8 +1,8 @@
 DEFVER=1
-ARCHS_SUPPORTED="all"
+ARCHS_SUPPORTED="amd64 arm64"
 get_github_releases "earthly/earthly"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*/earthly_0\.8\.16.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    URL=$(grep -m 1 "browser_download_url.*/earthly_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
     VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
 fi
 PRETTY_NAME="Earthly"
