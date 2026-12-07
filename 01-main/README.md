@@ -617,6 +617,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/raspberrypi/rpi-imager) | `rpi-imager` | <i>Raspberry Pi Imaging Utility.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co/) | `rstudio` | <i>Professional software for data science teams.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co) | `rstudio-server` | <i>Professional software for data science teams.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/swedishembedded/rtop) | `rtop` | <i>Real-time Linux system monitor and process manager written in Rust.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rubickcenter.github.io/docs) | `rubick` | <i>Open-source desktop plugin toolbox and launcher for developer utilities.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/totoshko88/RustConn) | `rustconn` | <i>A modern connection manager for SSH, RDP, VNC, SPICE, and other remote connection protocols.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rustdesk.com/) | `rustdesk` | <i>Open source virtual / remote desktop infrastructure for everyone!</i> |
