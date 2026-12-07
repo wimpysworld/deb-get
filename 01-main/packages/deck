@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "Kong/deck" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/deck_v.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Kong decK"
+WEBSITE="https://docs.konghq.com/deck/overview"
+SUMMARY="Official declarative configuration, diff, and sync CLI for Kong API Gateway."
