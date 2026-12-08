@@ -400,6 +400,7 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://obdev.at/products/littlesnitch-linux) | `littlesnitch` | <i>Little Snitch for Linux monitors outgoing network connections and lets you decide which applications are allowed to connect to the internet.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/chaqchase/lla) | `lla` | <i>High-performance modern ls replacement with tree, table, and plugin views.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/localsend/localsend) | `localsend` | <i>An open source cross-platform alternative to AirDrop</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://localsr.com/) | `localsr` | <i>Offline AI image and video upscaling, denoising, and restoration desktop app.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://grafana.com/oss/loki) | `logcli` | <i>Official command-line client for querying and tailing Grafana Loki logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/gavindi/lookout) | `lookout` | <i>A native GNOME client for mail, calendars, contacts, and tasks.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/Chaos-Tic/Lorenz) | `lorenz` | <i>Drag a file and pick a radial wheel to convert, edit or act on it, all locally.</i> |
