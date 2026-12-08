@@ -395,6 +395,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.linux-assistant.org/) | `linux-assistant` | <i>A daily linux helper with powerful integrated search, routines checks and administrative tasks.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://codeberg.org/psygreg/linuxtoys) | `linuxtoys` | <i>A collection of tools for Linux in a user-friendly way.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://butterfly.linwood.dev/) | `linwood-butterfly` | <i>Open-source cross-platform vector note-taking and drawing application.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/MoazSalem/litefin) | `litefin` | <i>An open-source Jellyfin and Emby client for browsing and playing media.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://litestream.io/) | `litestream` | <i>Streaming SQLite backup and replication CLI targeting S3-compatible storage.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://obdev.at/products/littlesnitch-linux) | `littlesnitch` | <i>Little Snitch for Linux monitors outgoing network connections and lets you decide which applications are allowed to connect to the internet.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/chaqchase/lla) | `lla` | <i>High-performance modern ls replacement with tree, table, and plugin views.</i> |
