@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(unroll_url "https://bundle.direct/download/linux-deb")
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Bundle"
+WEBSITE="https://bundle.direct/"
+SUMMARY="Team workspace with chat, video calls, docs and databases, calendar and mail."
