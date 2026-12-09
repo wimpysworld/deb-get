@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 
 get_github_releases "Martichou/rquickshare" "latest"
 if [ "${ACTION}" != prettylist ]; then

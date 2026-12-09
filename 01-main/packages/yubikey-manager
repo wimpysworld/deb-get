@@ -1,4 +1,5 @@
 DEFVER=1
+CODENAMES_SUPPORTED="jammy noble"
 PPA="ppa:yubico/stable"
 PRETTY_NAME="yubikey-manager"
 WEBSITE="https://github.com/Yubico/yubikey-manager"

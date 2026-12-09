@@ -1,10 +1,14 @@
 DEFVER=1
+if [ "${UPSTREAM_CODENAME}" == "noble" ]; then
+    ARCHS_SUPPORTED="amd64 arm64"
+fi
+CODENAMES_SUPPORTED="jammy noble"
 get_github_releases "horsicq/DIE-engine" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
-   URL=$(grep -m 1 "browser_download_url.*${RELEASE_ID^}_${UPSTREAM_RELEASE}.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
+    URL=$(grep -m 1 "browser_download_url.*_${UPSTREAM_CODENAME}_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
 fi
 PRETTY_NAME="detectiteasy"
 WEBSITE="https://github.com/horsicq/DIE-engine"
 SUMMARY="die-engine - binary type detection"
-CODENAMES_SUPPORTED="bookworm bullseye buster focal jammy kinetic lunar mantic noble oracular "

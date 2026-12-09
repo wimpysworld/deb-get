@@ -1,0 +1,10 @@
+DEFVER=1
+CODENAMES_SUPPORTED="trixie forky sid noble resolute"
+get_github_releases "pokerth/pokerth" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/pokerth_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="PokerTH"
+WEBSITE="https://www.pokerth.net/"
+SUMMARY="Open-source Texas Hold'em poker desktop game written in C++ and Qt."

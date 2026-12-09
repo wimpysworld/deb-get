@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "unknownskl/greenlight" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Greenlight"
+WEBSITE="https://github.com/unknownskl/greenlight"
+SUMMARY="Open-source desktop client for Xbox Cloud Gaming and Xbox remote play."

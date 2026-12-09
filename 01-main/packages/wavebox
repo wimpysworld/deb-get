@@ -1,5 +1,5 @@
-DEFVER=1
-ASC_KEY_URL="https://wavebox.pro/dl/client/repo/archive.key"
+DEFVER=2
+ASC_KEY_URL="https://download.wavebox.app/static/wavebox_repo.key"
 APT_LIST_NAME="wavebox-stable"
 APT_REPO_URL="https://download.wavebox.app/stable/linux/deb/ amd64/"
 APT_REPO_OPTIONS="arch=amd64"

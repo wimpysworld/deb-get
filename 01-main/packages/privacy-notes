@@ -1,0 +1,13 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+PRETTY_NAME="PrivacyNotes"
+WEBSITE="https://privacynotes.app/"
+SUMMARY="End-to-end encrypted notes, tasks, files, passwords and journal"
+
+get_github_releases "LifetimeLabsHQ/PrivacyNotes.app" "latest"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 -E "browser_download_url.*PrivacyNotes_[0-9]+(\.[0-9]+)*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi

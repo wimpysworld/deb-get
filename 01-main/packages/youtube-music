@@ -1,9 +1,11 @@
 DEFVER=1
-get_github_releases "th-ch/youtube-music" "latest"
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "pear-devs/pear-desktop" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
+    URL=$(grep -m 1 "browser_download_url.*/youtube-music_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
 fi
-PRETTY_NAME="YouTube Music"
-WEBSITE="https://th-ch.github.io/youtube-music/"
-SUMMARY="Open source, cross-platform, unofficial YouTube Music Desktop App with built-in ad blocker and downloader."
+PRETTY_NAME="Pear Desktop"
+WEBSITE="https://github.com/pear-devs/pear-desktop"
+SUMMARY="Open-source, cross-platform YouTube Music desktop app (formerly YouTube Music) with built-in plugins."

@@ -1,0 +1,19 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf"
+CODENAMES_SUPPORTED="bookworm trixie jammy noble resolute"
+case "${UPSTREAM_ID}" in
+    ubuntu)
+        PPA="ppa:gridcoin/gridcoin-stable"
+        APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+        ;;
+    debian)
+        get_github_releases "gridcoin-community/Gridcoin-Research" "latest"
+        if [ "${ACTION}" != "prettylist" ]; then
+            URL=$(grep -m 1 "browser_download_url.*gridcoinresearch-qt_.*\.${UPSTREAM_CODENAME}-[0-9]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+            VERSION_PUBLISHED=$(sed -E 's/.*_([0-9.]+)\.[a-z]+-([0-9]+)_.*/\1-\2/' <<< "${URL}")
+        fi
+        ;;
+esac
+PRETTY_NAME="Gridcoin"
+WEBSITE="https://gridcoin.us/"
+SUMMARY="An open source cryptocurrency that rewards volunteer computing through BOINC."

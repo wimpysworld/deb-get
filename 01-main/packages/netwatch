@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "matthart1983/netwatch" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/netwatch_[^\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED="${URL##*/netwatch_}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED%_"${HOST_ARCH}".deb}"
+fi
+PRETTY_NAME="netwatch"
+WEBSITE="https://www.netwatchlabs.com/"
+SUMMARY="Real-time terminal network diagnostics for connections, processes, latency, and packets."

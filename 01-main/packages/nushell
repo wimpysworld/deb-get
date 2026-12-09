@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+ASC_KEY_URL="https://apt.fury.io/nushell/gpg.key"
+APT_REPO_URL="https://apt.fury.io/nushell/ /"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Nushell"
+WEBSITE="https://www.nushell.sh/"
+SUMMARY="Structured-data shell that treats command pipelines as typed tables."

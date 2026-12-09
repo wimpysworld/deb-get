@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf i386"
+CODENAMES_SUPPORTED="bookworm trixie jammy noble resolute"
+ASC_KEY_URL="https://packagecloud.io/github/git-lfs/gpgkey"
+APT_REPO_URL="https://packagecloud.io/github/git-lfs/${UPSTREAM_ID} ${UPSTREAM_CODENAME} main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Git LFS"
+WEBSITE="https://git-lfs.com/"
+SUMMARY="Git extension for versioning large binary files efficiently."

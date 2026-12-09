@@ -1,6 +1,5 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
-CODENAMES_SUPPORTED="bookworm trixie noble plucky"
+CODENAMES_SUPPORTED="bookworm trixie forky noble resolute stonking"
 get_github_releases "fooyin/fooyin" "latest"
 
 if [ "${ACTION}" != prettylist ]; then

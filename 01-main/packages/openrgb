@@ -1,41 +1,77 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64 armhf" 
-CODENAMES_SUPPORTED="buster bullseye bookworm trixie forky jammy noble plucky questing"
+ARCHS_SUPPORTED="amd64 arm64 armhf"
+CODENAMES_SUPPORTED="bookworm trixie forky sid noble plucky questing resolute"
+MINIMUM_DEB_GET_VERSION="0.4.7"
+# required for post_download
+if [ -n "${VERSION:-}" ] && command -v dpkg >/dev/null 2>&1 && ! dpkg --compare-versions "${VERSION}" ge "${MINIMUM_DEB_GET_VERSION}"; then
+    if [ "${ACTION}" == "install" ]; then
+        fancy_message warn "deb-get Version ${VERSION} does not support ${APP}. Please use version ${MINIMUM_DEB_GET_VERSION} or later."
+    fi
+    ARCHS_SUPPORTED=""
+fi
 get_website "https://openrgb.org/releases.html"
 if [ "${ACTION}" != "prettylist" ]; then
-    local codename, regex, deb
+    local codename regex deb
     case "${UPSTREAM_CODENAME}" in
-        trixie|forky|plucky|questing)
-            codename=trixie
-        ;;
-        jammy|noble|bookworm)
-        # noble misses dependencies so we use bookworm builds instead
-        #  openrgb : Depends: libmbedcrypto16 (>= 3.6.0) but it is not installable
-        #            Depends: libmbedtls21 (>= 3.6.0) but it is not installable
-        #            Depends: libmbedx509-7 (>= 3.6.0) but it is not installable
-        #    Recommends: openrgb-dkms-drivers but it is not installable
-
-            codename=bookworm
-        ;;
+        bookworm|noble)
+            # noble lacks trixie's libmbedtls21 and libqt6core6t64 (>= 6.8.2), so use the bookworm build
+            codename="bookworm"
+            ;;
         *)
-            codename=bookworm
-        ;;
+            codename="trixie"
+            ;;
     esac
     regex="releases/download/release_(candidate_){0,1}[[:digit:]]+(\.[[:alnum:]]+)+/openrgb_[[:digit:]]+(\.[[:alnum:]]+)+_${HOST_ARCH}_${codename}_[^_>]+\.deb"
     # can return multiple lines (since the content has no newlines):
-    deb=$( grep -m 1 -o -E "${regex}" "${CACHE_FILE}" ) 
-    # deb=$( sort  -r <<< "$deb" )
+    deb=$(grep -m 1 -o -E "${regex}" "${CACHE_FILE}")
     # strip everything after the first newline:
     deb="${deb/$'\n'*/}"
-    URL="https://codeberg.org/OpenRGB/OpenRGB/${deb}"
-    # grab the first version found in the path (in the directory name):
-    VERSION_PUBLISHED=$( cut -d / -f 3 <<< "${deb}" )
-    VERSION_PUBLISHED="${VERSION_PUBLISHED/_candidate/}"
-    VERSION_PUBLISHED="${VERSION_PUBLISHED#release_}"
-    if [ "$VERSION_PUBLISHED" == "1.0rc2" ]; then
-        VERSION_PUBLISHED="0.9.1646~1.0rc2"
+    if [ -n "${deb}" ]; then
+        URL="https://codeberg.org/OpenRGB/OpenRGB/${deb}"
+        # grab the first version found in the path (in the directory name):
+        VERSION_PUBLISHED=$(cut -d / -f 3 <<< "${deb}")
+        VERSION_PUBLISHED="${VERSION_PUBLISHED/_candidate/}"
+        VERSION_PUBLISHED="${VERSION_PUBLISHED#release_}"
+        if [[ "${VERSION_PUBLISHED}" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            VERSION_PUBLISHED="${VERSION_PUBLISHED}.0"
+        fi
     fi
 fi
+post_download() {
+    local codename hidapi_tag api_url release_json hidraw_url libusb_url tmp_dir
+    case "${UPSTREAM_CODENAME}" in
+        bookworm|noble) codename="bookworm" ;;
+        *) codename="trixie" ;;
+    esac
+    hidapi_tag=$(grep -m 1 -o -E 'codeberg\.org/OpenRGB/hidapi-hotplug/releases/tag/[^"'"'"'<>[:space:]]+' "${CACHE_FILE}" | head -n 1)
+    hidapi_tag="${hidapi_tag##*/}"
+    if [ -n "${hidapi_tag}" ]; then
+        api_url="https://codeberg.org/api/v1/repos/OpenRGB/hidapi-hotplug/releases/tags/${hidapi_tag}"
+    else
+        api_url="https://codeberg.org/api/v1/repos/OpenRGB/hidapi-hotplug/releases/latest"
+    fi
+    release_json=$(curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" "${api_url}") || return 1
+    hidraw_url=$(jq -r --arg c "${codename}" --arg a "${HOST_ARCH}" '(.assets // [])[] | select(.name | test("^libhidapi-hotplug-hidraw0_.*_" + $c + "_" + $a + "\\.deb$")) | .browser_download_url' <<< "${release_json}" | head -n 1)
+    libusb_url=$(jq -r --arg c "${codename}" --arg a "${HOST_ARCH}" '(.assets // [])[] | select(.name | test("^libhidapi-hotplug-libusb0_.*_" + $c + "_" + $a + "\\.deb$")) | .browser_download_url' <<< "${release_json}" | head -n 1)
+    if [ -z "${hidraw_url}" ] || [ -z "${libusb_url}" ]; then
+        fancy_message error "Could not find hidapi-hotplug packages for ${codename}/${HOST_ARCH}."
+        return 1
+    fi
+    tmp_dir=$(mktemp -d) || return 1
+    chmod 0755 "${tmp_dir}"
+    if ! curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${tmp_dir}/libhidapi-hotplug-hidraw0.deb" "${hidraw_url}" \
+        || ! curl --disable --fail --silent --show-error --location --connect-timeout 30 --max-time 60 --user-agent "${DEBGET_USER_AGENT}" --output "${tmp_dir}/libhidapi-hotplug-libusb0.deb" "${libusb_url}"; then
+        rm -rf "${tmp_dir}"
+        return 1
+    fi
+    chmod 0644 "${tmp_dir}/libhidapi-hotplug-hidraw0.deb" "${tmp_dir}/libhidapi-hotplug-libusb0.deb"
+    if ! ${ELEVATE} apt-get -q -o Dpkg::Progress-Fancy="1" -y install "${tmp_dir}/libhidapi-hotplug-hidraw0.deb" "${tmp_dir}/libhidapi-hotplug-libusb0.deb"; then
+        rm -rf "${tmp_dir}"
+        return 1
+    fi
+    ${ELEVATE} apt-mark auto libhidapi-hotplug-hidraw0 libhidapi-hotplug-libusb0 >/dev/null 2>&1 || true
+    rm -rf "${tmp_dir}"
+}
 PRETTY_NAME="OpenRGB"
 WEBSITE="https://openrgb.org/"
 SUMMARY="Open source RGB lighting control that doesn't depend on manufacturer software."

@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+ASC_KEY_URL="https://releases.warp.dev/linux/keys/warp.asc"
+APT_REPO_URL="https://releases.warp.dev/linux/deb stable main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Warp"
+WEBSITE="https://www.warp.dev/"
+SUMMARY="Modern Rust-based terminal with IDE-style editing and workflows."

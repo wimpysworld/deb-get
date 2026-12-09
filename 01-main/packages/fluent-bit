@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie jammy noble resolute"
+ASC_KEY_URL="https://packages.fluentbit.io/fluentbit.key"
+APT_REPO_URL="https://packages.fluentbit.io/${UPSTREAM_ID}/${UPSTREAM_CODENAME} ${UPSTREAM_CODENAME} main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Fluent Bit"
+WEBSITE="https://fluentbit.io/"
+SUMMARY="Fast and lightweight log, metric, and trace processor and forwarder."

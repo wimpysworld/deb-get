@@ -1,4 +1,5 @@
 DEFVER=1
+CODENAMES_SUPPORTED="jammy noble"
 PPA="ppa:arunsivaraman/gpuviewer"
 PRETTY_NAME="GPU-Viewer"
 WEBSITE="https://github.com/arunsivaramanneo/GPU-Viewer"

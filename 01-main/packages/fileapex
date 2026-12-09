@@ -1,0 +1,33 @@
+DEFVER=1
+CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute stonking"
+get_github_releases "byhowiecreations/FileApex" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/FileApex-v[^\"/]*-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    # The package version (1.0.<build code>) differs from the release tag, so read it from the .deb control file
+    if [ -n "${URL}" ]; then
+        if [ -r "${CACHE_FILE}.ver" ]; then
+            read -r CACHED_URL CACHED_VER < "${CACHE_FILE}.ver"
+            if [ "${CACHED_URL}" == "${URL}" ] && [ -n "${CACHED_VER}" ]; then
+                VERSION_PUBLISHED="${CACHED_VER}"
+            fi
+        fi
+        if [ -z "${VERSION_PUBLISHED}" ]; then
+            CONTROL_TMP=$(mktemp)
+            if curl -fsSL --connect-timeout 5 --max-time 15 -r 0-131071 "${URL}" -o "${CONTROL_TMP}"; then
+                VERSION_PUBLISHED=$(dpkg-deb -f "${CONTROL_TMP}" Version 2>/dev/null)
+            fi
+            rm -f "${CONTROL_TMP}"
+            if [ -n "${VERSION_PUBLISHED}" ]; then
+                if [ -w "${CACHE_DIR}" ]; then
+                    printf '%s %s\n' "${URL}" "${VERSION_PUBLISHED}" > "${CACHE_FILE}.ver"
+                elif [ -n "${ELEVATE}" ]; then
+                    printf '%s %s\n' "${URL}" "${VERSION_PUBLISHED}" | "${ELEVATE}" tee "${CACHE_FILE}.ver" > /dev/null
+                fi
+            fi
+        fi
+        unset CONTROL_TMP CACHED_URL CACHED_VER
+    fi
+fi
+PRETTY_NAME="FileApex"
+WEBSITE="https://github.com/byhowiecreations/FileApex"
+SUMMARY="Move files, share the clipboard and see phone notifications across your Android, Mac, Windows and Linux devices."

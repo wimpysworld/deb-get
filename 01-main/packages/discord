@@ -1,8 +1,13 @@
 DEFVER=1
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(unroll_url "https://discord.com/api/download?platform=linux&format=deb")
-    VERSION_PUBLISHED=$(cut -d '/' -f 6 <<< "${URL}")
+    URL=$(unroll_url "https://discord.com/api/download/stable?platform=linux&format=deb")
+    VERSION_PUBLISHED="${URL%/*}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED##*/}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="discord_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
 fi
 PRETTY_NAME="Discord"
 WEBSITE="https://discord.com/"
 SUMMARY="A place that makes it easy to talk every day and hang out more often."
+

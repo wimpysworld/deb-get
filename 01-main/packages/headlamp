@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "kubernetes-sigs/headlamp"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed 's/^v//')
+fi
+PRETTY_NAME="Headlamp"
+WEBSITE="https://headlamp.dev/"
+SUMMARY="Extensible Kubernetes web and desktop user interface."

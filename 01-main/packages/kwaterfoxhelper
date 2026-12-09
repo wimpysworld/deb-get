@@ -1,4 +1,5 @@
 DEFVER=1
+CODENAMES_SUPPORTED="bullseye bookworm focal jammy noble"
 # Capitalise first character of UPSTREAM_ID and prefeix with 'x' for Ubuntu
 # shellcheck disable=SC2168
 local OBS_UPSTREAM_ID="${UPSTREAM_ID^}"
@@ -10,7 +11,5 @@ ASC_KEY_URL="https://download.opensuse.org/repositories/home:hawkeye116477:water
 APT_LIST_NAME="waterfox"
 APT_REPO_URL="https://download.opensuse.org/repositories/home:/hawkeye116477:/waterfox/${OBS_UPSTREAM_ID}_${UPSTREAM_RELEASE}/ /"
 PRETTY_NAME="kwaterfoxhelper"
-#WEBSITE="https://github.com/WaterfoxCo/Waterfox"
-#WEBSITE=https://github.com/hawkeye116477/waterfox-deb-rpm-arch-AppImage
 WEBSITE="https://www.waterfox.net/"
 SUMMARY="Waterfox gives you a sane way to browse the web. Built with you, the user, in mind."

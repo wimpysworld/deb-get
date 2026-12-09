@@ -1,5 +1,5 @@
-DEFVER=1
-ASC_KEY_URL="https://shop.softmaker.com/repo/linux-repo-public.key"
+DEFVER=2
+GPG_KEY_ID="CC7D2EDF4808EFFA0E00FC723413DA98AA3E7F5E"
 APT_LIST_NAME="softmaker"
 APT_REPO_URL="https://shop.softmaker.com/repo/apt stable non-free"
 PRETTY_NAME="SoftMaker Office 2021"

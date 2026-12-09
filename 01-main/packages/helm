@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 i386"
+ASC_KEY_URL="https://packages.buildkite.com/helm-linux/helm-debian/gpgkey"
+APT_REPO_URL="https://packages.buildkite.com/helm-linux/helm-debian/any/ any main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Helm"
+WEBSITE="https://helm.sh/"
+SUMMARY="Package manager for defining, installing, and upgrading Kubernetes applications."
