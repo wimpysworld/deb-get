@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on java21-runtime or java25-runtime (OpenJDK 21 or 25)
+CODENAMES_SUPPORTED="trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://debian.neo4j.com/neotechnology.gpg.key"
+APT_LIST_NAME="neo4j"
+APT_REPO_URL="https://debian.neo4j.com stable latest"
+PRETTY_NAME="Cypher Shell"
+WEBSITE="https://neo4j.com/docs/operations-manual/current/cypher-shell/"
+SUMMARY="Command-line shell for running Cypher queries against a Neo4j database."
