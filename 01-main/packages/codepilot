@@ -1,0 +1,13 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "op7418/CodePilot" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/CodePilot-[^\"/]*-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="CodePilot"
+WEBSITE="https://www.codepilot.sh/"
+SUMMARY="Desktop client for AI coding agents across many model providers."

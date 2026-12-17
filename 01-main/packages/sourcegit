@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "sourcegit-org/sourcegit" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/sourcegit_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="SourceGit"
+WEBSITE="https://github.com/sourcegit-org/sourcegit"
+SUMMARY="Open-source graphical client for Git."

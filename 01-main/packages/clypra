@@ -1,0 +1,18 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+case "${HOST_ARCH}" in
+    arm64)
+        # depends on libc6 (>= 2.39)
+        CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking" ;;
+    *)
+        # depends on libc6 (>= 2.35)
+        CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking" ;;
+esac
+get_github_releases "AIEraDev/Clypra"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/Clypra_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Clypra"
+WEBSITE="https://clypra.abdulkabirmusa.com"
+SUMMARY="Hardware-accelerated multi-track video editor built with Rust and Tauri."

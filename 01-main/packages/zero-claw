@@ -1,0 +1,13 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "zeroclaw-labs/zeroclaw" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/ZeroClaw-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="ZeroClaw"
+WEBSITE="https://www.zeroclaw.com/"
+SUMMARY="Autonomous AI assistant runtime with a CLI and a system tray app."
