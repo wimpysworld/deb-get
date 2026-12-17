@@ -1,0 +1,17 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+case "${HOST_ARCH}" in
+    # depends on libc6 (>= 2.34)
+    amd64) CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking" ;;
+    # depends on libc6 (>= 2.39)
+    arm64) CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking" ;;
+esac
+get_github_releases "KunAgent/Kun" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/Kun-[^\"/]*-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="Kun"
+WEBSITE="https://www.kun-agent.com"
+SUMMARY="Local-first AI agent workspace for coding, writing, research and automation."
