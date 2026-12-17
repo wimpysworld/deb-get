@@ -26,12 +26,12 @@ nix develop --command actionlint .github/workflows/<workflow>.yml
 
 - Prefer sensible default behaviour over adding CLI flags or options; do not introduce flags when the right behaviour can be the default.
 - Reject speculative abstractions or complex cross-package batching in `deb-get`; keep the single-file Bash CLI straightforward to maintain.
-- Accept only `.deb` packages published authoritatively by the upstream vendor or maintainer, with dynamic version detection for release and direct downloads. Reject source builds, tarballs, unofficial community repackages, official Debian/Ubuntu archive packages, and HWE kernel/Mesa replacements.
+- Accept only `.deb` packages that meet the inclusion policy in `wiki/Adding-Packages.md`: published authoritatively by the upstream vendor or maintainer, with dynamic version detection. Reject source builds, tarballs, unofficial community repackages, HWE kernel/Mesa replacements, and apps that Debian or Ubuntu already ship unless the vendor version is strictly newer.
 - Keep `deb-get` itself in `00-builtin`; do not move it into `01-main`.
 
 ## Package recipes and manifest
 
-Read `wiki/Package-Definitions.md` before writing or editing a package recipe.
+Read `wiki/Package-Definitions.md` before writing or editing a package recipe. Load the `vet-package` skill (`.agents/skills/vet-package/SKILL.md`) before adding a package, fixing a recipe, or judging an app request.
 
 - **Live-client compatibility**: installed `deb-get` clients fetch `01-main/manifest` and `01-main/packages/*` directly from `main`. Never use recipe syntax or helpers in `01-main/` (such as numeric `debian>=N` or `ubuntu>=X.YY` `CODENAMES_SUPPORTED` floors) until a `deb-get` release supporting them has shipped.
 - Verify live upstream `.deb` metadata (`Package`, `Version`, `Architecture`, `Depends`) before creating or fixing a recipe; never guess asset names or dependencies.

@@ -35,6 +35,8 @@
                 groff
                 just
                 pandoc
+                python3
+                zstd
               ]
               ++ import ./nix/loader.nix { inherit pkgs; };
           };
