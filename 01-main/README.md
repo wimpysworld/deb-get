@@ -73,6 +73,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://brisqi.com/) | `brisqi` | <i>An offline-first personal Kanban app.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/browsh-org/browsh) | `browsh` | <i>A fully interactive, real-time, and modern text-based browser rendered to TTYs and browsers.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.usebruno.com/) | `bruno` | <i>Open source IDE For Exploring and Testing APIs</i> |
+| [<img src="../.github/direct.png" align="top" width="20" />](https://bundle.direct/) | `bundle` | <i>Team workspace with chat, video calls, docs and databases, calendar and mail.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/magillos/Cable) | `cable` | <i>PyQT application to dynamically modify Pipewire and Wireplumber settings at runtime.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/caddyserver/caddy) | `caddy` | <i>Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://sindresorhus.com/caprine) | `caprine` | <i>Elegant Facebook Messenger desktop app.</i> |
@@ -213,6 +214,7 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://floorp.app/) | `floorp` | <i>Customisable Firefox-based browser with workspaces, vertical tabs, and split view.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://flowkeeper.org/) | `flowkeeper` | <i>Flowkeeper is a free Pomodoro Technique desktop timer for power users.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://fluentbit.io/) | `fluent-bit` | <i>Fast and lightweight log, metric, and trace processor and forwarder.</i> |
+| [<img src="../.github/direct.png" align="top" width="20" />](https://fluxer.com/) | `fluxer` | <i>An open-source messaging platform for text, voice and video communication.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/spieglt/FlyingCarpet) | `flying-carpet` | <i>Send and receive files wirelessly over ad-hoc Wi-Fi without shared infrastructure.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://folia-site.cielaniska.top/) | `folia-major` | <i>Cross-platform desktop music player for local libraries, Navidrome, and streaming with animated lyrics.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://follow.is/) | `folo` | <i>Next-generation RSS reader and information browser.</i> |
@@ -411,6 +413,7 @@ cog.out(pretty_list)
 | [<img src="../.github/direct.png" align="top" width="20" />](https://proton.me/lumo) | `lumo` | <i>Private AI with zero-access encryption and no server-side logs.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://lutris.net/) | `lutris` | <i>Open Gaming Platform.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://cisofy.com/lynis/) | `lynis` | <i>Security auditing, system hardening, and compliance scanner CLI for Linux.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://mailcraft.work) | `mailcraft` | <i>Open-source native mail, calendar and contacts app in Rust.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getmailspring.com/) | `mailspring` | <i>Boost your productivity and send better email with the best mail client.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/harry0703/MangoDisk) | `mango-disk` | <i>Safety-first desktop disk space analyser and cleaner.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](http://www.theologeek.ch/manuskript) | `manuskript` | <i>A open-source tool for writers</i> |
@@ -471,6 +474,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.naps2.com/) | `naps2` | <i>Simple and powerful document scanning application</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/nats-io/natscli) | `natscli` | <i>Official command-line interface for NATS messaging and JetStream streams.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://www.navidrome.org) | `navidrome` | <i>Your personal streaming service</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://github.com/JimiGR1/ncursys) | `ncursys` | <i>An interactive terminal disk usage viewer with a navigable tree.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/thtbee/nectarlink) | `nectarlink` | <i>Notifications, messages, calls, clipboard, files, and screen mirroring between Android and Linux.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://matsuridayo.github.io/) | `nekoray` | <i>Qt based cross-platform GUI proxy configuration manager (backend: v2ray / sing-box)</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/linux-man/nemo-mediainfo-tab) | `nemo-mediainfo-tab` | <i>View media information from the properties tab</i> |
@@ -488,6 +492,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://nfpm.goreleaser.com/) | `nfpm` | <i>nFPM is Not FPM - a simple deb, rpm, apk, ipk, and arch linux packager written in Go</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://ngrok.com/) | `ngrok` | <i>Unified ingress platform for exposing local services securely.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/nicebucket-org/nicebucket) | `nicebucket` | <i>A fast, private, open-source S3 GUI.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://office.nido-holdings.com) | `nidooffice` | <i>Local-first desktop office suite for documents, spreadsheets, slides, and PDF.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/nimbalyst/nimbalyst) | `nimbalyst` | <i>Open-source visual desktop workspace for coding agents and Markdown specs.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://nodejs.org/) | `nodejs` | <i>Open-source, cross-platform JavaScript runtime environment</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.nomadproject.io/) | `nomad` | <i>Orchestration tool for deploying and managing applications.</i> |
@@ -617,6 +622,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/BurntSushi/ripgrep) | `ripgrep` | <i>ripgrep recursively searches directories for a regex pattern while respecting your gitignore</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://rocket.chat/) | `rocketchat` | <i>Official Desktop Client for Rocket.Chat.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/raspberrypi/rpi-imager) | `rpi-imager` | <i>Raspberry Pi Imaging Utility.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://rscode.app/) | `rscode` | <i>Visual Studio Code rebuilt as a native Rust app on GPUI.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co/) | `rstudio` | <i>Professional software for data science teams.</i> |
 | [<img src="../.github/direct.png" align="top" width="20" />](https://posit.co) | `rstudio-server` | <i>Professional software for data science teams.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/swedishembedded/rtop) | `rtop` | <i>Real-time Linux system monitor and process manager written in Rust.</i> |
@@ -656,6 +662,7 @@ cog.out(pretty_list)
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/karol-broda/snitch) | `snitch` | <i>Interactive TUI and clean CLI alternative to ss and netstat for inspecting sockets.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.softmaker.com/en/softmaker-office) | `softmaker-office-2021` | <i>Create impressive documents with ease.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/kizuna-ai-lab/sokuji) | `sokuji` | <i>Real-time two-way speech translation desktop app for bilingual meetings.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://solidcraft.io) | `solidcraft` | <i>Open-source parametric 3D CAD application with a headless CLI and MCP server.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/zhitongblog/solomd) | `solo-md` | <i>Local-first desktop Markdown editor.</i> |
 | [<img src="../.github/launchpad.png" align="top" width="20" />](https://github.com/marin-m/SongRec) | `songrec` | <i>This app is used to recognise songs and audios around us.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://getsops.io/) | `sops` | <i>Simple and flexible editor for encrypted configuration files.</i> |
@@ -773,6 +780,7 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.vagrantup.com/) | `vagrant` | <i>Building and maintaining virtual software development environments.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.vaultproject.io/) | `vault` | <i>Manages secrets, encryption keys, and identity-based access.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://vector.dev/) | `vector` | <i>High-performance observability data pipeline for logs and metrics.</i> |
+| [<img src="../.github/github.png" align="top" width="20" />](https://getartcraft.com/apps/vectorcraft) | `vectorcraft` | <i>Open-source native vector illustration editor with SVG and PDF support.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://veracrypt.jp/) | `veracrypt` | <i>VeraCrypt is a free and open-source utility for on-the-fly encryption (OTFE).</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://veracrypt.jp/) | `veracrypt-console` | <i>VeraCrypt is a free and open-source utility for on-the-fly encryption (OTFE).</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://vesktop.dev/) | `vesktop` | <i>Vesktop is a customizable and privacy friendly Discord desktop app!</i> |
