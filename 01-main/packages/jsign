@@ -1,5 +1,5 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64 arm64"
+ARCHS_SUPPORTED="all"
 CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
 get_github_releases "ebourg/jsign" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
