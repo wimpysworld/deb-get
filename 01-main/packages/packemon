@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "ddddddO/packemon" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/packemon_[0-9.]*-[0-9]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        VERSION_PUBLISHED="1:${VERSION_PUBLISHED}"
+    fi
+fi
+PRETTY_NAME="Packemon"
+WEBSITE="https://github.com/ddddddO/packemon"
+SUMMARY="Terminal tool for crafting, sending and monitoring network packets."
