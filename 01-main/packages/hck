@@ -1,0 +1,15 @@
+DEFVER=1
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+get_github_releases "sstadick/hck" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/hck-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="hck_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="hck"
+WEBSITE="https://github.com/sstadick/hck"
+SUMMARY="A cut replacement that splits fields on a regex and reorders columns."
