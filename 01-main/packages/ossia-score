@@ -1,0 +1,18 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# per-release builds: debian12 needs libc6 (>= 2.35), debian13 (>= 2.38), ubuntu2604 (>= 2.43)
+CODENAMES_SUPPORTED="bookworm trixie resolute"
+case "${UPSTREAM_CODENAME}" in
+    bookworm) DISTRO="debian12" ;;
+    trixie) DISTRO="debian13" ;;
+    resolute) DISTRO="ubuntu2604" ;;
+    *) DISTRO="" ;;
+esac
+get_github_releases "ossia/score" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${DISTRO}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/ossia\.score-[0-9.]*-${DISTRO}-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '-' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="ossia score"
+WEBSITE="https://ossia.io"
+SUMMARY="Interactive sequencer for intermedia art, show control and live performance."
