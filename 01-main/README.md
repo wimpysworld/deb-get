@@ -2,13 +2,7 @@
 
 The software below can be installed, updated and removed using `deb-get`'s main repository:
 
-<!-- [[[cog
-import subprocess
-import cog
-
-pretty_list = subprocess.check_output(["../deb-get", "prettylist", "01-main"], encoding="utf-8")
-cog.out(pretty_list)
-]]] -->
+<!-- catalogue:start -->
 | Source   | Package Name   | Description   |
 | :------: | :------------- | :------------ |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://1password.com/) | `1password` | <i>The easiest way to store and use strong passwords.</i> |
@@ -854,7 +848,7 @@ cog.out(pretty_list)
 | [<img src="../.github/debian.png" align="top" width="20" />](https://www.zotero.org/) | `zotero` | <i>A free, easy-to-use tool to help you collect, organize, cite, and share research.</i> |
 | [<img src="../.github/github.png" align="top" width="20" />](https://github.com/ajeetdsouza/zoxide) | `zoxide` | <i>Smarter cd command inspired by z and autojump, written in Rust.</i> |
 | [<img src="../.github/debian.png" align="top" width="20" />](https://zulip.com/) | `zulip` | <i>Open-source organised team chat desktop client.</i> |
-<!-- [[[end]]] -->
+<!-- catalogue:end -->
 
 
 **Legend**
