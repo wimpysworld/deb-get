@@ -1,0 +1,18 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x86_64" ;;
+    arm64) ARCH="aarch64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "emanuele-em/proxelar" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/proxelar-v[^\"/]*-${ARCH}-unknown-linux-gnu\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="Proxelar"
+WEBSITE="https://proxelar.micheletti.io"
+SUMMARY="Local proxy that inspects, intercepts and rewrites HTTP, HTTPS and WebSocket traffic."
