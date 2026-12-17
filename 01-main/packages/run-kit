@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+get_github_releases "Esubaalew/run" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/run-kit_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Run"
+WEBSITE="https://github.com/Esubaalew/run"
+SUMMARY="Runs code and interactive REPLs for more than 25 programming languages."
