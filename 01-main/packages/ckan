@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# depends on Mono libraries that forky, sid, resolute and stonking no longer ship
+CODENAMES_SUPPORTED="bookworm trixie jammy noble"
+get_github_releases "KSP-CKAN/CKAN" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/ckan_[^_\"/]*_all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="CKAN"
+WEBSITE="https://github.com/KSP-CKAN/CKAN"
+SUMMARY="Mod manager for Kerbal Space Program."
