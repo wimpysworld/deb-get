@@ -1,0 +1,16 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x86_64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "newrelic/newrelic-cli" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/newrelic-cli_[^_\"/]*_Linux_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED="1:$(cut -d '_' -f 2 <<< "${URL##*/}")"
+fi
+PRETTY_NAME="New Relic CLI"
+WEBSITE="https://github.com/newrelic/newrelic-cli"
+SUMMARY="Command-line interface for New Relic observability accounts and entities."

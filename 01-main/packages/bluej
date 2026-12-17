@@ -1,0 +1,17 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "k-pet-group/BlueJ-Greenfoot"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/BLUEJ-RELEASE-[^\"/]*/BlueJ-linux-${ARCH}-[^\"/]*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED="${URL##*/BlueJ-linux-${ARCH}-}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED%.deb}"
+fi
+PRETTY_NAME="BlueJ"
+WEBSITE="https://www.bluej.org"
+SUMMARY="Java development environment designed for teaching and learning."

@@ -4,6 +4,7 @@ https://raw.githubusercontent.com/wimpysworld/deb-get/main/01-main
 activitywatch
 affine
 agena
+agentero
 albert
 #alduin
 ali
@@ -33,11 +34,13 @@ atmos
 #atom
 atomic
 audio-recorder
+audiveris
 #auth
 authelia
 authme
 autosubsync
 aws-sso-cli
+azcopy
 azure-cli
 azuredatastudio
 balena-etcher
@@ -46,10 +49,12 @@ battery-monitor
 bazel
 bazelisk
 bcompare
+bearer
 beekeeper-studio
 #beersmith3
 belphegor
 beszel-agent
+betaflight
 bforartists
 biopass
 bitwarden
@@ -60,6 +65,7 @@ blanket
 bleachbit
 blinko
 blockbench
+bluej
 bottom
 box
 brave-browser
@@ -90,14 +96,19 @@ cinny
 circleci
 civo
 ciyue
+ckan
 clamav
+clash-nyanpasu
 clash-verge
 claude-devtools
+clementine
 clickhouse-client
 clockify
 cloudflare-warp
 cloudflared
 clypra
+cnpg
+cockatrice
 code
 code-server
 codepilot
@@ -165,6 +176,7 @@ doublecmd-qt
 dra
 draw.io
 dropbox
+dsc
 du-dust
 duf
 duplicati
@@ -192,6 +204,7 @@ enpass
 ente
 enteauth
 envconsul
+envio
 episteme
 episteme-oss
 equibop
@@ -200,7 +213,9 @@ espanso
 espanso-wayland
 eversticky
 exifcleaner
+exoscale-cli
 #expressvpn
+extratermqt
 eza
 f2
 f3d
@@ -240,6 +255,7 @@ folo
 fooyin
 fortio
 franz
+fred-tv
 freelens
 freeplane
 freeshow
@@ -256,10 +272,13 @@ gale
 ganttproject
 gb-studio
 gcm
+gcsfuse
 geforce-infinity
 geo-libre-desktop
 getnf
+ggshield
 gh
+gh-ost
 #ghost-downloader
 #gifski
 git-bug
@@ -328,6 +347,7 @@ heroic
 hexo-editor
 hexyl
 hgrep
+hmcl
 #homeassistant-supervised
 hoppscotch
 html2markdown
@@ -364,6 +384,7 @@ inkscape
 input-remapper
 insomnia
 insync
+internxt
 ipfs-desktop
 ipscan
 iptvnator
@@ -404,6 +425,7 @@ komi-store
 koncentro
 konvert
 koodo-reader
+kopia
 kopia-ui
 koreader
 kotatsu-desktop
@@ -444,6 +466,7 @@ litefin
 litestream
 littlesnitch
 lla
+lobehub-desktop
 localsend
 localsr
 logcli
@@ -484,6 +507,7 @@ microsoft-edge-stable
 midori
 migrate
 miller
+mimirtool
 min
 mindwtr
 miniflux
@@ -494,7 +518,9 @@ misterdownloadmanager
 mitos
 mkvtoolnix
 mockoon
+modelsdev
 modrinth-app
+mongodb-atlas-cli
 mongodb-compass
 mongodb-database-tools
 mongodb-mongosh
@@ -504,6 +530,7 @@ motrix
 mpdevil
 mpris-miniplayer
 mq-run
+mqtt-cli
 mqttui
 mqttx
 ms-365-electron
@@ -537,6 +564,7 @@ netcatty
 netpad
 netron
 netwatch
+newrelic-cli
 nexis
 nextcloud-desktop
 nextpad-plus-plus
@@ -552,6 +580,7 @@ nordvpn
 notable
 note-gen
 novelwriter
+nsc
 ntfy
 nuclear
 numbat
@@ -575,6 +604,7 @@ open-idea
 open-pencil
 open-science
 open-video-downloader
+open-webui
 #open-work
 openaudible
 openbao
@@ -592,12 +622,14 @@ openvpn3
 opera-stable
 os-agent
 osquery
+ossia-score
 ov
 ox
 oxipng
 oxker
 p3x-onenote
 packer
+padloc
 paisa
 pandoc
 paperling
@@ -642,6 +674,7 @@ powershell
 prelora-desktop
 prism
 privacy-notes
+procdump
 project-graph
 proton-authenticator
 proton-mail
@@ -649,12 +682,14 @@ proton-pass
 proton-vpn-gnome-desktop
 protonmail-bridge
 #protonvpn
+proxelar
 prqlc
 pscale
 publii
 pulsar
 pulse-sms
 pvetui
+python3-tartube
 q
 qownnotes
 qrcp
@@ -707,8 +742,10 @@ rustnet-monitor
 rustplayer
 sad
 safeeyes
+scala-cli
 scaleway-cli
 schildichat-desktop
+sealos
 sejda-desktop
 self-host
 sendworm
@@ -723,6 +760,8 @@ signal-desktop
 simple-pwgen
 simplenote
 simplex
+sing-box
+siteone-crawler-static
 siyuan
 skate
 skeema
@@ -743,6 +782,7 @@ sokuji
 solidcraft
 solo-md
 songrec
+sonic-visualiser
 sops
 #soundux
 sourcegit
@@ -765,6 +805,7 @@ stirling-pdf
 strawberry
 stream-gui-rs
 stream-sprout
+streamtube
 #stremio
 stretchly
 stripe
@@ -798,6 +839,7 @@ tarsnap
 task
 taskmanagerog
 taskmonitor
+tauri-tavern
 tblock
 tblock-gui
 tbls
@@ -820,6 +862,7 @@ terraform-stacks-cli
 terramate
 terratactician-expandoria
 tesseract-matrix
+testkube
 textus
 texworks
 tezos-baking
@@ -852,9 +895,11 @@ tssh
 tufw
 tura-gui
 turbojedi
+turbowarp-desktop
 tusk
 tux-manager
 tuxguitar
+twilio
 twingate
 twintaillauncher
 typora
@@ -868,6 +913,7 @@ upterm
 urserver
 usbimager
 uskmaker
+v2rayn
 vacuumtube
 vagrant
 vault
@@ -881,6 +927,7 @@ vhs
 vibe
 vidbee
 vieb
+vikunja-desktop
 #virtualbox-6.1
 #virtualbox-7.0
 virtualbox-7.1
@@ -902,8 +949,10 @@ waydroid
 wayscriber
 we-md
 wealthfolio
+weasis
 webcord
 webex
+webots
 wechat
 weechat
 weylus
@@ -920,6 +969,7 @@ winehq-staging
 wire-desktop
 witr
 wonkey
+woodpecker-cli
 wordcraft
 workflowy
 wtp
