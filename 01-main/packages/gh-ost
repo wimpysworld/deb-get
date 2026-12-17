@@ -1,0 +1,17 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "github/gh-ost" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/gh-ost[._][^\"/]*${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="gh-ost_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+        # the .deb Version field carries a 1: epoch
+        VERSION_PUBLISHED="1:${VERSION_PUBLISHED}"
+    fi
+fi
+PRETTY_NAME="gh-ost"
+WEBSITE="https://github.com/github/gh-ost"
+SUMMARY="Triggerless online schema migration tool for MySQL."
