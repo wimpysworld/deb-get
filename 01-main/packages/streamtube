@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# depends on libc6 (>= 2.35)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "Avaneesh-Inamdar/Stream-Tube-Desktop"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/streamtube_[0-9.]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Stream Tube"
+WEBSITE="https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop"
+SUMMARY="Native YouTube client with SponsorBlock, DeArrow and Return YouTube Dislike."
