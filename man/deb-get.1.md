@@ -92,8 +92,8 @@ intact.
 
 **prettylist** [*repo*]
 :   Output a Markdown table of packages in *repo* (default `01-main`). Includes
-    `00-builtin` when *repo* is `00-builtin` or `01-main`. Used by maintainers
-    to regenerate `01-main/README.md`.
+    `00-builtin` when *repo* is `00-builtin` or `01-main`. Used by CI to
+    regenerate `01-main/README.md`.
 
 **csvlist** [*repo*]
 :   Output a CSV list of packages in *repo* (default `01-main`) for third-party

@@ -20,7 +20,7 @@ Every package in `01-main` must meet all of these criteria:
 2. Open a [New App issue](https://github.com/wimpysworld/deb-get/issues/new/choose) using the template, one application per issue.
 3. Create `01-main/packages/<package-name>` following [Package Definitions](Package-Definitions). The filename must match the `.deb` `Package:` name exactly.
 4. Add `<package-name>` to `01-main/manifest` in `LC_ALL=C` alphabetical order.
-5. Do not edit `01-main/README.md` in your pull request. Maintainers regenerate it when merging.
+5. Do not edit `01-main/README.md` in your pull request. A workflow regenerates it after the merge.
 6. Open a pull request referencing the issue (for example `Closes #123`).
 
 ## Automated CI checks
@@ -34,9 +34,4 @@ Pull requests that modify `01-main/packages/*` or `01-main/manifest` run the `te
 
 ## Maintainer notes: updating `01-main/README.md`
 
-Regenerate `01-main/README.md` whenever packages are added, removed, or renamed:
-
-```bash
-sudo apt install python3-cogapp
-cogapp -r 01-main/README.md
-```
+The `catalogue-01-main` workflow regenerates the package table in `01-main/README.md` with `deb-get prettylist 01-main` whenever `01-main/manifest`, `01-main/packages/*`, or `deb-get` changes on `main`. When the table changes, the workflow opens or updates a pull request from the `catalogue/01-main-readme` branch for a maintainer to merge.

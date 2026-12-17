@@ -17,12 +17,9 @@ nix develop --command just man
 
 # Lint a modified GitHub Actions workflow
 nix develop --command actionlint .github/workflows/<workflow>.yml
-
-# Regenerate 01-main/README.md on Debian/Ubuntu after manifest changes
-cogapp -r 01-main/README.md
 ```
 
-- `apt-get`, `dpkg-deb`, and `cogapp` are absent on NixOS, so inspect `.deb` archives locally with Python (`ar` and `tar`) or curl metadata instead of calling `dpkg-deb`.
+- `apt-get` and `dpkg-deb` are absent on NixOS, so inspect `.deb` archives locally with Python (`ar` and `tar`) or curl metadata instead of calling `dpkg-deb`.
 - End-to-end package installation, version matching, and purge verification run in GitHub Actions: `.github/workflows/tests-01-main.yml` for `01-main/` changes, `.github/workflows/tests-deb-get.yml` for `deb-get` changes, `.github/workflows/test-build-deb-get.yml` for `.deb` packaging changes, and `.github/workflows/health-check-01-main.yml` for scheduled live checks.
 
 ## Design and scope rules
@@ -42,7 +39,7 @@ Read `wiki/Package-Definitions.md` before writing or editing a package recipe.
 - Keep `01-main/manifest` sorted under `LC_ALL=C` (after the first URL line) with zero orphan files in `01-main/packages/`. Comment a line with `#` in `01-main/manifest` to deprecate a package.
 - Increment `DEFVER` whenever `ASC_KEY_URL`, `GPG_KEY_URL`, `GPG_KEY_ID`, `APT_LIST_NAME`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN`, `PPA`, or the installation method changes, because `deb-get fix-installed` triggers on `DEFVER` bumps.
 - Wrap expensive operations (`curl`, `jq`, `grep`, `unroll_url`) in `if [ "${ACTION}" != "prettylist" ]; then ... fi` so `prettylist` and `csvlist` stay fast. Never wrap `APT_REPO_URL`, `PPA`, `PRETTY_NAME`, `WEBSITE`, `SUMMARY`, or `get_*` helper calls.
-- Contributors do not edit `01-main/README.md` in package PRs; maintainers keep it in sync with `01-main/manifest` using `cogapp` (or exact `prettylist_debs` icon rows when working on NixOS).
+- Do not edit the package table in `01-main/README.md` by hand. `.github/workflows/catalogue-01-main.yml` regenerates it with `deb-get prettylist 01-main` after changes reach `main`, and opens a pull request from `catalogue/01-main-readme`.
 
 ## Code style
 
