@@ -1,0 +1,17 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x86_64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "Azure/azure-storage-azcopy" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/azcopy-[^\"/]*\.${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="AzCopy"
+WEBSITE="https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10"
+SUMMARY="Copies data to and from Azure Blob Storage and Azure Files."

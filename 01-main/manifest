@@ -40,6 +40,7 @@ authelia
 authme
 autosubsync
 aws-sso-cli
+azcopy
 azure-cli
 azuredatastudio
 balena-etcher
@@ -48,6 +49,7 @@ battery-monitor
 bazel
 bazelisk
 bcompare
+bearer
 beekeeper-studio
 #beersmith3
 belphegor
@@ -105,6 +107,7 @@ clockify
 cloudflare-warp
 cloudflared
 clypra
+cnpg
 cockatrice
 code
 code-server
@@ -169,6 +172,7 @@ doublecmd-qt
 dra
 draw.io
 dropbox
+dsc
 du-dust
 duf
 duplicati
@@ -194,6 +198,7 @@ en-croissant
 enpass
 ente
 enteauth
+envio
 episteme
 episteme-oss
 equibop
@@ -202,6 +207,7 @@ espanso
 espanso-wayland
 eversticky
 exifcleaner
+exoscale-cli
 #expressvpn
 extratermqt
 eza
@@ -260,10 +266,13 @@ gale
 ganttproject
 gb-studio
 gcm
+gcsfuse
 geforce-infinity
 geo-libre-desktop
 getnf
+ggshield
 gh
+gh-ost
 #ghost-downloader
 #gifski
 git-bug
@@ -404,6 +413,7 @@ komi-store
 koncentro
 konvert
 koodo-reader
+kopia
 kopia-ui
 koreader
 kotatsu-desktop
@@ -484,6 +494,7 @@ microsoft-edge-stable
 midori
 migrate
 miller
+mimirtool
 min
 mindwtr
 miniflux
@@ -494,7 +505,9 @@ misterdownloadmanager
 mitos
 mkvtoolnix
 mockoon
+modelsdev
 modrinth-app
+mongodb-atlas-cli
 mongodb-compass
 mongodb-mongosh
 moosync
@@ -503,6 +516,7 @@ motrix
 mpdevil
 mpris-miniplayer
 mq-run
+mqtt-cli
 mqttui
 mqttx
 ms-365-electron
@@ -536,6 +550,7 @@ netcatty
 netpad
 netron
 netwatch
+newrelic-cli
 nexis
 nextcloud-desktop
 nextpad-plus-plus
@@ -550,6 +565,7 @@ nordvpn
 notable
 note-gen
 novelwriter
+nsc
 ntfy
 nuclear
 numbat
@@ -643,6 +659,7 @@ powershell
 prelora-desktop
 prism
 privacy-notes
+procdump
 project-graph
 proton-authenticator
 proton-mail
@@ -650,6 +667,7 @@ proton-pass
 proton-vpn-gnome-desktop
 protonmail-bridge
 #protonvpn
+proxelar
 prqlc
 pscale
 publii
@@ -707,8 +725,10 @@ rustnet-monitor
 rustplayer
 sad
 safeeyes
+scala-cli
 scaleway-cli
 schildichat-desktop
+sealos
 sejda-desktop
 self-host
 sendworm
@@ -723,6 +743,8 @@ signal-desktop
 simple-pwgen
 simplenote
 simplex
+sing-box
+siteone-crawler-static
 siyuan
 skate
 skeema
@@ -820,6 +842,7 @@ terraform
 terramate
 terratactician-expandoria
 tesseract-matrix
+testkube
 textus
 texworks
 tezos-baking
@@ -853,6 +876,7 @@ turbowarp-desktop
 tusk
 tux-manager
 tuxguitar
+twilio
 twingate
 twintaillauncher
 typora
@@ -920,6 +944,7 @@ winehq-staging
 wire-desktop
 witr
 wonkey
+woodpecker-cli
 wordcraft
 workflowy
 wtp
