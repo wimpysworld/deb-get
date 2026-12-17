@@ -1,0 +1,20 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "2dust/v2rayN" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/v2rayN-linux-${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="v2rayn_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="v2rayN"
+WEBSITE="https://v2rayn.2dust.link"
+SUMMARY="Desktop proxy client for the Xray and sing-box cores, built with Avalonia."
