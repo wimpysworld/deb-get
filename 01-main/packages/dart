@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://dl-ssl.google.com/linux/linux_signing_key.pub"
+APT_LIST_NAME="dart"
+APT_REPO_URL="https://storage.googleapis.com/download.dartlang.org/linux/debian stable main"
+PRETTY_NAME="Dart SDK"
+WEBSITE="https://dart.dev/"
+SUMMARY="Dart language SDK with the dart command-line tool, compilers and package manager."

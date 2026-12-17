@@ -120,6 +120,8 @@ compress-o
 conan
 conftest
 consul
+consul-k8s
+consul-template
 cookcli
 coolercontrol
 copyq
@@ -137,6 +139,7 @@ cursor
 cw-tail
 d2
 dangerzone
+dart
 dash-beam
 davmail
 dbeaver-ce
@@ -178,6 +181,7 @@ duf
 duplicati
 dustracing2d
 duxdm
+dvc
 eaglemode
 earthly
 easytier-gui
@@ -198,6 +202,7 @@ en-croissant
 enpass
 ente
 enteauth
+envconsul
 envio
 episteme
 episteme-oss
@@ -292,6 +297,7 @@ gk
 glab
 globalprotect-openconnect
 glow
+go-getter
 go-hass-agent
 golangci-lint
 google-chat-electron
@@ -317,11 +323,14 @@ gridcraft
 grpcurl
 grub-customizer
 grype
+gtree
 guitar
 gum
 haguichi
 handy
 harmonymusic
+hc-install
+hcdiag
 hcloud-cli
 headlamp
 headscale
@@ -354,6 +363,7 @@ hyperfine
 hyperframes
 i3
 ia-get
+iamb
 icy-draw
 icy-term
 icy-view
@@ -388,6 +398,7 @@ jello
 jellyfin
 jellyfin-media-player
 jexiftoolgui
+jfrog-cli-v2-jf
 jitsi-meet-electron
 jive-encoder
 jive-visualiser
@@ -449,6 +460,7 @@ limusic
 linux-assistant
 linuxtoys
 linwood-butterfly
+liquibase
 litefin
 litestream
 littlesnitch
@@ -509,6 +521,7 @@ modelsdev
 modrinth-app
 mongodb-atlas-cli
 mongodb-compass
+mongodb-database-tools
 mongodb-mongosh
 moosync
 mornye
@@ -561,6 +574,7 @@ nidooffice
 nimbalyst
 nodejs
 nomad
+nomad-pack
 nordvpn
 notable
 note-gen
@@ -673,6 +687,7 @@ pscale
 publii
 pulsar
 pulse-sms
+pvetui
 python3-tartube
 q
 qownnotes
@@ -716,6 +731,7 @@ rstudio-server
 rtk
 rtop
 rubick
+run-kit
 runjs
 runme
 rust-anything
@@ -830,6 +846,7 @@ tcping
 teams-for-linux
 teamviewer
 teip
+tele
 telegraf
 telegram-drive
 television
@@ -839,6 +856,8 @@ termius-app
 termix
 termscp
 terraform
+terraform-ls
+terraform-stacks-cli
 terramate
 terratactician-expandoria
 tesseract-matrix
@@ -870,6 +889,9 @@ treesheets
 tribler
 trilium
 trivy
+try-rs
+tssh
+tufw
 tura-gui
 turbojedi
 turbowarp-desktop
@@ -884,6 +906,7 @@ ubuntu-make
 ulauncher
 uniclipboard
 unityhub
+upcloud-cli
 updo
 upterm
 urserver
@@ -893,6 +916,7 @@ v2rayn
 vacuumtube
 vagrant
 vault
+vault-radar
 vector
 vectorcraft
 veracrypt
@@ -936,6 +960,7 @@ wezterm
 whalebird
 #whatsapp-for-linux
 wifiman-desktop
+wifitui
 windscribe
 winegui
 winehq-devel

@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "ddddddO/gtree" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/gtree_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(sed -E 's|.*download/v([^/]*).*|1:\1|' <<< "${URL}")
+fi
+PRETTY_NAME="gtree"
+WEBSITE="https://ddddddo.github.io/gtree/"
+SUMMARY="Draws directory trees from Markdown lists, and creates or verifies those directories."
