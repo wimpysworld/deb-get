@@ -1,0 +1,18 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.32)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "nano-muse/nanoMuse" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/nanoMuse-Desktop-[^\"/]*-linux-${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="nanoMuse"
+WEBSITE="https://nanomuse.cn/"
+SUMMARY="Personal AI agent that can operate your computer and remembers context."
