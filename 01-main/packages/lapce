@@ -1,0 +1,21 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.35), and the noble build on libc6 (>= 2.39) and t64 libraries
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${UPSTREAM_CODENAME}" in
+    jammy) BUILD="ubuntu.jammy" ;;
+    noble|resolute|stonking) BUILD="ubuntu.noble" ;;
+    *) BUILD="debian.bookworm" ;;
+esac
+get_github_releases "lapce/lapce" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/lapce\.${BUILD}\.${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="lapce_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="Lapce"
+WEBSITE="https://lap.dev/lapce/"
+SUMMARY="Code editor written in Rust with a GPU-rendered interface."
