@@ -1,5 +1,6 @@
 DEFVER=1
-CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute"
+CODENAMES_SUPPORTED="ubuntu>=26.04 debian>=14"
+# icy-term requires libc6 >= 2.43
 MINIMUM_DEB_GET_VERSION="0.4.7"
 # required for post_download
 if ! dpkg --compare-versions "${VERSION}" ge "${MINIMUM_DEB_GET_VERSION}"; then
