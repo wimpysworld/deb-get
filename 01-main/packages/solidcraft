@@ -1,6 +1,6 @@
 DEFVER=1
 ARCHS_SUPPORTED="amd64 arm64"
-CODENAMES_SUPPORTED="debian>=12 ubuntu>=22.04"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
 case "${HOST_ARCH}" in
     amd64) ARCH="x86_64" ;;
     arm64) ARCH="aarch64" ;;
