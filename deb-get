@@ -1333,7 +1333,13 @@ function fix_installed() {
         remove_installed "${APP}"
         if [[ " apt ppa " =~ " ${OLD_METHOD} " ]]; then
             remove_apt_pin
-            remove_repo --remove-repo
+            local OLD_PPA="${PPA}"
+            if [ "${OLD_METHOD}" = ppa ] && [ -z "${OLD_PPA}" ]; then
+                case "${APP}" in
+                    tblock-gui) OLD_PPA="ppa:twann4/tblock" ;;
+                esac
+            fi
+            PPA="${OLD_PPA}" remove_repo --remove-repo
         fi
         if [ "${METHOD}" = apt ]; then
             if add_apt_repo && [ "${APT_PIN}" == "true" ]; then
