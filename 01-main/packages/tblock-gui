@@ -1,7 +1,10 @@
-DEFVER=1
-ARCHS_SUPPORTED="amd64 arm64 armhf i386 ppc64el riscv64 s390x"
-CODENAMES_SUPPORTED="jammy noble plucky"
-PPA="ppa:twann4/tblock"
+DEFVER=2
+ARCHS_SUPPORTED="all"
+get_website "https://codeberg.org/api/v1/repos/tblock/tblock-gui/releases"
+if [ "${ACTION}" != "prettylist" ] && [ -s "${CACHE_FILE}" ]; then
+    URL=$(jq -r '[.[] | select((.draft // false) != true and (.prerelease // false) != true) | .assets[] | select(.name | endswith("_all.deb")) | .browser_download_url][0] // empty' "${CACHE_FILE}")
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
 PRETTY_NAME="TBlock GUI"
 WEBSITE="https://codeberg.org/tblock/tblock-gui"
 SUMMARY="Graphical user interface for the TBlock system-wide ad-blocker."
