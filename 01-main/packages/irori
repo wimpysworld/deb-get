@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+GPG_KEY_URL="https://packages.irori.app/irori.gpg"
+APT_REPO_URL="https://packages.irori.app/apt stable main"
+APT_REPO_OPTIONS="arch=amd64,arm64"
+PRETTY_NAME="Irori"
+WEBSITE="https://irori.app/"
+SUMMARY="One library for PC stores, emulators and native games."
