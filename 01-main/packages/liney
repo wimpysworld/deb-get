@@ -3,7 +3,7 @@ CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
 get_github_releases "Cytech-Team/Liney" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 'browser_download_url.*Liney-[0-9.]*-amd64\.deb"' "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed 's/^Liney-//; s/-amd64\.deb$//')
+    VERSION_PUBLISHED=$(cut -d '/' -f 9 <<< "${URL}" | sed 's/^Liney-//; s/-amd64\.deb$//')
 fi
 PRETTY_NAME="Liney"
 WEBSITE="https://liney.pages.dev/"
