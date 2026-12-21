@@ -1,0 +1,10 @@
+DEFVER=1
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+get_github_releases "dekomote/vermouth" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 'browser_download_url.*vermouth-[0-9.]*-x86_64-ubuntu\.deb"' "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 9 <<< "${URL}" | sed 's/^vermouth-//; s/-x86_64-ubuntu\.deb$//')
+fi
+PRETTY_NAME="Vermouth"
+WEBSITE="https://github.com/dekomote/vermouth"
+SUMMARY="A native C++/Qt Linux launcher for Windows, Steam, GOG and retro games."
