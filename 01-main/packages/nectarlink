@@ -1,9 +1,11 @@
 DEFVER=1
-CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute"
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
 get_github_releases "thtbee/nectarlink" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 "browser_download_url.*nectarlink_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
 fi
 PRETTY_NAME="NectarLink"
 WEBSITE="https://github.com/thtbee/nectarlink"
