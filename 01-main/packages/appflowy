@@ -1,7 +1,15 @@
 DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+ARCH=${HOST_ARCH}
+case "${ARCH}" in
+    amd64) ARCH=x86_64 ;;
+# arm64 already matches so we can skip
+#    arm64) ARCH=arm64;;
+esac
+
 get_github_releases "AppFlowy-IO/AppFlowy" "latest"
 if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    URL=$(grep -m 1 "browser_download_url.*${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
     VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")
 fi
 PRETTY_NAME="AppFlowy"
