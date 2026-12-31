@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+PRETTY_NAME="D-Connect"
+WEBSITE="https://github.com/DharunAnandan/D-Connect"
+SUMMARY="Connect your Android phone to your Linux desktop"
+
+get_github_releases "DharunAnandan/D-Connect" "latest" "--no-filter"
+
+if [ "${ACTION}" != "prettylist" ] && [ -s "${CACHE_FILE}" ]; then
+    VERSION_PUBLISHED="$(jq -r '.tag_name | sub("^v"; "")' "${CACHE_FILE}")"
+    URL="$(jq -r '.assets[] | select(.name | test("^d-connect_[0-9]+(\\.[0-9]+)*_amd64\\.deb$")) | .browser_download_url' "${CACHE_FILE}")"
+fi
