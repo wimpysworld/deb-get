@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+PRETTY_NAME="Sengi"
+WEBSITE="https://github.com/NicolasConstant/sengi"
+SUMMARY="Desktop client for Mastodon and other Fediverse platforms"
+
+get_github_releases "NicolasConstant/sengi-electron" "latest" "--no-filter"
+
+if [ "${ACTION}" != "prettylist" ] && [ -s "${CACHE_FILE}" ]; then
+    VERSION_PUBLISHED="$(jq -r '.tag_name | sub("^v"; "")' "${CACHE_FILE}")"
+    URL="$(jq -r '.assets[] | select(.name | test("^Sengi-[0-9]+(\\.[0-9]+)*-linux\\.deb$")) | .browser_download_url' "${CACHE_FILE}")"
+fi
