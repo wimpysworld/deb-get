@@ -1,0 +1,34 @@
+DEFVER=1
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ARCHS_SUPPORTED="amd64 arm64"
+case ${UPSTREAM_ID} in
+    ubuntu)
+        PPA="ppa:fish-shell/release-4"
+        ;;
+    *)
+        OBS_TARGET=""
+        case "${UPSTREAM_CODENAME}" in
+            bookworm)
+                OBS_TARGET="Debian_12"
+                ARCHS_SUPPORTED="amd64 arm64 armhf i386"
+                ;;
+            trixie)
+                OBS_TARGET="Debian_13"
+                ARCHS_SUPPORTED="amd64 arm64 armhf"
+                ;;
+            forky)
+                OBS_TARGET="Debian_Testing"
+                ARCHS_SUPPORTED="amd64"
+                ;;
+            sid)
+                OBS_TARGET="Debian_Unstable"
+                ARCHS_SUPPORTED="amd64 arm64 armhf"
+                ;;
+        esac
+        ASC_KEY_URL="https://download.opensuse.org/repositories/shells:/fish:/release:/4/${OBS_TARGET}/Release.key"
+        APT_REPO_URL="https://download.opensuse.org/repositories/shells:/fish:/release:/4/${OBS_TARGET}/ /"
+        ;;
+esac
+PRETTY_NAME="fish"
+WEBSITE="https://fishshell.com/"
+SUMMARY="Friendly interactive command line shell."
