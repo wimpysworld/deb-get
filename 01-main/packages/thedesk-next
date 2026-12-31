@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+PRETTY_NAME="TheDesk"
+WEBSITE="https://thedesk.top/en"
+SUMMARY="Mastodon and Misskey desktop client"
+
+get_github_releases "cutls/thedesk-next" "latest"
+
+if [ "${ACTION}" != "prettylist" ] && [ -s "${CACHE_FILE}" ]; then
+    VERSION_PUBLISHED="$(jq -r '.tag_name | sub("^v"; "")' "${CACHE_FILE}")"
+    URL="$(jq -r '.assets[] | select(.name | test("^thedesk-next_[0-9]+(\\.[0-9]+)*_amd64\\.deb$")) | .browser_download_url' "${CACHE_FILE}")"
+fi
