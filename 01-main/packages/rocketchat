@@ -4,7 +4,7 @@ get_github_releases "RocketChat/Rocket.Chat.Electron" "latest"
 # if we filter out pre-releases we don't need to match the version string by swapping '-' for '~' to get the correct version comparison in apt.
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -v -e '-alpha' -e '-beta' -e '-nightly' -e '-rc' "${CACHE_FILE}" | grep -m 1 "browser_download_url.*${HOST_ARCH}\.deb\"" | cut -d '"' -f 4 )
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}" ) # | tr '-' '~') 
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}" )
 fi
 PRETTY_NAME="Rocketchat Desktop"
 WEBSITE="https://rocket.chat/"

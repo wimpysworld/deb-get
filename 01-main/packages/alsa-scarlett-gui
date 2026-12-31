@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="bookworm trixie sid forky jammy noble plucky questing"
 get_github_releases "geoffreybennett/alsa-scarlett-gui" "latest"
 if [ "${ACTION}" != prettylist ]; then

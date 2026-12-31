@@ -1,0 +1,11 @@
+DEFVER=1
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "Fredolx/open-tv" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/Fred\.TV_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Fred TV"
+WEBSITE="https://github.com/Fredolx/open-tv"
+SUMMARY="IPTV player for M3U playlists and Xtream accounts that plays streams in mpv."

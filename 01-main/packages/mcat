@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+get_github_releases "Skardyy/mcat" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/mcat_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="mcat"
+WEBSITE="https://github.com/Skardyy/mcat"
+SUMMARY="Terminal viewer for images, videos, PDF and Markdown files."

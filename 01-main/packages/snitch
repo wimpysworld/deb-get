@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf"
+get_github_releases "karol-broda/snitch" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        armhf) ARCH="armv7" ;;
+        *) ARCH="${HOST_ARCH}" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/snitch_.*_linux_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="snitch"
+WEBSITE="https://github.com/karol-broda/snitch"
+SUMMARY="Interactive TUI and clean CLI alternative to ss and netstat for inspecting sockets."

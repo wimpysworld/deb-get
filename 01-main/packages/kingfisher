@@ -1,0 +1,15 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "mongodb/kingfisher" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/kingfisher-linux-${HOST_ARCH/amd64/x64}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="kingfisher_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="Kingfisher"
+WEBSITE="https://mongodb.github.io/kingfisher/"
+SUMMARY="Secret scanner that finds leaked credentials and checks whether they are still valid."

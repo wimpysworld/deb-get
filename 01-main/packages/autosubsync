@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="bookworm trixie forky sid noble plucky questing resolute stonking"
 get_github_releases "denizsafak/AutoSubSync" "latest"
 if [ "${ACTION}" != "prettylist" ]; then

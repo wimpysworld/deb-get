@@ -1,0 +1,11 @@
+DEFVER=1
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "internxt/drive-desktop-linux" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/internxt_[^_\"/]*_amd64\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Internxt Drive"
+WEBSITE="https://internxt.com/drive"
+SUMMARY="Desktop sync client for Internxt Drive end-to-end encrypted cloud storage."

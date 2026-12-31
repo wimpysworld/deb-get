@@ -1,0 +1,8 @@
+DEFVER=1
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://repo.liquibase.com/liquibase.asc"
+APT_LIST_NAME="liquibase"
+APT_REPO_URL="https://repo.liquibase.com stable main"
+PRETTY_NAME="Liquibase"
+WEBSITE="https://www.liquibase.com/"
+SUMMARY="Database schema change management tool that applies versioned changelogs."

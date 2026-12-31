@@ -1,7 +1,5 @@
 DEFVER=1
-# CODENAMES_SUPPORTED="bookworm bullseye buster focal jammy noble oracular plucky questing trixie forky sid"
-# ARCHS_SUPPORTED="amd64"
-get_github_releases "johannesjo/super-productivity" #"latest"
+get_github_releases "johannesjo/super-productivity"
 if [ "${ACTION}" != "prettylist" ]; then
     URL=$(grep -m 1 "browser_download_url.*superProductivity-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
     VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL//v/}")

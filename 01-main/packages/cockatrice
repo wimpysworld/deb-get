@@ -1,0 +1,21 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# per-release builds: Debian12 needs libc6 (>= 2.35), the others (>= 2.38)
+CODENAMES_SUPPORTED="bookworm trixie noble resolute"
+case "${UPSTREAM_CODENAME}" in
+    bookworm) DISTRO="Debian12" ;;
+    trixie) DISTRO="Debian13" ;;
+    noble) DISTRO="Ubuntu24\.04" ;;
+    resolute) DISTRO="Ubuntu26\.04" ;;
+    *) DISTRO="" ;;
+esac
+get_github_releases "Cockatrice/Cockatrice" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${DISTRO}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/Cockatrice-[^\"/]*-${DISTRO}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED="${URL##*/}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED%-*}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED##*-}"
+fi
+PRETTY_NAME="Cockatrice"
+WEBSITE="https://cockatrice.github.io"
+SUMMARY="Virtual tabletop for playing multiplayer card games over a network."

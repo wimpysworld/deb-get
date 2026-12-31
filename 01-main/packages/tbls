@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "k1LoW/tbls" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/tbls_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="tbls"
+WEBSITE="https://github.com/k1LoW/tbls"
+SUMMARY="CI-friendly CLI that documents relational database schemas as Markdown and ER diagrams."

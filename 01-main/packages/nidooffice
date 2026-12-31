@@ -1,0 +1,12 @@
+DEFVER=1
+# depends on libc6 (>= 2.34)
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "stevedat/nidooffice-releases" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/nidooffice_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="NidoOffice"
+WEBSITE="https://office.nido-holdings.com"
+SUMMARY="Local-first desktop office suite for documents, spreadsheets, slides, and PDF."

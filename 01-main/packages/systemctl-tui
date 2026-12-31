@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "rgwood/systemctl-tui"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/systemctl-tui_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="systemctl-tui"
+WEBSITE="https://github.com/rgwood/systemctl-tui"
+SUMMARY="Fast Rust TUI for inspecting systemd services, unit files, and journal logs."

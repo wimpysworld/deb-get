@@ -1,0 +1,16 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.39)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+get_github_releases "quantumsheep/sshs" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/sshs-linux-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="sshs_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="sshs"
+WEBSITE="https://github.com/quantumsheep/sshs"
+SUMMARY="Terminal user interface that lists and connects to hosts from your SSH config."

@@ -1,0 +1,17 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x86_64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_website "https://downloads.mongodb.org/tools/db/release.json"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(jq -r --arg arch "${ARCH}" '.versions[0].downloads[] | select(.name == "ubuntu2204" and .arch == $arch) | .package.url // empty' "${CACHE_FILE}" 2>/dev/null)
+    VERSION_PUBLISHED=$(jq -r '.versions[0].version // empty' "${CACHE_FILE}" 2>/dev/null)
+fi
+PRETTY_NAME="MongoDB Database Tools"
+WEBSITE="https://www.mongodb.com/docs/database-tools/"
+SUMMARY="Command-line tools for importing, exporting, dumping and restoring MongoDB data."

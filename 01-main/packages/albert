@@ -10,7 +10,6 @@ case "${UPSTREAM_CODENAME}" in
     jammy|noble|plucky|questing|resolute) OBS_TARGET="xUbuntu_${UPSTREAM_RELEASE}" ;;
 esac
 ASC_KEY_URL="https://download.opensuse.org/repositories/home:/manuelschneid3r/${OBS_TARGET}/Release.key"
-APT_LIST_NAME="albert"
 APT_REPO_URL="https://download.opensuse.org/repositories/home:/manuelschneid3r/${OBS_TARGET}/ /"
 PRETTY_NAME="Albert"
 WEBSITE="https://albertlauncher.github.io/"

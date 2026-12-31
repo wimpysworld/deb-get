@@ -1,0 +1,15 @@
+DEFVER=1
+# depends on libc6 (>= 2.34)
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_website "https://pkgs.fluxer.com/desktop/stable/linux/${HOST_ARCH/amd64/x64}/latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(jq -r '.files.deb.url // empty' "${CACHE_FILE}" 2>/dev/null)
+    VERSION_PUBLISHED=$(jq -r '.version // empty' "${CACHE_FILE}" 2>/dev/null)
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        FILE="fluxer_${VERSION_PUBLISHED}_${HOST_ARCH}.deb"
+    fi
+fi
+PRETTY_NAME="Fluxer"
+WEBSITE="https://fluxer.com/"
+SUMMARY="An open-source messaging platform for text, voice and video communication."

@@ -1,0 +1,7 @@
+DEFVER=1
+ASC_KEY_URL="https://download.zulip.com/desktop/apt/zulip-desktop.asc"
+APT_REPO_URL="https://download.zulip.com/desktop/apt stable main"
+APT_REPO_OPTIONS="arch=amd64"
+PRETTY_NAME="Zulip"
+WEBSITE="https://zulip.com/"
+SUMMARY="Open-source organised team chat desktop client."

@@ -18,15 +18,15 @@ contents:
     dst: /usr/bin/deb-get
     file_info:
       mode: 0755
-  - src: ./docs/deb-get.1
+  - src: ./man/deb-get.1
     dst: /usr/share/man/man1/deb-get.1
     file_info:
       mode: 0644
-  - src: ./deb-get_completion
+  - src: ./completions/deb-get_completion
     dst: /etc/bash_completion.d/deb-get_completion
     file_info:
       mode: 0644
-  - src: ./deb-get.fish
+  - src: ./completions/deb-get.fish
     dst: /usr/share/fish/vendor_completions.d/deb-get.fish
     file_info:
       mode: 0644
@@ -35,21 +35,16 @@ scripts:
   postinstall: ./packaging/scripts/postinst
   postremove: ./packaging/scripts/postrm
 
-overrides:
-  deb:
-    deb:
-      arch: all
-    depends:
-      - apt
-      - apt-transport-https
-      - bash (>= 4.4~)
-      - coreutils (>= 8.25~)
-      - curl
-      - distro-info-data
-      - dpkg
-      - gpg
-      - grep
-      - jq
-      - libc-bin
-      - sed
-      - sudo
+depends:
+  - apt (>= 1.5~)
+  - bash (>= 4.4~)
+  - coreutils (>= 8.25~)
+  - curl
+  - distro-info-data
+  - dpkg
+  - gpg
+  - grep
+  - jq
+  - libc-bin
+  - sed
+  - sudo

@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="jammy noble plucky questing resolute stonking"
 get_github_releases "Freakoverse/DENOS" "latest"
 if [ "${ACTION}" != "prettylist" ]; then

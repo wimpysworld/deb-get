@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf"
+get_github_releases "jonas-grgt/ktea" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        armhf) ARCH="arm" ;;
+        *) ARCH="${HOST_ARCH}" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/ktea_linux_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="ktea"
+WEBSITE="https://github.com/jonas-grgt/ktea"
+SUMMARY="Interactive TUI client for inspecting and managing Apache Kafka clusters."

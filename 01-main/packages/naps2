@@ -5,7 +5,6 @@ get_github_releases "cyanfish/naps2" "latest"
 local TARGET_ARCH=""
 case "${HOST_ARCH}" in
     amd64) TARGET_ARCH="x64" ;;
-    # arm64) TARGET_ARCH="arm64" ;;
     *)     TARGET_ARCH="${HOST_ARCH}" ;;
 esac
 

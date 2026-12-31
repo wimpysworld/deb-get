@@ -1,0 +1,16 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${HOST_ARCH}" in
+    amd64) ARCH="x86-64" ;;
+    arm64) ARCH="arm64" ;;
+    *) ARCH="" ;;
+esac
+get_github_releases "cloudfoundry/cli" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${ARCH}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/cf8-cli-installer_[^_\"/]*_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Cloud Foundry CLI"
+WEBSITE="https://docs.cloudfoundry.org/cf-cli/"
+SUMMARY="Official command-line client for deploying and managing apps on Cloud Foundry."

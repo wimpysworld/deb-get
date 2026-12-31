@@ -1,0 +1,15 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+# one build per codename; the bookworm and jammy builds depend on libc6 (>= 2.35)
+CODENAMES_SUPPORTED="bookworm trixie jammy noble resolute"
+get_github_releases "clementine-player/Clementine" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/clementine_[^_\"/]*\.${UPSTREAM_CODENAME}_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    if [ -n "${VERSION_PUBLISHED}" ]; then
+        VERSION_PUBLISHED="${VERSION_PUBLISHED}~${UPSTREAM_CODENAME}"
+    fi
+fi
+PRETTY_NAME="Clementine"
+WEBSITE="https://www.clementine-player.org/"
+SUMMARY="Music player and library organiser inspired by Amarok 1.4."

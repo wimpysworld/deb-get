@@ -1,0 +1,8 @@
+DEFVER=1
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(unroll_url "https://www.xmind.app/zen/download/linux_deb/")
+    VERSION_PUBLISHED=$(sed -E 's/.*amd64bit-([0-9]+)\.0*([0-9]+)\.0*([0-9]+-[0-9]+)\.deb$/\1.\2.\3/' <<< "${URL##*/}")
+fi
+PRETTY_NAME="Xmind"
+WEBSITE="https://xmind.app/"
+SUMMARY="Full-featured mind mapping and brainstorming desktop application."

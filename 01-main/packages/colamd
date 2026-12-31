@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "marswaveai/ColaMD" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/colamd_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="ColaMD"
+WEBSITE="https://github.com/marswaveai/ColaMD"
+SUMMARY="Minimal cross-platform desktop Markdown editor."

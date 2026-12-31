@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 CODENAMES_SUPPORTED="forky sid resolute stonking"
 get_github_releases "jegly/B0x" "latest"
 if [ "${ACTION}" != "prettylist" ]; then

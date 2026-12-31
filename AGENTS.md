@@ -1,120 +1,62 @@
 # AGENTS.md
 
-## Project overview
+`deb-get` is a Bash CLI providing `apt-get`-like management of vendor-published `.deb` packages for Debian, Ubuntu, and derivatives.
 
-`deb-get` is a Bash CLI providing apt-get-like functionality for `.deb` packages from 3rd party apt repositories, PPAs, GitHub Releases, and direct downloads. Targets Debian, Ubuntu and derivatives. Single-file script (~65KB) with ~400 package definitions.
+When this file and the code disagree, follow the code and report the difference.
 
-## Tech stack
+## Build, lint, and test
 
-- **Language:** Bash (POSIX-compatible where practical)
-- **Dependencies:** `curl`, `distro-info-data`, `apt` toolchain, `gpg`, `jq`
-- **Documentation:** `cogapp` (Python) for README generation
-- **CI:** GitHub Actions on Ubuntu
-
-## Commands
+Run verification commands directly without asking.
 
 ```bash
-# Run locally (requires Debian/Ubuntu with apt)
-./deb-get help
-./deb-get list --raw
-./deb-get show <package>
+# Syntax-check deb-get and every package recipe
+for f in deb-get 01-main/packages/*; do bash -n "${f}" || exit 1; done
 
-# Regenerate README after changing usage()
-# comply with externally-managed python environment 
-sudo apt install python3-cogapp
-alias cog=cogapp
-cog -r README.md
+# Rebuild and lint man/deb-get.1 after editing man/deb-get.1.md
+nix develop --command just man
+
+# Lint a modified GitHub Actions workflow
+nix develop --command actionlint .github/workflows/<workflow>.yml
 ```
 
-## Project structure
+- `apt-get` and `dpkg-deb` are absent on NixOS, so inspect `.deb` archives locally with Python (`ar` and `tar`) or curl metadata instead of calling `dpkg-deb`.
+- End-to-end package installation, version matching, and purge verification run in GitHub Actions: `.github/workflows/tests-01-main.yml` for `01-main/` changes, `.github/workflows/tests-deb-get.yml` for `deb-get` changes, `.github/workflows/test-build-deb-get.yml` for `.deb` packaging changes, and `.github/workflows/health-check-01-main.yml` for scheduled live checks.
 
-```
-deb-get                 # Main script (single file)
-01-main/
-  manifest              # Package list (first line: repo URL, then package names)
-  packages/             # Package definition files (~400 files)
-  README.md             # Auto-generated package list
-  CONTRIBUTING.md       # Package submission guidelines
-EXTREPO.md              # Package definition format documentation
-```
+## Design and scope rules
 
-## Package definitions
+- Prefer sensible default behaviour over adding CLI flags or options; do not introduce flags when the right behaviour can be the default.
+- Reject speculative abstractions or complex cross-package batching in `deb-get`; keep the single-file Bash CLI straightforward to maintain.
+- Accept only `.deb` packages that meet the inclusion policy in `wiki/Adding-Packages.md`: published authoritatively by the upstream vendor or maintainer, with dynamic version detection. Reject source builds, tarballs, unofficial community repackages, HWE kernel/Mesa replacements, and apps that Debian or Ubuntu already ship unless the vendor version is strictly newer.
+- Keep `deb-get` itself in `00-builtin`; do not move it into `01-main`.
 
-Package files are Bash scripts in `01-main/packages/` (no shebang, no extension). Name must match the apt package name exactly.
+## Package recipes and manifest
 
-**Required variables:**
-- `DEFVER` - Definition version (increment when changing repo/key config)
-- `PRETTY_NAME` - Display name
-- `WEBSITE` - Official URL
-- `SUMMARY` - Brief description
+Read `wiki/Package-Definitions.md` before writing or editing a package recipe. Load the `vet-package` skill (`.agents/skills/vet-package/SKILL.md`) before adding a package, fixing a recipe, or judging an app request.
 
-**For apt repositories:**
-- `ASC_KEY_URL` or `GPG_KEY_URL` - Signing key
-- `APT_REPO_URL` - One-line repository entry (`<uri> <suite> [components...]`). `deb-get` converts it into a Deb822 `.sources` file in `/etc/apt/sources.list.d/` and removes any matching legacy `.list` file.
-
-**For direct downloads/GitHub:**
-- `URL` - Download URL for the `.deb`
-- `VERSION_PUBLISHED` - Current upstream version
-
-**Optional variables:**
-- `APT_PIN` - Set to `"true"` for `apt` or `ppa` packages to pin the package to its repository origin in `/etc/apt/preferences.d/` (increment `DEFVER` when changed).
-- `POST_INSTALL_NOTE` - Declarative plain-text guidance printed once after `install` or `reinstall` without shell evaluation (not an executable hook).
-
-**Helper functions:**
-- `get_github_releases "org/repo" [endpoint] [--no-prerelease] [--no-filter]` - Fetch GitHub releases JSON via `curl` and `jq`. Pass `"latest"` for `/releases/latest`, `--no-prerelease` to exclude drafts and prereleases when listing `/releases`, and `--no-filter` to keep full JSON.
-- `get_gitlab_releases "org/repo|https://host/org/repo" [release|latest]` - Fetch GitLab releases JSON via `curl` and extract `.deb` `direct_asset_url` entries with `jq`.
-- `get_website "url" [curl-options...]` - Fetch a page with `curl`, sending `User-Agent: deb-get/${VERSION}` (`DEBGET_USER_AGENT`) by default. Pass extra `curl` flags when needed, such as `--user-agent "${USER_AGENT}"` for sites that require a browser user-agent.
-- `unroll_url "url"` - Follow redirects to the final URL with `curl`.
-
-Use `curl` for HTTP requests and `jq` for JSON parsing, as both are required runtime dependencies checked at startup. Wrap expensive operations (`curl`, `jq`, `grep` on cached files) in:
-```bash
-if [ "${ACTION}" != "prettylist" ]; then
-    # URL and VERSION_PUBLISHED logic here
-fi
-```
-
-## Adding a package
-
-1. Open an issue first using the new-app template
-2. Create `01-main/packages/<package-name>` following EXTREPO.md
-3. Add package name to `01-main/manifest` (alphabetically sorted)
-4. Do NOT manually update README.md - maintainers regenerate it
+- **Live-client compatibility**: installed `deb-get` clients fetch `01-main/manifest` and `01-main/packages/*` directly from `main`. Never use recipe syntax or helpers in `01-main/` (such as numeric `debian>=N` or `ubuntu>=X.YY` `CODENAMES_SUPPORTED` floors) until a `deb-get` release supporting them has shipped.
+- Verify live upstream `.deb` metadata (`Package`, `Version`, `Architecture`, `Depends`) before creating or fixing a recipe; never guess asset names or dependencies.
+- Match the filename in `01-main/packages/<name>` exactly to the `.deb` `Package:` field, with no shebang, no `.sh` extension, and no executable bit.
+- Keep `01-main/manifest` sorted under `LC_ALL=C` (after the first URL line) with zero orphan files in `01-main/packages/`. Comment a line with `#` in `01-main/manifest` to deprecate a package.
+- Increment `DEFVER` whenever `ASC_KEY_URL`, `GPG_KEY_URL`, `GPG_KEY_ID`, `APT_LIST_NAME`, `APT_REPO_URL`, `APT_REPO_OPTIONS`, `APT_PIN`, `PPA`, or the installation method changes, because `deb-get fix-installed` triggers on `DEFVER` bumps.
+- Wrap expensive operations (`curl`, `jq`, `grep`, `unroll_url`) in `if [ "${ACTION}" != "prettylist" ]; then ... fi` so `prettylist` and `csvlist` stay fast. Never wrap `APT_REPO_URL`, `PPA`, `PRETTY_NAME`, `WEBSITE`, `SUMMARY`, or `get_*` helper calls.
+- Do not edit the package table in `01-main/README.md` by hand. `.github/workflows/catalogue-01-main.yml` regenerates it with `deb-get prettylist 01-main` after changes reach `main`, and opens a pull request from `catalogue/01-main-readme`.
 
 ## Code style
 
-- Bash with `LC_ALL=C` for consistent sorting
-- Quote all variable expansions: `"${VAR}"`
-- Use `$(command)` not backticks
-- Functions: `function name() {` style
-- Indentation: 4 spaces
+- Write Bash with `LC_ALL=C` for sorting, 4-space indentation, `function name() {` declarations, `$(command)` substitution, and quoted expansions (`"${VAR}"`).
+- Use `curl` for HTTP requests and `jq` for JSON parsing; both are required runtime dependencies checked at startup.
 
-## CI testing
+## Documentation, packaging, and Tailor
 
-PRs touching `01-main/packages/*` or `01-main/manifest` trigger installation tests:
-- Changed packages are installed on Ubuntu
-- Verifies package detection and version matching
-- Runs `deb-get purge` after successful install
+- Keep `README.md` as a lightweight landing page aligned with Tailor social markers (`<!-- tailor:social-* -->`). Put technical guides in `wiki/` and update `wiki/_Sidebar.md` when adding or renaming pages.
+- Never edit or delete `wiki/.tailor-wiki-base`; `.github/workflows/tailor-wiki.yml` publishes `wiki/` to the GitHub Wiki automatically on merges to `main`.
+- Edit `man/deb-get.1.md` and run `nix develop --command just man` rather than hand-editing `man/deb-get.1`.
+- Load the `tailor` skill instead of hand-editing Tailor `always`-managed files (`SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SUPPORT.md`, `.tailor.yml`, `.github/workflows/tailor-*.yml`).
+- Keep `nfpm.yaml` at the repository root, maintainer scripts in `packaging/scripts/{postinst,postrm}`, and shell completions in `completions/`.
+- Use `just release <x.y.z>` on `main` to bump `readonly VERSION=` in `deb-get` if needed and create a bare release tag matching `.github/workflows/publish-release.yml`. Haberdasher publishes tagged releases to `apt.wimpys.world`.
 
-## Environment variables
+## Commit and PR conventions
 
-- `DEBGET_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` - Optional GitHub API token (checked in that order; avoids the 60/hr unauthenticated rate limit)
-- `DEBGET_CACHE_RTN` - Cache retention in minutes (default: 60)
-
-## Commit conventions
-
-Use conventional commit prefixes:
-- `feat:` - New package or feature
-- `fix:` - Bug fix or package definition fix
-- `chore:` - Maintenance, dependency updates
-
-Examples from history:
-- `feat: add Deemix Gui`
-- `fix(gotop): deprecate gotop`
-- `chore: update supported releases - alsa-scarlett-gui`
-
-## Constraints
-
-- Packages must be `.deb` published by upstream vendor
-- No source builds, no unofficial community packages
-- GitHub releases must use dynamic version detection (no hardcoded versions)
-- Target platforms: Debian, Ubuntu and derivatives only
+- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`), for example `feat: add <package>` or `fix(<package>): deprecate <package>`.
+- Check `CONTRIBUTING.md` for contributor issue and pull request rules.
+- Never approve, merge, or close pull requests, force-push, or tag releases without explicit user instruction.

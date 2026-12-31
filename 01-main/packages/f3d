@@ -1,0 +1,12 @@
+DEFVER=1
+get_github_releases "f3d-app/f3d" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) ARCH="x86_64" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/F.*-Linux-${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="F3D"
+WEBSITE="https://f3d.app/"
+SUMMARY="Fast minimalist desktop 3D viewer supporting glTF, USD, STEP, and STL."

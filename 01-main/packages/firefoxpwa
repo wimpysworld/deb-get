@@ -1,7 +1,6 @@
 DEFVER=1
 ARCHS_SUPPORTED="amd64 arm64 armhf"
 ASC_KEY_URL="https://packagecloud.io/filips/FirefoxPWA/gpgkey"
-APT_LIST_NAME="firefoxpwa"
 APT_REPO_URL="https://packagecloud.io/filips/FirefoxPWA/any any main"
 PRETTY_NAME="PWAsForFirefox"
 WEBSITE="https://pwasforfirefox.filips.si/"

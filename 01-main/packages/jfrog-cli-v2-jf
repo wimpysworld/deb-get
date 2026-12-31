@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://releases.jfrog.io/artifactory/jfrog-gpg-public/jfrog_public_gpg.key"
+APT_LIST_NAME="jfrog-cli"
+APT_REPO_URL="https://releases.jfrog.io/artifactory/jfrog-debs focal contrib"
+PRETTY_NAME="JFrog CLI"
+WEBSITE="https://docs.jfrog.com/integrations/docs/jfrog-cli"
+SUMMARY="Command-line client for JFrog Artifactory, Xray and other JFrog platform services."

@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "ms-jpq/sad" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) ARCH="x86_64" ;;
+        arm64) ARCH="aarch64" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/${ARCH}-unknown-linux-gnu\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="sad"
+WEBSITE="https://github.com/ms-jpq/sad"
+SUMMARY="Interactive batch search-and-replace CLI pairing regex edits with live diff previews."

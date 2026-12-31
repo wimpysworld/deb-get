@@ -2,7 +2,7 @@ DEFVER=1
 get_github_releases "fastfetch-cli/fastfetch"
 if [ "${ACTION}" != "prettylist" ]; then
 
-case $(UPSTREAM_CODENAME) in
+case "${UPSTREAM_CODENAME}" in
     buster|bullseye|focal) 
         URL=$(grep -m 1 "browser_download_url.*Linux\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
         ARCHS_SUPPORTED="amd64"

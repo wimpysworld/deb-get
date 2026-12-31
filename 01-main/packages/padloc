@@ -1,0 +1,11 @@
+DEFVER=1
+# depends on libc6 (>= 2.34)
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+get_github_releases "padloc/padloc" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/padloc_[^_\"/]*_linux_tauri_amd64\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Padloc"
+WEBSITE="https://padloc.app"
+SUMMARY="Open-source password manager for individuals and teams, with a self-hostable server."

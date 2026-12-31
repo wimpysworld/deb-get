@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "matt1398/claude-devtools" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/claude-devtools-.*-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Claude DevTools"
+WEBSITE="https://github.com/matt1398/claude-devtools"
+SUMMARY="Desktop session log and tool-call inspector for Claude Code."

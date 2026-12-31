@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "kun-codes/Koncentro" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) ARCH="x86_64" ;;
+        arm64) ARCH="aarch64" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/koncentro-.*-Linux-${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Koncentro"
+WEBSITE="https://github.com/kun-codes/Koncentro"
+SUMMARY="Qt 6 focus app combining a Pomodoro timer, tasks, and website blocking."

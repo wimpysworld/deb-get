@@ -1,0 +1,13 @@
+DEFVER=1
+# Depends on libc6 (>= 2.35) and libappindicator3-1 (Ubuntu only; removed in Debian bookworm+).
+CODENAMES_SUPPORTED="ubuntu>=22.04"
+get_github_releases "HerRei/local-upscale" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/LocalSR-[^\"/]*-Linux-CPU-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+    VERSION_PUBLISHED="${VERSION_PUBLISHED/-/\~}"
+fi
+PRETTY_NAME="LocalSR"
+WEBSITE="https://localsr.com/"
+SUMMARY="Offline AI image and video upscaling, denoising, and restoration desktop app."

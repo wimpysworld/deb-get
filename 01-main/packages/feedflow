@@ -1,0 +1,10 @@
+DEFVER=1
+CODENAMES_SUPPORTED="trixie forky sid noble resolute"
+get_github_releases "prof18/feed-flow" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/feedflow_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="FeedFlow"
+WEBSITE="https://www.feedflow.dev/"
+SUMMARY="Minimalist cross-platform desktop RSS reader with feed sync."

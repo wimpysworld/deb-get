@@ -1,9 +1,9 @@
-DEFVER=1
-get_github_releases "wimpysworld/stream-sprout" "latest"
-if [ "${ACTION}" != "prettylist" ]; then
-    URL=$(grep -m 1 "browser_download_url.*all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
-    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
-fi
+DEFVER=2
+ARCHS_SUPPORTED="amd64 arm64"
+GPG_KEY_URL="https://apt.wimpys.world/keys/wimpysworld.gpg"
+APT_LIST_NAME="wimpysworld"
+APT_REPO_URL="https://apt.wimpys.world stable main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
 PRETTY_NAME="Stream Sprout"
-WEBSITE="https://github.com/wimpysworld/stream-sprout/"
+WEBSITE="https://stream-sprout.wimpys.world/"
 SUMMARY="Restream a video source to multiple destinations such as Twitch, YouTube, Owncast and Peertube 📡"

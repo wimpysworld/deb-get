@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "Bforartists/Bforartists" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/bforartists_.*\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Bforartists"
+WEBSITE="https://www.bforartists.de/"
+SUMMARY="Full 3D creation suite forked from Blender with an icon-driven desktop UI."

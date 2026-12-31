@@ -1,0 +1,8 @@
+DEFVER=1
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://downloads.dvc.org/deb/iterative.asc"
+APT_REPO_URL="https://downloads.dvc.org/deb/ stable main"
+APT_REPO_OPTIONS="arch=amd64"
+PRETTY_NAME="DVC"
+WEBSITE="https://dvc.org/"
+SUMMARY="Version control for data and machine learning models, built on Git."

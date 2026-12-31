@@ -1,5 +1,4 @@
 DEFVER=1
-ARCHS_SUPPORTED="amd64"
 ASC_KEY_URL="https://melo-foundation.github.io/packages/melo.asc"
 APT_REPO_URL="https://melo-foundation.github.io/packages/deb stable main"
 APT_REPO_OPTIONS="arch=amd64"

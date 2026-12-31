@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf i386"
+ASC_KEY_URL="https://ngrok-agent.s3.amazonaws.com/ngrok.asc"
+APT_REPO_URL="https://ngrok-agent.s3.amazonaws.com buster main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="ngrok"
+WEBSITE="https://ngrok.com/"
+SUMMARY="Unified ingress platform for exposing local services securely."

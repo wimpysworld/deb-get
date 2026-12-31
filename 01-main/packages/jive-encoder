@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="trixie forky sid noble plucky questing resolute stonking"
+GPG_KEY_URL="https://apt.wimpys.world/keys/wimpysworld.gpg"
+APT_LIST_NAME="wimpysworld"
+APT_REPO_URL="https://apt.wimpys.world stable main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Jive Encoder"
+WEBSITE="https://linuxmatters.sh/jive/encoder/"
+SUMMARY="Drop your podcast .wav into a shiny MP3, AAC or Opus with metadata, cover art, and all 🗜️"

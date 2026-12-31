@@ -1,0 +1,8 @@
+DEFVER=1
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://twilio-cli-prod.s3.amazonaws.com/twilio_pub.asc"
+APT_REPO_URL="https://twilio-cli-prod.s3.amazonaws.com/apt/ /"
+APT_REPO_OPTIONS="arch=amd64"
+PRETTY_NAME="Twilio CLI"
+WEBSITE="https://www.twilio.com/docs/twilio-cli"
+SUMMARY="Command-line interface for managing Twilio accounts and APIs."

@@ -1,0 +1,9 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+ASC_KEY_URL="https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key"
+APT_LIST_NAME="kubernetes"
+APT_REPO_URL="https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="kubectl"
+WEBSITE="https://kubernetes.io/docs/reference/kubectl/"
+SUMMARY="Official command-line tool for controlling Kubernetes clusters."

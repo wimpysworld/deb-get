@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "alexhallam/tv"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/tidy-viewer_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}" | sed 's/^v//')
+fi
+PRETTY_NAME="Tidy Viewer"
+WEBSITE="https://github.com/alexhallam/tv"
+SUMMARY="Fast Rust CLI CSV pretty-printer with column alignment and type-aware colouring."

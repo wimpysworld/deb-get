@@ -1,0 +1,8 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf i386"
+ASC_KEY_URL="https://artifacts-cli.infisical.com/infisical.gpg"
+APT_REPO_URL="https://artifacts-cli.infisical.com/deb stable main"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="Infisical CLI"
+WEBSITE="https://infisical.com/"
+SUMMARY="Command-line interface for the Infisical open-source secret management platform."

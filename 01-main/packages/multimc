@@ -31,5 +31,4 @@ if [ "${ACTION}" != "prettylist" ]; then
 fi
 PRETTY_NAME="MultiMC"
 WEBSITE="https://multimc.org/"
-#https://github.com/MultiMC/Launcher
 SUMMARY="A custom launcher for Minecraft that allows you to easily manage multiple installations of Minecraft at once."

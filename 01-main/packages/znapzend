@@ -1,0 +1,19 @@
+DEFVER=1
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+case "${UPSTREAM_CODENAME}" in
+    bookworm) DIST="debian12" ;;
+    trixie|forky|sid) DIST="debian13" ;;
+    jammy) DIST="ubuntu22" ;;
+    noble) DIST="ubuntu24" ;;
+    resolute|stonking) DIST="ubuntu26" ;;
+    *) DIST="" ;;
+esac
+get_github_releases "oetiker/znapzend" "latest"
+if [ "${ACTION}" != "prettylist" ] && [ -n "${DIST}" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/znapzend_[0-9.]*\.${DIST}_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED%.${DIST}}"
+fi
+PRETTY_NAME="ZnapZend"
+WEBSITE="https://www.znapzend.org"
+SUMMARY="ZFS backup tool that takes snapshots and sends them to local or remote pools."

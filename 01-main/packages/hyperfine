@@ -7,7 +7,6 @@ if [ "${ACTION}" != prettylist ]; then
     VERSION_PUBLISHED="${URL##*/download/v}"
     VERSION_PUBLISHED="${VERSION_PUBLISHED%%/*}"
 fi
-EULA=''
 PRETTY_NAME='hyperfine'
 WEBSITE='https://github.com/sharkdp/hyperfine'
 SUMMARY='A command-line benchmarking tool'

@@ -4,7 +4,6 @@ ARCH=${HOST_ARCH}
 case "${ARCH}" in
     amd64) ARCH=-linux-x86_64 ;;
     arm64) ARCH=-linux-aarch64 ;;
-    *) ;;
 esac
 get_github_releases "ActivityWatch/activitywatch" "latest"
 if [ "${ACTION}" != "prettylist" ]; then

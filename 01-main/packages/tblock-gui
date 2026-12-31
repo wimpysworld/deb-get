@@ -1,0 +1,7 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 armhf i386 ppc64el riscv64 s390x"
+CODENAMES_SUPPORTED="jammy noble plucky"
+PPA="ppa:twann4/tblock"
+PRETTY_NAME="TBlock GUI"
+WEBSITE="https://codeberg.org/tblock/tblock-gui"
+SUMMARY="Graphical user interface for the TBlock system-wide ad-blocker."

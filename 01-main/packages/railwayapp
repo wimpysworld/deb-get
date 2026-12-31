@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "railwayapp/cli" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/railway-v.*-${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Railway CLI"
+WEBSITE="https://railway.com/"
+SUMMARY="Official command-line interface for deploying and managing Railway services."

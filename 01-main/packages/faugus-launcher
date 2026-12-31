@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+get_github_releases "Faugus/faugus-launcher" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_all\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="Faugus Launcher"
+WEBSITE="https://github.com/Faugus/faugus-launcher"
+SUMMARY="Lightweight Linux game launcher powered by UMU-Launcher and Proton."

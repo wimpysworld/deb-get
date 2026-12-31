@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="all"
+get_website "https://codeberg.org/api/v1/repos/tblock/tblock/releases"
+if [ "${ACTION}" != "prettylist" ] && [ -s "${CACHE_FILE}" ]; then
+    URL=$(jq -r --arg arch "${HOST_ARCH}" '[.[] | select((.draft // false) != true and (.prerelease // false) != true) | .assets[] | select(.name | endswith("_all.deb") or endswith("_" + $arch + ".deb")) | .browser_download_url][0] // empty' "${CACHE_FILE}")
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="TBlock"
+WEBSITE="https://tblock.me/"
+SUMMARY="Free and open-source system-wide ad-blocker using the hosts file."

@@ -1,0 +1,12 @@
+DEFVER=1
+get_github_releases "reqable/reqable-app" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) ARCH="x86_64" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/reqable-app-linux-${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Reqable"
+WEBSITE="https://reqable.com/"
+SUMMARY="Desktop HTTP/HTTPS traffic capture proxy and API testing workbench."

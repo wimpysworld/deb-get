@@ -1,0 +1,14 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64 i386"
+get_github_releases "miniscruff/changie" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        i386) ARCH="386" ;;
+        *) ARCH="${HOST_ARCH}" ;;
+    esac
+    URL=$(grep -m 1 "browser_download_url.*/changie_.*_linux_${ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="Changie"
+WEBSITE="https://changie.dev/"
+SUMMARY="Fragment-based automated changelog manager avoiding merge conflicts."

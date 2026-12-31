@@ -26,7 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
           ref: >-
             ${{ inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
       - name: "Compare App and Git versions 🟰"
@@ -52,7 +51,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
           ref: >-
             ${{ inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
       - name: "Install nfpm 📦"

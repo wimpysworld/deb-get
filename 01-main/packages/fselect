@@ -1,0 +1,12 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+# depends on libc6 (>= 2.38)
+CODENAMES_SUPPORTED="trixie forky sid noble resolute stonking"
+get_github_releases "jhspetersson/fselect" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/fselect_[^_\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '_' -f 2 <<< "${URL##*/}")
+fi
+PRETTY_NAME="fselect"
+WEBSITE="https://fselect.rocks"
+SUMMARY="Finds files with SQL-like queries."

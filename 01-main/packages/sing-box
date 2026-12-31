@@ -1,0 +1,10 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="bookworm trixie forky sid jammy noble resolute stonking"
+ASC_KEY_URL="https://sing-box.app/gpg.key"
+APT_LIST_NAME="sagernet"
+APT_REPO_URL="https://deb.sagernet.org/ * *"
+APT_REPO_OPTIONS="arch=${HOST_ARCH}"
+PRETTY_NAME="sing-box"
+WEBSITE="https://sing-box.sagernet.org/"
+SUMMARY="Universal proxy platform for tunnelling and routing network traffic."

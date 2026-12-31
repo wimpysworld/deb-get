@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "tranxuanthang/lrcget" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/lrcget_.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^[^0-9]*//')
+fi
+PRETTY_NAME="LRCGET"
+WEBSITE="https://github.com/tranxuanthang/lrcget"
+SUMMARY="Desktop utility for mass-downloading synced LRC lyrics for offline music."

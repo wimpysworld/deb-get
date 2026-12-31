@@ -1,0 +1,9 @@
+DEFVER=1
+get_github_releases "spieglt/FlyingCarpet"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(sed -E 's/.*_([0-9][^_]*)_[^_]+\.deb$/\1/' <<< "${URL##*/}")
+fi
+PRETTY_NAME="Flying Carpet"
+WEBSITE="https://github.com/spieglt/FlyingCarpet"
+SUMMARY="Send and receive files wirelessly over ad-hoc Wi-Fi without shared infrastructure."
