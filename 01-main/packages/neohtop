@@ -1,0 +1,24 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+PRETTY_NAME="NeoHtop"
+WEBSITE="https://abdenasser.github.io/neohtop"
+SUMMARY="Modern cross-platform system monitor"
+
+get_github_releases "Abdenasser/neohtop" "latest" "--no-filter"
+
+if [ "${ACTION}" != "prettylist" ] && [ -s "${CACHE_FILE}" ]; then
+    VERSION_PUBLISHED="$(jq -r '.tag_name | sub("^v"; "")' "${CACHE_FILE}")"
+
+    case "$(dpkg --print-architecture)" in
+        amd64)
+            ASSET_ARCH="x86_64"
+            ;;
+        arm64)
+            ASSET_ARCH="aarch64"
+            ;;
+    esac
+
+    URL="$(jq -r --arg arch "${ASSET_ARCH}" \
+        '.assets[] | select(.name | test("^NeoHtop_[0-9]+(\\.[0-9]+)*_" + $arch + "\\.deb$")) | .browser_download_url' \
+        "${CACHE_FILE}")"
+fi
